@@ -1,9 +1,10 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
+import { Stethoscope, Users, Banknote, Calendar, Building2, Pill, UserPlus, Receipt, CheckCircle } from 'lucide-react';
 
 /* ─── Bar Chart ──────────────────────────────────────────────────── */
-function BarChart({ data, color = '#185FA5' }) {
+function BarChart({ data, color = '#0d9488' }) {
     const ref  = useRef();
     const [hov, setHov] = useState(null);
 
@@ -23,16 +24,13 @@ function BarChart({ data, color = '#185FA5' }) {
         const barW = (W - 24) / data.length;
         data.forEach((d, i) => {
             const bh   = Math.max(((d.value / max) * (H - 40)), 4);
-            const x    = 12 + i * barW + barW * .1;
-            const bwA  = barW * .8;
+            const x    = 12 + i * barW + barW * .16;
+            const bwA  = barW * .68;
             const y    = H - 24 - bh;
-            const r    = Math.min(6, bwA / 2);
+            const r    = Math.min(4, bwA / 2);
+            const isToday = i === data.length - 1;
             const hi   = hov === i;
-            const grad = ctx.createLinearGradient(0, y, 0, H - 24);
-            grad.addColorStop(0, hi ? '#2563eb' : color);
-            grad.addColorStop(1, (hi ? '#2563eb' : color) + '22');
-            ctx.fillStyle = grad;
-            if (hi) { ctx.shadowColor = color + '66'; ctx.shadowBlur = 12; }
+            ctx.fillStyle = isToday ? color : (hi ? '#64748b' : '#cbd5e1');
             ctx.beginPath();
             ctx.moveTo(x + r, y);
             ctx.lineTo(x + bwA - r, y);
@@ -43,14 +41,13 @@ function BarChart({ data, color = '#185FA5' }) {
             ctx.quadraticCurveTo(x, y, x + r, y);
             ctx.closePath();
             ctx.fill();
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = hi ? '#1e40af' : 'rgba(0,0,0,.38)';
-            ctx.font = `${hi ? 'bold ' : ''}10px DM Sans,sans-serif`;
+            ctx.fillStyle = isToday || hi ? '#0f172a' : '#64748b';
+            ctx.font = `${isToday || hi ? '600 ' : ''}10px DM Sans,sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillText(d.label, x + bwA / 2, H - 6);
             if (d.value > 0) {
-                ctx.fillStyle = hi ? '#1e40af' : color;
-                ctx.font = 'bold 10px DM Sans,sans-serif';
+                ctx.fillStyle = isToday ? color : '#475569';
+                ctx.font = '600 10px DM Sans,sans-serif';
                 ctx.fillText(d.value, x + bwA / 2, y - 5);
             }
         });
@@ -142,7 +139,7 @@ function Sparkline({ data, color }) {
 
 /* ─── Skeleton ───────────────────────────────────────────────────── */
 function Skel({ w, h, r = 8 }) {
-    return <div style={{ width:w, height:h, borderRadius:r, background:'linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%)', backgroundSize:'200% auto', animation:'shimmer 1.4s linear infinite', flexShrink:0 }}/>;
+    return <div style={{ width:w, height:h, borderRadius:r, background:'#e2e8f0', flexShrink:0 }}/>;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -177,8 +174,7 @@ export default function AdminDashboard() {
     }, []);
 
     const hour     = time.getHours();
-    const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
-    const greetIcon = hour < 12 ? '🌅' : hour < 17 ? '☀️' : '🌙';
+    const greeting = hour < 12 ? 'Morning shift' : hour < 17 ? 'Afternoon shift' : 'Evening shift';
 
     const weekData = Array.from({ length:7 }, (_, i) => {
         const d = new Date(); d.setDate(d.getDate() - (6 - i));
@@ -193,19 +189,19 @@ export default function AdminDashboard() {
     ];
 
     const statCards = [
-        { icon:'👨‍⚕️', label:'Total Doctors',   raw: stats?.totalDoctors,          display: null,  color:'#3b82f6', border:'rgba(59,130,246,.25)',  bg:'rgba(59,130,246,.13)',  to:'/admin/doctors',      trend:[3,5,4,7,6,8,stats?.totalDoctors||0] },
-        { icon:'🧑',   label:'Total Patients',  raw: stats?.totalPatients,         display: null,  color:'#8b5cf6', border:'rgba(139,92,246,.25)',  bg:'rgba(139,92,246,.13)',  to:'/admin/patients',     trend:[10,14,12,18,15,20,stats?.totalPatients||0] },
-        { icon:'💰',   label:'Revenue',         raw: null, display: stats?.totalRevenue != null ? `₹${Number(stats.totalRevenue).toLocaleString('en-IN')}` : '₹0', color:'#059669', border:'rgba(5,150,105,.25)', bg:'rgba(5,150,105,.13)', to:'/admin/bills', trend:[200,350,280,420,380,500,stats?.totalRevenue||0] },
-        { icon:'📅',   label:"Today's Appts",   raw: stats?.todayAppointments,     display: null,  color:'#f59e0b', border:'rgba(245,158,11,.25)',  bg:'rgba(245,158,11,.13)',  to:'/admin/appointments', trend:[2,4,3,5,4,6,stats?.todayAppointments||0] },
-        { icon:'🏥',   label:'Departments',     raw: stats?.totalDepartments,      display: null,  color:'#06b6d4', border:'rgba(6,182,212,.25)',   bg:'rgba(6,182,212,.13)',   to:'/admin/departments',  trend:[4,4,5,5,6,6,stats?.totalDepartments||0] },
-        { icon:'💊',   label:'Low Stock',       raw: stats?.lowStockMedicineCount, display: null,  color:'#ef4444', border:'rgba(239,68,68,.25)',   bg:'rgba(239,68,68,.13)',   to:'/admin/medicines',    trend:[2,1,3,2,4,3,stats?.lowStockMedicineCount||0] },
+        { icon: Stethoscope, label:'Total Doctors',   raw: stats?.totalDoctors,          display: null,  color:'#0d9488', border:'rgba(13,148,136,.2)',   bg:'#f0fdf4',  to:'/admin/doctors'      },
+        { icon: Users,       label:'Total Patients',  raw: stats?.totalPatients,         display: null,  color:'#7c3aed', border:'rgba(124,58,237,.2)',   bg:'#f5f3ff',  to:'/admin/patients'     },
+        { icon: Banknote,    label:'Revenue',         raw: null, display: stats?.totalRevenue != null ? `₹${Number(stats.totalRevenue).toLocaleString('en-IN')}` : '₹0', color:'#059669', border:'rgba(5,150,105,.2)', bg:'#f0fdf4', to:'/admin/bills' },
+        { icon: Calendar,    label:"Today's appts",   raw: stats?.todayAppointments,     display: null,  color:'#b45309', border:'rgba(180,83,9,.2)',     bg:'#fefce8',  to:'/admin/appointments' },
+        { icon: Building2,   label:'Departments',     raw: stats?.totalDepartments,      display: null,  color:'#0284c7', border:'rgba(2,132,199,.2)',    bg:'#eff6ff',  to:'/admin/departments'  },
+        { icon: Pill,        label:'Low stock',       raw: stats?.lowStockMedicineCount, display: null,  color:'#dc2626', border:'rgba(220,38,38,.2)',    bg:'#fef2f2',  to:'/admin/medicines'    },
     ];
 
     const quickActions = [
-        { icon:'👨‍⚕️', label:'Add Doctor',   sub:'Register new doctor', to:'/admin/doctors',     bg:'#eff6ff', color:'#2563eb' },
-        { icon:'🏥',   label:'Department',   sub:'Manage departments',   to:'/admin/departments', bg:'#ecfeff', color:'#0891b2' },
-        { icon:'💊',   label:'Medicines',    sub:'Stock & formulary',    to:'/admin/medicines',   bg:'#f0fdf4', color:'#059669' },
-        { icon:'💰',   label:'Billing',      sub:'Revenue & invoices',   to:'/admin/bills',       bg:'#fffbeb', color:'#d97706' },
+        { icon: UserPlus,  label:'Add Doctor',   sub:'Register new doctor', to:'/admin/doctors',     bg:'#eff6ff', color:'#0284c7' },
+        { icon: Building2, label:'Departments',  sub:'Manage departments',   to:'/admin/departments', bg:'#ecfeff', color:'#0891b2' },
+        { icon: Pill,      label:'Medicines',    sub:'Stock & formulary',    to:'/admin/medicines',   bg:'#f0fdf4', color:'#059669' },
+        { icon: Receipt,   label:'Billing',      sub:'Revenue & invoices',   to:'/admin/bills',       bg:'#fefce8', color:'#a16207' },
     ];
 
     const avatarColors = [['#EFF6FF','#185FA5'],['#FDF4FF','#7e22ce'],['#F0FDF4','#15803d'],['#FFF7ED','#c2410c'],['#FEF2F2','#dc2626']];
@@ -226,14 +222,14 @@ export default function AdminDashboard() {
                 @keyframes shimmer { 0%{background-position:200% center} 100%{background-position:-200% center} }
                 @keyframes pdot    { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
 
-                .adsc { animation:fadeUp .4s ease both; transition:transform .18s,box-shadow .18s; }
+                .adsc { animation:fadeUp .4s ease both; transition:transform .15s,box-shadow .15s; }
                 .adsc:nth-child(1){animation-delay:.04s}.adsc:nth-child(2){animation-delay:.08s}
                 .adsc:nth-child(3){animation-delay:.12s}.adsc:nth-child(4){animation-delay:.16s}
                 .adsc:nth-child(5){animation-delay:.20s}.adsc:nth-child(6){animation-delay:.24s}
-                .adsc:hover { transform:translateY(-3px) scale(1.02)!important; cursor:pointer; }
+                .adsc:hover { transform:translateY(-2px)!important; cursor:pointer; }
 
-                .adqa { transition:transform .18s,box-shadow .18s; cursor:pointer; }
-                .adqa:hover { transform:translateY(-3px); box-shadow:0 10px 28px rgba(0,0,0,.1)!important; }
+                .adqa { transition:background .15s, border-color .15s; cursor:pointer; }
+                .adqa:hover { background:#f8fafc!important; border-color:#cbd5e1!important; }
 
                 .addrow:hover { background:#f0f7ff!important; }
                 .adls:hover   { background:#fff7ed!important; }
@@ -269,27 +265,25 @@ export default function AdminDashboard() {
             `}</style>
 
             {/* ══════ HERO ══════ */}
-            <div className="ad-hero-pad" style={{ background:'linear-gradient(140deg,#06152b 0%,#0a2342 35%,#0f3460 68%,#185FA5 100%)', padding:'22px 24px 28px', position:'relative', overflow:'hidden', flexShrink:0, width:'100%', boxSizing:'border-box', minWidth:0 }}>
-                <div style={{ position:'absolute', width:300, height:300, borderRadius:'50%', background:'rgba(255,255,255,.03)', top:-90, right:-60, pointerEvents:'none' }}/>
-                <div style={{ position:'absolute', width:150, height:150, borderRadius:'50%', background:'rgba(255,255,255,.03)', bottom:-50, left:'22%', pointerEvents:'none' }}/>
+            <div className="ad-hero-pad" style={{ background:'#0f172a', padding:'22px 24px 28px', position:'relative', flexShrink:0, width:'100%', boxSizing:'border-box', minWidth:0 }}>
 
                 <div className="ad-hero-top" style={{ marginBottom:20, animation:'fadeIn .5s ease' }}>
                     <div style={{ minWidth:0 }}>
-                        <div style={{ fontSize:10, color:'rgba(255,255,255,.45)', fontWeight:700, letterSpacing:'.12em', textTransform:'uppercase', marginBottom:4 }}>
-                            {greetIcon} {greeting}
+                        <div style={{ fontSize:11, color:'rgba(255,255,255,.5)', fontWeight:500, marginBottom:4 }}>
+                            {greeting}
                         </div>
-                        <div style={{ fontSize:20, fontWeight:700, color:'#fff', fontFamily:"'Lora',serif", lineHeight:1.15, marginBottom:5 }}>
-                            Admin Dashboard
+                        <div style={{ fontSize:20, fontWeight:600, color:'#fff', lineHeight:1.15, marginBottom:6 }}>
+                            Admin dashboard
                         </div>
-                        <div style={{ fontSize:10, color:'rgba(255,255,255,.38)', display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
+                        <div style={{ fontSize:10, color:'rgba(255,255,255,.35)', display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
                             <span>{time.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' })}</span>
                             <span style={{ opacity:.3 }}>·</span>
                             <span style={{ fontFamily:'monospace', fontSize:10, fontVariantNumeric:'tabular-nums' }}>
                                 {time.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit' })}
                             </span>
                             <span style={{ display:'flex', alignItems:'center', gap:4 }}>
-                                <span style={{ width:6, height:6, borderRadius:'50%', background:'#4ade80', display:'inline-block', animation:'pdot 2s infinite' }}/>
-                                <span style={{ color:'#4ade80' }}>Operational</span>
+                                <span style={{ width:6, height:6, borderRadius:'50%', background:'#0d9488', display:'inline-block' }}/>
+                                <span style={{ color:'#0d9488' }}>Operational</span>
                             </span>
                         </div>
                     </div>
@@ -301,30 +295,32 @@ export default function AdminDashboard() {
                             + Add Doctor
                         </button>
                         <button onClick={() => navigate('/admin/appointments')}
-                                style={{ padding:'8px 16px', borderRadius:9, border:'1px solid rgba(96,165,250,.35)', background:'rgba(96,165,250,.12)', color:'#93c5fd', fontSize:11, fontWeight:600, cursor:'pointer', whiteSpace:'nowrap', transition:'background .15s' }}
-                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(96,165,250,.22)'}
-                                onMouseLeave={e => e.currentTarget.style.background = 'rgba(96,165,250,.12)'}>
-                            📅 Appointments
+                                style={{ padding:'8px 16px', borderRadius:8, border:'1px solid rgba(255,255,255,.2)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:12, fontWeight:500, cursor:'pointer', whiteSpace:'nowrap', transition:'background .15s', display:'inline-flex', alignItems:'center', gap:6 }}
+                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,.16)'}
+                                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,.08)'}>
+                            <Calendar size={13} /> Appointments
                         </button>
                     </div>
                 </div>
 
                 <div className="ad-stat-grid">
-                    {statCards.map((c) => (
+                    {statCards.map((c) => {
+                        const CardIcon = c.icon;
+                        return (
                         <div key={c.label} className="adsc"
                              onClick={() => navigate(c.to)}
-                             style={{ background:'rgba(255,255,255,.08)', backdropFilter:'blur(14px)', border:`1px solid ${c.border}`, borderRadius:14, padding:'13px 14px', position:'relative', overflow:'hidden', boxSizing:'border-box', minWidth:0 }}>
-                            <div style={{ position:'absolute', top:0, left:0, right:0, height:2, background:`linear-gradient(90deg,transparent,${c.color},transparent)`, borderRadius:'14px 14px 0 0' }}/>
-                            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8 }}>
-                                <div style={{ width:32, height:32, borderRadius:9, background:c.bg, display:'flex', alignItems:'center', justifyContent:'center', fontSize:15, flexShrink:0 }}>{c.icon}</div>
-                                <Sparkline data={c.trend} color={c.color}/>
+                             style={{ background:'rgba(255,255,255,.07)', border:`1px solid ${c.border}`, borderRadius:12, padding:'13px 14px', position:'relative', overflow:'hidden', boxSizing:'border-box', minWidth:0 }}>
+                            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:10 }}>
+                                <div style={{ width:32, height:32, borderRadius:8, background:c.bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                                    <CardIcon size={16} color={c.color} />
+                                </div>
                             </div>
-                            <div style={{ fontSize:20, fontWeight:800, color:'#fff', lineHeight:1, letterSpacing:'-0.5px', marginBottom:3 }}>
+                            <div style={{ fontSize:20, fontWeight:700, color:'#fff', lineHeight:1, letterSpacing:'-0.5px', marginBottom:4 }}>
                                 {loading ? <Skel w={44} h={20}/> : c.raw != null ? <Counter value={c.raw}/> : c.display}
                             </div>
-                            <div style={{ fontSize:9, color:'rgba(255,255,255,.45)', fontWeight:500 }}>{c.label}</div>
+                            <div style={{ fontSize:10, color:'rgba(255,255,255,.4)', fontWeight:400 }}>{c.label}</div>
                         </div>
-                    ))}
+                    )})}
                 </div>
             </div>
 
@@ -333,19 +329,23 @@ export default function AdminDashboard() {
 
                 {/* Quick Actions */}
                 <div className="ad-section">
-                    <div style={{ fontSize:10, fontWeight:700, color:'#94a3b8', letterSpacing:'.09em', textTransform:'uppercase', marginBottom:10 }}>Quick Actions</div>
+                    <div style={{ fontSize:12, fontWeight:600, color:'#64748b', marginBottom:12 }}>Quick actions</div>
                     <div className="ad-qa-grid">
-                        {quickActions.map(q => (
+                        {quickActions.map(q => {
+                            const QIcon = q.icon;
+                            return (
                             <button key={q.label} className="adqa"
                                     onClick={() => navigate(q.to)}
-                                    style={{ display:'flex', alignItems:'center', gap:11, padding:'13px 15px', borderRadius:14, border:'1px solid #e2e8f0', background:'#fff', boxShadow:'0 1px 4px rgba(0,0,0,.04)', textAlign:'left', width:'100%', boxSizing:'border-box', minWidth:0, cursor:'pointer' }}>
-                                <div style={{ width:40, height:40, borderRadius:11, background:q.bg, display:'flex', alignItems:'center', justifyContent:'center', fontSize:19, flexShrink:0 }}>{q.icon}</div>
+                                    style={{ display:'flex', alignItems:'center', gap:11, padding:'13px 15px', borderRadius:12, border:'1px solid #e2e8f0', background:'#fff', boxShadow:'0 1px 3px rgba(0,0,0,.04)', textAlign:'left', width:'100%', boxSizing:'border-box', minWidth:0, cursor:'pointer' }}>
+                                <div style={{ width:36, height:36, borderRadius:10, background:q.bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                                    <QIcon size={17} color={q.color} />
+                                </div>
                                 <div style={{ minWidth:0 }}>
-                                    <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{q.label}</div>
+                                    <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{q.label}</div>
                                     <div style={{ fontSize:10, color:'#94a3b8', marginTop:1 }}>{q.sub}</div>
                                 </div>
                             </button>
-                        ))}
+                        )})}
                     </div>
                 </div>
 
@@ -484,14 +484,17 @@ export default function AdminDashboard() {
                         </div>
                         <div style={{ flex:1 }}>
                             {lowStock.length === 0
-                                ? <div style={{ padding:'28px', textAlign:'center', color:'#94a3b8', fontSize:12 }}>
-                                    <div style={{ fontSize:24, marginBottom:6 }}>✅</div>All medicines in stock
+                                ? <div style={{ padding:'28px', textAlign:'center', color:'#64748b', fontSize:12, display:'flex', flexDirection:'column', alignItems:'center', gap:8 }}>
+                                    <CheckCircle size={20} color="#0d9488" />
+                                    <span>All medicines in stock</span>
                                 </div>
                                 : lowStock.slice(0, 6).map((m, idx) => (
                                     <div key={m.id || idx} className="adls"
                                          onClick={() => navigate('/admin/medicines')}
                                          style={{ display:'flex', alignItems:'center', gap:9, padding:'9px 16px', borderBottom:'1px solid #f8fafc' }}>
-                                        <div style={{ width:28, height:28, borderRadius:8, background:'#fef2f2', display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, flexShrink:0 }}>💊</div>
+                                        <div style={{ width:28, height:28, borderRadius:8, background:'#f0fdf4', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                                            <Pill size={13} color="#dc2626" />
+                                        </div>
                                         <div style={{ flex:1, minWidth:0 }}>
                                             <div style={{ fontSize:11, fontWeight:600, color:'#0f172a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{m.name}</div>
                                             <div style={{ fontSize:10, color:'#94a3b8' }}>{m.type}</div>

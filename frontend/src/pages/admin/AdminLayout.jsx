@@ -18,17 +18,15 @@ import {
     ChevronRight
 } from 'lucide-react';
 
-/* ── Stylized P Logo ── */
+/* ── Logo ── */
 function Logo({ size = 36, radius = 9 }) {
     return (
         <div style={{
             width: size, height: size,
-            background: 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)',
+            background: '#0d9488',
             borderRadius: radius, display: 'flex', alignItems: 'center',
-            justifyContent: 'center', flexShrink: 0, overflow: 'hidden',
-            boxShadow: '0 4px 12px rgba(13, 148, 136, 0.25)',
-            border: '1px solid rgba(255,255,255,0.2)',
-            color: '#ffffff', fontWeight: 800, fontSize: size * 0.52,
+            justifyContent: 'center', flexShrink: 0,
+            color: '#ffffff', fontWeight: 700, fontSize: size * 0.46,
             fontFamily: "'Inter', system-ui, sans-serif"
         }}>
             P
@@ -176,8 +174,8 @@ export default function AdminLayout() {
             {/* ── Sidebar ── */}
             <div ref={r => sidebarRef.current = r} className={`admin-sidebar${open ? ' open' : ''}`}>
 
-                {/* Gradient top accent line */}
-                <div style={{ height: 3, background: 'linear-gradient(90deg, #0f172a 0%, #0284c7 50%, #0d9488 100%)', flexShrink: 0 }} />
+                {/* Top accent line */}
+                <div style={{ height: 2, background: '#0d9488', flexShrink: 0 }} />
 
                 {/* Logo */}
                 <div style={{ padding: '16px 16px 12px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: 11, flexShrink: 0 }}>
@@ -196,13 +194,13 @@ export default function AdminLayout() {
                 </div>
 
                 {/* User info card */}
-                <div style={{ margin: '10px 10px 0', padding: '10px 12px', borderRadius: 10, background: 'linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%)', border: '1px solid #e0f2fe', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, #0f172a, #0284c7)', color: '#fff', fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 8px rgba(2,132,199,.25)', border: '1.5px solid rgba(255,255,255,.8)' }}>{initials}</div>
+                <div style={{ margin: '10px 10px 0', padding: '10px 12px', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                    <div style={{ width: 36, height: 36, borderRadius: 10, background: '#0d9488', color: '#fff', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{initials}</div>
                     <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{email}</div>
-                        <div style={{ fontSize: 10, color: '#0284c7', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
-                            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 0 2px rgba(16,185,129,.2)' }}/>
-                            System Admin
+                        <div style={{ fontSize: 11, fontWeight: 600, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{email}</div>
+                        <div style={{ fontSize: 10, color: '#64748b', display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#0d9488', display: 'inline-block' }}/>
+                            System admin
                         </div>
                     </div>
                 </div>
@@ -211,7 +209,7 @@ export default function AdminLayout() {
                 <div style={{ padding: '12px 8px', flex: 1, overflowY: 'auto' }}>
                     {navItems.map(group => (
                         <div key={group.section} style={{ marginBottom: 8 }}>
-                            <div style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8', letterSpacing: '.14em', textTransform: 'uppercase', padding: '6px 10px 4px' }}>{group.section}</div>
+                            <div style={{ fontSize: 11, fontWeight: 600, color: '#64748b', padding: '16px 10px 6px' }}>{group.section}</div>
                             {group.items.map(item => {
                                 const ItemIcon = item.icon;
                                 return (
@@ -219,20 +217,17 @@ export default function AdminLayout() {
                                         className="anl"
                                         style={({ isActive }) => ({
                                             display: 'flex', alignItems: 'center', gap: 10,
-                                            padding: '8px 10px', borderRadius: 9,
-                                            fontSize: 12.5, fontWeight: isActive ? 700 : 500,
-                                            color: isActive ? '#0284c7' : '#475569',
-                                            background: isActive ? 'linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%)' : 'transparent',
+                                            padding: '8px 10px', borderRadius: 8,
+                                            fontSize: 13, fontWeight: isActive ? 600 : 400,
+                                            color: isActive ? '#0d9488' : '#475569',
+                                            background: isActive ? '#f0fdf4' : 'transparent',
                                             textDecoration: 'none', marginBottom: 2,
-                                            borderLeft: isActive ? '3px solid #0284c7' : '3px solid transparent',
-                                            transition: 'all .15s',
-                                            boxShadow: isActive ? '0 1px 4px rgba(2,132,199,.1)' : 'none',
+                                            borderLeft: isActive ? '2px solid #0d9488' : '2px solid transparent',
+                                            transition: 'background .15s, color .15s',
                                         })}>
                                         <ItemIcon size={16} style={{ flexShrink: 0 }} />
                                         <span style={{ flex: 1 }}>{item.label}</span>
-                                        {item.label === 'Dashboard' && (
-                                            <span style={{ fontSize: 9, background: 'linear-gradient(135deg, #0f172a, #0284c7)', color: '#fff', padding: '2px 6px', borderRadius: 5, fontWeight: 700 }}>Home</span>
-                                        )}
+                                        {item.label === 'Dashboard' && null}
                                     </NavLink>
                                 );
                             })}

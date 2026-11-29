@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import api from '../api/axios.js';
 import { jwtDecode } from 'jwt-decode';
+import heroMedicalImg from '../assets/hero-medical.jpg';
 import { 
     Heart, Brain, Activity, Eye, Baby, Sparkles, Award, Clock, Monitor, 
     Pill, Smile, UserCheck, ShieldCheck, Check, AlertTriangle, Search, 
@@ -11,19 +12,17 @@ import {
 } from 'lucide-react';
 
 /* ══════════════════════════════════════════════════════
-   P LOGO — Stylized Production Badge
+   P LOGO
 ══════════════════════════════════════════════════════ */
 function PLogo({ size = 36, radius = 9 }) {
     return (
         <div style={{
             width: size, height: size,
-            background: 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)',
+            background: '#0d9488',
             borderRadius: radius, display: 'flex', alignItems: 'center',
-            justifyContent: 'center', flexShrink: 0, overflow: 'hidden',
-            boxShadow: '0 4px 12px rgba(13, 148, 136, 0.25)',
-            border: '1px solid rgba(255,255,255,0.2)',
-            color: '#ffffff', fontWeight: 800, fontSize: size * 0.52,
-            fontFamily: "'Inter', system-ui, sans-serif"
+            justifyContent: 'center', flexShrink: 0,
+            color: '#ffffff', fontWeight: 700, fontSize: size * 0.46,
+            fontFamily: "'DM Sans', system-ui, sans-serif"
         }}>
             P
         </div>
@@ -125,7 +124,7 @@ function passwordStrength(p) {
     if (s <= 2) return { label: 'Weak',      color: '#f97316', w: '35%' };
     if (s <= 3) return { label: 'Fair',      color: '#eab308', w: '55%' };
     if (s <= 4) return { label: 'Good',      color: '#22c55e', w: '75%' };
-    return           { label: 'Strong 🔒',  color: '#0a4f3a', w: '100%' };
+    return           { label: 'Strong',     color: '#0d9488', w: '100%' };
 }
 
 /* ══════════════════════════════════════════════════════
@@ -204,11 +203,11 @@ function FieldErr({ msg, action, onAction }) {
     if (!msg) return null;
     return (
         <div className="field-err">
-            ⚠ {msg}
+            <AlertTriangle size={12} style={{ flexShrink: 0 }} /> {msg}
             {action && (
                 <span className="field-err-action" onClick={onAction} role="button" tabIndex={0}
                       onKeyDown={e => e.key === 'Enter' && onAction?.()}>
-                    {action.label} →
+                    {action.label}
                 </span>
             )}
         </div>
@@ -279,18 +278,17 @@ function LoginModal({ onClose, onSwitchToSignup, prefillEmail = '' }) {
     return (
         <div className="modal-body">
             <div className="modal-header">
-                {/* ✅ P Logo */}
                 <div style={{ margin: '0 auto 12px', display: 'flex', justifyContent: 'center' }}>
-                    <PLogo size={48} radius={14} />
+                    <PLogo size={44} radius={10} />
                 </div>
-                <div className="modal-title">Welcome back 👋</div>
-                <div className="modal-subtitle">Sign in to your Priyansh Care account</div>
+                <div className="modal-title">Sign in</div>
+                <div className="modal-subtitle">Access your Priyansh Care account</div>
             </div>
 
             <GoogleButton label="Sign in with Google" />
             <Divider />
 
-            {errors.global && <div className="alert-error">⚠️ {errors.global}</div>}
+            {errors.global && <div className="alert-error"><AlertTriangle size={14} style={{ flexShrink: 0 }} /> {errors.global}</div>}
 
             <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div className="form-group">
@@ -316,7 +314,7 @@ function LoginModal({ onClose, onSwitchToSignup, prefillEmail = '' }) {
                 </div>
 
                 <button type="submit" disabled={loading} className={`btn-primary ${loading ? 'btn-loading' : ''}`}>
-                    {loading ? <><span className="spinner"/> Signing in...</> : 'Sign In →'}
+                    {loading ? <><span className="spinner"/> Signing in...</> : 'Sign in'}
                 </button>
             </form>
 
@@ -325,9 +323,12 @@ function LoginModal({ onClose, onSwitchToSignup, prefillEmail = '' }) {
                 <span className="link-text" onClick={onSwitchToSignup}>Create account</span>
             </p>
             <div className="trust-badges">
-                {['🔒 Secure Login', 'P Priyansh Care', '✅ Verified'].map(b => (
-                    <span key={b} className="trust-badge">{b}</span>
-                ))}
+                <span className="trust-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <Lock size={11} /> Encrypted session
+                </span>
+                <span className="trust-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <ShieldCheck size={11} /> Priyansh Care
+                </span>
             </div>
         </div>
     );
@@ -453,12 +454,11 @@ function SignupModal({ onClose, onSwitchToLogin }) {
     return (
         <div className="modal-body">
             <div className="modal-header">
-                {/* ✅ P Logo */}
                 <div style={{ margin: '0 auto 12px', display: 'flex', justifyContent: 'center' }}>
-                    <PLogo size={48} radius={14} />
+                    <PLogo size={44} radius={10} />
                 </div>
                 <div className="modal-title">Create account</div>
-                <div className="modal-subtitle">Register as a new patient at Priyansh Care</div>
+                <div className="modal-subtitle">Register as a patient at Priyansh Care</div>
             </div>
 
             <GoogleButton label="Sign up with Google" />
@@ -466,10 +466,10 @@ function SignupModal({ onClose, onSwitchToLogin }) {
 
             {globalError && (
                 <div className="alert-error">
-                    ⚠️ {globalError}
+                    <AlertTriangle size={14} style={{ flexShrink: 0 }} /> {globalError}
                     {globalAction && (
                         <span className="alert-action" onClick={() => switchToLogin()}>
-                            {globalAction.label} →
+                            {globalAction.label}
                         </span>
                     )}
                 </div>
@@ -499,10 +499,10 @@ function SignupModal({ onClose, onSwitchToLogin }) {
                                   onAction={() => { update('phone', ''); setFieldActions(p => { const n={...p}; delete n.phone; return n; }); }}/>
                         {fieldActions.phone?.type === 'retry' && (
                             <div className="dupe-callout dupe-callout--phone">
-                                <span>📱</span>
+                                <Phone size={13} style={{ flexShrink: 0, marginTop: 2 }} />
                                 <span>This number is already registered.{' '}
                                     <strong className="dupe-link" onClick={() => { update('phone', ''); setFieldActions(p => { const n={...p}; delete n.phone; return n; }); }}>
-                                        Try with Different Number →
+                                        Try with different number
                                     </strong>
                                 </span>
                             </div>
@@ -525,15 +525,15 @@ function SignupModal({ onClose, onSwitchToLogin }) {
                               }}/>
                     {fieldActions.username?.type === 'retry' && (
                         <div className="dupe-callout dupe-callout--email">
-                            <span>✉️</span>
+                            <Mail size={13} style={{ flexShrink: 0, marginTop: 2 }} />
                             <div style={{ flex: 1 }}>
                                 <div><strong>{form.username.trim().toLowerCase()}</strong> is already registered.</div>
                                 <div style={{ marginTop: '4px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                                     <strong className="dupe-link" onClick={() => { update('username', ''); setFieldActions(p => { const n={...p}; delete n.username; return n; }); }}>
-                                        Try with Different Email →
+                                        Try with different email
                                     </strong>
                                     <span className="dupe-link-secondary" onClick={() => switchToLogin(form.username.trim())}>
-                                        Already have account? Sign in
+                                        Already have an account? Sign in
                                     </span>
                                 </div>
                             </div>
@@ -582,7 +582,7 @@ function SignupModal({ onClose, onSwitchToLogin }) {
                 </div>
 
                 <button type="submit" disabled={loading} className={`btn-primary ${loading ? 'btn-loading' : ''}`} style={{ marginTop: '4px' }}>
-                    {loading ? <><span className="spinner"/> Creating account...</> : 'Create Account & Send OTP →'}
+                    {loading ? <><span className="spinner"/> Creating account...</> : 'Create account & send OTP'}
                 </button>
             </form>
 
@@ -590,10 +590,12 @@ function SignupModal({ onClose, onSwitchToLogin }) {
                 Already have an account?{' '}
                 <span className="link-text" onClick={() => switchToLogin()}>Sign in</span>
             </p>
-            <div className="privacy-note">
-                🔒 Your data is encrypted & secure. By signing up, you agree to our{' '}
-                <span className="link-text">Terms</span> &{' '}
-                <span className="link-text">Privacy Policy</span>
+            <div className="privacy-note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <Lock size={11} style={{ flexShrink: 0 }} />
+                <span>Your data is encrypted. By signing up, you agree to our{' '}
+                    <span className="link-text">Terms</span> &{' '}
+                    <span className="link-text">Privacy Policy</span>
+                </span>
             </div>
         </div>
     );
@@ -625,7 +627,7 @@ export default function LandingPage() {
         { icon: Eye,         name: 'Ophthalmology',    desc: 'Eye care & vision',           color: '#f97316', bg: '#fff7ed' },
         { icon: Stethoscope, name: 'General Medicine', desc: 'Primary healthcare',          color: '#0d9488', bg: '#f0fdf4' },
         { icon: Baby,        name: 'Pediatrics',       desc: "Children's health",           color: '#ec4899', bg: '#fdf2f8' },
-        { icon: Sparkles,    name: 'Dentistry',        desc: 'Oral & dental care',          color: '#06b6d4', bg: '#ecfeff' },
+        { icon: Smile,       name: 'Dentistry',        desc: 'Oral & dental care',          color: '#0891b2', bg: '#ecfeff' },
         { icon: ShieldCheck, name: 'Pulmonology',      desc: 'Lung & respiratory care',     color: '#10b981', bg: '#ecfdf5' },
     ];
 
@@ -646,19 +648,17 @@ export default function LandingPage() {
     return (
         <div style={{ fontFamily: "'DM Sans','Outfit',sans-serif", background: '#fff', overflowX: 'hidden' }}>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
-                @keyframes fadeUp    { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
-                @keyframes float     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-                @keyframes modalIn   { from{opacity:0;transform:scale(.95) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
-                @keyframes pulse     { 0%,100%{opacity:1} 50%{opacity:.5} }
-                @keyframes slideDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+                @keyframes fadeUp    { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+                @keyframes modalIn   { from{opacity:0;transform:scale(.97) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+                @keyframes slideDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
                 @keyframes spin      { to{transform:rotate(360deg)} }
                 @keyframes dupeIn    { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
                 * { box-sizing:border-box; margin:0; padding:0; }
                 .form-group { display:flex; flex-direction:column; }
-                .form-label { font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:6px; font-family:'DM Sans',sans-serif; }
-                .form-input { width:100%; border:1.5px solid #e2e8f0; border-radius:10px; padding:11px 14px; font-size:13px; outline:none; background:#f8fafc; font-family:'DM Sans',sans-serif; box-sizing:border-box; color:#0f172a; transition:border-color .15s,background .15s,box-shadow .15s; }
-                .form-input:focus { border-color:#0a4f3a; background:#fff; box-shadow:0 0 0 3px rgba(10,79,58,.08); }
+                .form-label { font-size:12px; font-weight:500; color:#475569; display:block; margin-bottom:6px; font-family:'DM Sans',sans-serif; }
+                .form-input { width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:13px; outline:none; background:#f8fafc; font-family:'DM Sans',sans-serif; box-sizing:border-box; color:#0f172a; transition:border-color .15s,background .15s; }
+                .form-input:focus { border-color:#0d9488; background:#fff; box-shadow:0 0 0 3px rgba(13,148,136,.12); }
                 .form-input.input-error { border-color:#fca5a5!important; background:#fff5f5; }
                 .form-input.input-error:focus { border-color:#ef4444!important; box-shadow:0 0 0 3px rgba(239,68,68,.08); }
                 .form-input.input-ok { border-color:#86efac; background:#f0fdf4; }
@@ -676,11 +676,11 @@ export default function LandingPage() {
                 .alert-error { background:#fef2f2; border:1px solid #fecaca; color:#dc2626; font-size:12px; border-radius:10px; padding:11px 14px; margin-bottom:14px; line-height:1.5; font-weight:500; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
                 .alert-action { margin-left:auto; color:#0a4f3a; font-weight:700; cursor:pointer; text-decoration:underline; white-space:nowrap; }
                 .alert-action:hover { color:#1D9E75; }
-                .btn-primary { width:100%; padding:13px 16px; border-radius:11px; border:none; background:#0a4f3a; color:#fff; font-size:13px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .2s,transform .15s,box-shadow .2s; }
-                .btn-primary:hover:not(:disabled) { background:#0d6b50; transform:translateY(-1px); box-shadow:0 6px 20px rgba(10,79,58,.3); }
+                .btn-primary { width:100%; padding:12px 16px; border-radius:8px; border:none; background:#0d9488; color:#fff; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .15s; }
+                .btn-primary:hover:not(:disabled) { background:#0f766e; }
                 .btn-primary.btn-loading, .btn-primary:disabled { background:#64748b; cursor:not-allowed; opacity:.8; }
-                .google-btn { width:100%; padding:11px 16px; border-radius:11px; border:1.5px solid #e2e8f0; background:#fff; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; font-size:13px; font-weight:600; color:#374151; font-family:'DM Sans',sans-serif; transition:all .2s; box-shadow:0 1px 4px rgba(0,0,0,.06); }
-                .google-btn:hover { background:#f8fafc; border-color:#94a3b8; transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.1); }
+                .google-btn { width:100%; padding:10px 16px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; font-size:13px; font-weight:500; color:#334155; font-family:'DM Sans',sans-serif; transition:background .15s,border-color .15s; }
+                .google-btn:hover { background:#f8fafc; border-color:#94a3b8; }
                 .eye-btn { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; display:flex; align-items:center; padding:4px; border-radius:4px; transition:color .15s; }
                 .eye-btn:hover { color:#475569; }
                 .spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; display:inline-block; animation:spin .7s linear infinite; }
@@ -691,24 +691,21 @@ export default function LandingPage() {
                 .strength-bar-fill { height:100%; border-radius:99px; transition:width .3s,background .3s; }
                 .modal-body { font-family:'DM Sans',sans-serif; }
                 .modal-header { margin-bottom:20px; text-align:center; }
-                .modal-title { font-size:22px; font-weight:700; color:#0a4f3a; font-family:'Playfair Display',serif; margin-bottom:4px; }
-                .modal-subtitle { font-size:12px; color:#94a3b8; }
-                .modal-footer-text { text-align:center; margin-top:16px; font-size:12px; color:#94a3b8; }
-                .link-text { color:#0a4f3a; font-weight:700; cursor:pointer; }
+                .modal-title { font-size:20px; font-weight:600; color:#0f172a; font-family:'DM Sans',sans-serif; margin-bottom:4px; }
+                .modal-subtitle { font-size:13px; color:#64748b; }
+                .modal-footer-text { text-align:center; margin-top:16px; font-size:12px; color:#64748b; }
+                .link-text { color:#0d9488; font-weight:600; cursor:pointer; }
                 .link-text:hover { text-decoration:underline; }
                 .trust-badges { display:flex; justify-content:center; gap:16px; margin-top:16px; padding-top:16px; border-top:1px solid #f1f5f9; flex-wrap:wrap; }
-                .trust-badge { font-size:10px; color:#94a3b8; font-weight:500; }
-                .privacy-note { margin-top:12px; padding:10px 12px; background:#f8fafc; border-radius:9px; font-size:10px; color:#94a3b8; text-align:center; line-height:1.6; }
-                .lp-btn-primary:hover { background:#1D9E75!important; transform:translateY(-2px); box-shadow:0 12px 28px rgba(10,79,58,.3)!important; }
-                .lp-btn-outline:hover { background:#0a4f3a!important; color:#fff!important; transform:translateY(-2px); }
-                .dept-card:hover { transform:translateY(-4px)!important; box-shadow:0 16px 40px rgba(0,0,0,.1)!important; border-color:#5DCAA5!important; }
-                .doc-card:hover  { transform:translateY(-4px)!important; box-shadow:0 16px 40px rgba(0,0,0,.1)!important; }
-                .nav-link:hover  { color:#0a4f3a!important; }
-                .step-card:hover { background:#0a4f3a!important; }
-                .step-card:hover .step-icon  { background:rgba(255,255,255,.15)!important; }
-                .step-card:hover .step-num   { color:rgba(255,255,255,.4)!important; }
-                .step-card:hover .step-title { color:#fff!important; }
-                .step-card:hover .step-desc  { color:rgba(255,255,255,.7)!important; }
+                .trust-badge { font-size:11px; color:#64748b; font-weight:400; }
+                .privacy-note { margin-top:12px; padding:10px 12px; background:#f8fafc; border-radius:8px; font-size:11px; color:#64748b; text-align:center; line-height:1.5; }
+                .lp-btn-primary:hover { background:#0f766e!important; }
+                .lp-btn-outline:hover { background:#f1f5f9!important; }
+                .dept-card:hover { border-color:#0d9488!important; background:#f8fafc!important; }
+                .doc-card:hover  { border-color:#cbd5e1!important; }
+                .nav-link:hover  { color:#0f172a!important; }
+                .step-card:hover { border-color:#0d9488!important; }
+                .lp-hero-split   { display:grid; grid-template-columns:1.05fr 0.95fr; gap:48px; align-items:center; max-width:1160px; width:100%; margin:0 auto; }
                 .lp-steps-grid   { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; max-width:1100px; margin:0 auto; }
                 .lp-dept-grid    { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; max-width:1100px; margin:0 auto; }
                 .lp-doc-grid     { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; max-width:1100px; margin:0 auto; }
@@ -725,7 +722,7 @@ export default function LandingPage() {
                 .lp-mobile-nav   { display:none; }
                 @media (max-width:1024px) {
                     .lp-steps-grid,.lp-doc-grid { grid-template-columns:repeat(2,1fr)!important; }
-                    .lp-about-grid,.lp-contact-grid { grid-template-columns:1fr!important; gap:40px!important; }
+                    .lp-about-grid,.lp-contact-grid,.lp-hero-split { grid-template-columns:1fr!important; gap:40px!important; }
                     .lp-section-pad { padding:70px 40px!important; }
                     .lp-nav { padding:14px 32px!important; }
                 }
@@ -746,14 +743,13 @@ export default function LandingPage() {
             `}</style>
 
             {/* ══════ NAVBAR ══════ */}
-            <nav style={{ position:'fixed', top:0, left:0, right:0, zIndex:100, background:'rgba(255,255,255,.95)', backdropFilter:'blur(12px)', borderBottom:'1px solid rgba(0,0,0,.06)' }}>
-                <div className="lp-nav" style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+            <nav style={{ position:'fixed', top:0, left:0, right:0, zIndex:100, background:'rgba(255,255,255,.96)', backdropFilter:'blur(8px)', borderBottom:'1px solid #e2e8f0' }}>
+                <div className="lp-nav" style={{ display:'flex', alignItems:'center', justifyContent:'space-between', maxWidth:'1280px', margin:'0 auto' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:'10px', flexShrink:0 }}>
-                        {/* ✅ P Logo - Navbar */}
-                        <PLogo size={36} radius={9} />
+                        <PLogo size={32} radius={8} />
                         <div>
-                            <div style={{ fontSize:'14px', fontWeight:700, color:'#0a4f3a', fontFamily:"'Playfair Display',serif", lineHeight:1.1 }}>Priyansh Care</div>
-                            <div style={{ fontSize:'9px', color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.09em' }}>Hospital</div>
+                            <div style={{ fontSize:'14px', fontWeight:600, color:'#0f172a', lineHeight:1.1 }}>Priyansh Care</div>
+                            <div style={{ fontSize:'11px', color:'#64748b' }}>Hospital</div>
                         </div>
                     </div>
                     <div className="lp-nav-links">
@@ -764,19 +760,19 @@ export default function LandingPage() {
                             </a>
                         ))}
                     </div>
-                    <div className="lp-nav-actions">
-                        <button className="lp-btn-outline" onClick={() => setModal('login')}
-                                style={{ padding:'9px 20px', borderRadius:'9px', border:'1.5px solid #0a4f3a', background:'transparent', color:'#0a4f3a', fontSize:'13px', fontWeight:600, cursor:'pointer', transition:'all .2s' }}>
-                            Sign In
+                    <div className="lp-nav-actions" style={{ alignItems:'center', gap:'16px' }}>
+                        <button onClick={() => setModal('login')}
+                                style={{ padding:'6px 8px', border:'none', background:'transparent', color:'#475569', fontSize:'13px', fontWeight:500, cursor:'pointer', transition:'color .15s' }}>
+                            Sign in
                         </button>
                         <button className="lp-btn-primary" onClick={() => setModal('signup')}
-                                style={{ padding:'9px 20px', borderRadius:'9px', border:'none', background:'#0a4f3a', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer', transition:'all .2s', boxShadow:'0 4px 14px rgba(10,79,58,.25)' }}>
-                            Book Appointment
+                                style={{ padding:'9px 16px', borderRadius:'8px', border:'none', background:'#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer', transition:'background .15s' }}>
+                            Book appointment
                         </button>
                     </div>
                     <button className="lp-mobile-menu-btn" onClick={() => setMobileMenu(v => !v)}
-                            style={{ background:'none', border:'none', fontSize:'24px', cursor:'pointer', color:'#0a4f3a', alignItems:'center', justifyContent:'center', padding:0 }}>
-                        {mobileMenu ? '✕' : '☰'}
+                            style={{ background:'none', border:'none', cursor:'pointer', color:'#0f172a', alignItems:'center', justifyContent:'center', padding:4 }}>
+                        {mobileMenu ? <X size={20} /> : <Menu size={20} />}
                     </button>
                 </div>
                 {mobileMenu && (
@@ -797,62 +793,70 @@ export default function LandingPage() {
             </nav>
 
             {/* ══════ HERO ══════ */}
-            <section style={{ minHeight:'100vh', background:'linear-gradient(135deg,#0a4f3a 0%,#0d6b50 50%,#1a8a6a 100%)', display:'flex', alignItems:'center', justifyContent:'center', position:'relative', overflow:'hidden', paddingTop:'80px' }}>
-                <div style={{ position:'absolute', width:'500px', height:'500px', borderRadius:'50%', background:'rgba(255,255,255,.04)', top:'-100px', right:'-100px', pointerEvents:'none' }}/>
-                <div style={{ position:'absolute', width:'300px', height:'300px', borderRadius:'50%', background:'rgba(255,255,255,.05)', bottom:'-60px', left:'-60px', pointerEvents:'none' }}/>
-                <div style={{ position:'absolute', width:'200px', height:'200px', borderRadius:'50%', background:'rgba(93,202,165,.15)', top:'30%', left:'10%', animation:'float 6s ease-in-out infinite', pointerEvents:'none' }}/>
-                <div style={{ position:'absolute', inset:0, backgroundImage:'radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize:'32px 32px', pointerEvents:'none' }}/>
-                <div style={{ position:'relative', textAlign:'center', maxWidth:'760px', width:'100%', padding:'0 24px', animation:'fadeUp .8s ease' }}>
-                    <div style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'rgba(255,255,255,.12)', border:'1px solid rgba(255,255,255,.2)', borderRadius:'20px', padding:'6px 16px', fontSize:'12px', color:'rgba(255,255,255,.8)', fontWeight:500, marginBottom:'28px', backdropFilter:'blur(8px)' }}>
-                        <span style={{ width:'7px', height:'7px', borderRadius:'50%', background:'#5DCAA5', display:'inline-block', animation:'pulse 2s infinite' }}/>
-                        Trusted by 50,000+ patients across India
+            <section style={{ minHeight:'88vh', background:'#f8fafc', borderBottom:'1px solid #e2e8f0', display:'flex', alignItems:'center', padding:'112px 24px 72px' }}>
+                <div className="lp-hero-split">
+                    <div style={{ animation:'fadeUp .5s ease' }}>
+                        <div style={{ display:'inline-flex', alignItems:'center', gap:'8px', fontSize:'12px', color:'#475569', fontWeight:500, marginBottom:'20px' }}>
+                            <span style={{ width:'7px', height:'7px', borderRadius:'50%', background:'#0d9488', display:'inline-block' }}/>
+                            Priyansh Care Hospital · New Delhi
+                        </div>
+                        <h1 style={{ fontSize:'clamp(32px,4.5vw,52px)', fontWeight:600, color:'#0f172a', lineHeight:1.12, letterSpacing:'-0.02em', marginBottom:'18px' }}>
+                            Clinical care,<br/>scheduled in one place
+                        </h1>
+                        <p style={{ fontSize:'15px', color:'#475569', lineHeight:1.65, maxWidth:'460px', marginBottom:'32px' }}>
+                            Book appointments with specialist doctors, view digital prescriptions, and manage hospital billing and records from your patient portal.
+                        </p>
+                        <div style={{ display:'flex', gap:'12px', flexWrap:'wrap', alignItems:'center' }}>
+                            <button className="lp-btn-primary" onClick={() => setModal('signup')}
+                                    style={{ padding:'12px 24px', borderRadius:'8px', border:'none', background:'#0d9488', color:'#fff', fontSize:'14px', fontWeight:600, cursor:'pointer', transition:'background .15s', display:'inline-flex', alignItems:'center', gap:8 }}>
+                                <Calendar size={16} /> Book appointment
+                            </button>
+                            <button className="lp-btn-outline" onClick={() => setModal('login')}
+                                    style={{ padding:'12px 20px', borderRadius:'8px', border:'1px solid #cbd5e1', background:'#fff', color:'#0f172a', fontSize:'14px', fontWeight:500, cursor:'pointer', transition:'background .15s' }}>
+                                Sign in
+                            </button>
+                        </div>
                     </div>
-                    <h1 style={{ fontSize:'clamp(36px,6vw,72px)', fontWeight:800, color:'#fff', fontFamily:"'Playfair Display',serif", lineHeight:1.1, marginBottom:'20px' }}>
-                        Your Health,<br/>Our <span style={{ color:'#5DCAA5' }}>Priority</span>
-                    </h1>
-                    <p style={{ fontSize:'clamp(13px,2vw,16px)', color:'rgba(255,255,255,.65)', lineHeight:1.8, maxWidth:'520px', margin:'0 auto 36px' }}>
-                        World-class healthcare at your fingertips. Book appointments, access prescriptions, manage insurance — all in one place.
-                    </p>
-                    <div className="lp-hero-btns">
-                        <button className="lp-btn-primary" onClick={() => setModal('signup')}
-                                style={{ padding:'15px 32px', borderRadius:'12px', border:'none', background:'#5DCAA5', color:'#0a4f3a', fontSize:'14px', fontWeight:700, cursor:'pointer', boxShadow:'0 8px 24px rgba(93,202,165,.4)', transition:'all .2s' }}>
-                            📅 Book Appointment
-                        </button>
-                        <button className="lp-btn-outline" onClick={() => setModal('login')}
-                                style={{ padding:'15px 32px', borderRadius:'12px', border:'1.5px solid rgba(255,255,255,.4)', background:'rgba(255,255,255,.1)', color:'#fff', fontSize:'14px', fontWeight:600, cursor:'pointer', backdropFilter:'blur(8px)', transition:'all .2s' }}>
-                            Sign In →
-                        </button>
-                    </div>
-                    <div className="lp-hero-stats">
-                        {[['500+','Expert Doctors'],['50K+','Happy Patients'],['20+','Departments'],['15+','Years of Care']].map(([num, lbl]) => (
-                            <div key={lbl} style={{ textAlign:'center', minWidth:'80px' }}>
-                                <div style={{ fontSize:'clamp(20px,4vw,26px)', fontWeight:800, color:'#5DCAA5', fontFamily:"'Playfair Display',serif" }}>{num}</div>
-                                <div style={{ fontSize:'11px', color:'rgba(255,255,255,.45)', textTransform:'uppercase', letterSpacing:'.08em', marginTop:'3px' }}>{lbl}</div>
-                            </div>
-                        ))}
+
+                    {/* Clinical hero visual */}
+                    <div style={{ animation:'fadeUp .6s ease', display:'flex', justifyContent:'center', alignItems:'center' }}>
+                        <img
+                            src={heroMedicalImg}
+                            alt="Brushed stainless steel and teal stethoscope beside a clinical clipboard and glass vial on a hospital consultation desk"
+                            style={{
+                                width: '100%',
+                                maxWidth: '520px',
+                                aspectRatio: '4 / 3',
+                                objectFit: 'cover',
+                                borderRadius: '16px',
+                                display: 'block',
+                                WebkitMaskImage: 'radial-gradient(closest-side, #000 76%, transparent 100%)',
+                                maskImage: 'radial-gradient(closest-side, #000 76%, transparent 100%)',
+                            }}
+                        />
                     </div>
                 </div>
             </section>
 
             {/* ══════ HOW IT WORKS ══════ */}
-            <section id="services" className="lp-section-pad" style={{ background:'#f8fafa' }}>
-                <div style={{ textAlign:'center', marginBottom:'56px' }}>
-                    <div style={{ fontSize:'12px', fontWeight:700, color:'#5DCAA5', textTransform:'uppercase', letterSpacing:'.1em', marginBottom:'10px' }}>How it works</div>
-                    <h2 style={{ fontSize:'clamp(24px,4vw,36px)', fontWeight:800, color:'#0a4f3a', fontFamily:"'Playfair Display',serif", marginBottom:'12px' }}>Healthcare in 4 Simple Steps</h2>
-                    <p style={{ fontSize:'14px', color:'#64748b', maxWidth:'480px', margin:'0 auto', lineHeight:1.7 }}>From registration to recovery — we've made it effortless.</p>
+            <section id="services" className="lp-section-pad" style={{ background:'#fff' }}>
+                <div style={{ textAlign:'center', marginBottom:'48px' }}>
+                    <div style={{ fontSize:'12px', fontWeight:600, color:'#0d9488', marginBottom:'8px' }}>How it works</div>
+                    <h2 style={{ fontSize:'clamp(24px,3.5vw,34px)', fontWeight:600, color:'#0f172a', marginBottom:'12px', letterSpacing:'-0.01em' }}>Healthcare in 4 simple steps</h2>
+                    <p style={{ fontSize:'14px', color:'#64748b', maxWidth:'460px', margin:'0 auto', lineHeight:1.6 }}>From registration to follow-up, every visit is tracked in one place.</p>
                 </div>
                 <div className="lp-steps-grid">
                     {steps.map(s => {
                         const StepIcon = s.icon;
                         return (
                             <div key={s.step} className="step-card"
-                                 style={{ background:'#fff', borderRadius:'18px', padding:'28px 24px', border:'1px solid #e2e8f0', transition:'all .25s', cursor:'default', boxShadow:'0 2px 12px rgba(0,0,0,.03)' }}>
-                                <div className="step-num"   style={{ fontSize:'11px', fontWeight:800, color:'#0d9488', letterSpacing:'.1em', marginBottom:'14px', transition:'color .25s' }}>{s.step}</div>
-                                <div className="step-icon"  style={{ width:'48px', height:'48px', borderRadius:'14px', background:'#f0fdf4', display:'flex', alignItems:'center', justifyContent:'center', color:'#0d9488', marginBottom:'14px', transition:'background .25s' }}>
-                                    <StepIcon size={24} />
+                                 style={{ background:'#f8fafc', borderRadius:'14px', padding:'24px', border:'1px solid #e2e8f0', transition:'border-color .15s', cursor:'default' }}>
+                                <div className="step-num"   style={{ fontSize:'11px', fontWeight:600, color:'#0d9488', fontFamily:'monospace', marginBottom:'14px' }}>{s.step}</div>
+                                <div className="step-icon"  style={{ width:'40px', height:'40px', borderRadius:'10px', background:'#f0fdf4', display:'flex', alignItems:'center', justifyContent:'center', color:'#0d9488', marginBottom:'14px' }}>
+                                    <StepIcon size={20} />
                                 </div>
-                                <div className="step-title" style={{ fontSize:'15px', fontWeight:700, color:'#0f172a', marginBottom:'8px', transition:'color .25s' }}>{s.title}</div>
-                                <div className="step-desc"  style={{ fontSize:'12px', color:'#64748b', lineHeight:1.7, transition:'color .25s' }}>{s.desc}</div>
+                                <div className="step-title" style={{ fontSize:'15px', fontWeight:600, color:'#0f172a', marginBottom:'8px' }}>{s.title}</div>
+                                <div className="step-desc"  style={{ fontSize:'13px', color:'#64748b', lineHeight:1.6 }}>{s.desc}</div>
                             </div>
                         );
                     })}
@@ -860,22 +864,22 @@ export default function LandingPage() {
             </section>
 
             {/* ══════ DEPARTMENTS ══════ */}
-            <section id="departments" className="lp-section-pad" style={{ background:'#fff' }}>
-                <div style={{ textAlign:'center', marginBottom:'56px' }}>
-                    <div style={{ fontSize:'12px', fontWeight:700, color:'#0d9488', textTransform:'uppercase', letterSpacing:'.1em', marginBottom:'10px' }}>Our Specialties</div>
-                    <h2 style={{ fontSize:'clamp(24px,4vw,36px)', fontWeight:800, color:'#0f172a', marginBottom:'12px' }}>World-Class Departments</h2>
-                    <p style={{ fontSize:'14px', color:'#64748b', maxWidth:'480px', margin:'0 auto', lineHeight:1.7 }}>Comprehensive care across all major medical specialties under one roof.</p>
+            <section id="departments" className="lp-section-pad" style={{ background:'#f8fafc', borderTop:'1px solid #e2e8f0', borderBottom:'1px solid #e2e8f0' }}>
+                <div style={{ textAlign:'center', marginBottom:'48px' }}>
+                    <div style={{ fontSize:'12px', fontWeight:600, color:'#0d9488', marginBottom:'8px' }}>Specialties</div>
+                    <h2 style={{ fontSize:'clamp(24px,3.5vw,34px)', fontWeight:600, color:'#0f172a', marginBottom:'12px', letterSpacing:'-0.01em' }}>Medical departments</h2>
+                    <p style={{ fontSize:'14px', color:'#64748b', maxWidth:'460px', margin:'0 auto', lineHeight:1.6 }}>Outpatient and inpatient care across eight clinical departments.</p>
                 </div>
                 <div className="lp-dept-grid">
                     {departments.map(d => {
                         const DeptIcon = d.icon;
                         return (
                             <div key={d.name} className="dept-card"
-                                 style={{ border:'1px solid #e2e8f0', borderRadius:'16px', padding:'24px 20px', cursor:'pointer', transition:'all .25s', background:'#fff', boxShadow:'0 2px 8px rgba(0,0,0,.03)' }}>
-                                <div style={{ width: 44, height: 44, borderRadius: 12, background: d.bg, color: d.color, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
-                                    <DeptIcon size={22} />
+                                 style={{ border:'1px solid #e2e8f0', borderRadius:'14px', padding:'22px 20px', cursor:'pointer', transition:'border-color .15s, background .15s', background:'#fff' }}>
+                                <div style={{ width: 40, height: 40, borderRadius: 10, background: d.bg, color: d.color, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
+                                    <DeptIcon size={20} />
                                 </div>
-                                <div style={{ fontSize:'15px', fontWeight:700, color:'#0f172a', marginBottom:'5px' }}>{d.name}</div>
+                                <div style={{ fontSize:'15px', fontWeight:600, color:'#0f172a', marginBottom:'4px' }}>{d.name}</div>
                                 <div style={{ fontSize:'12px', color:'#64748b' }}>{d.desc}</div>
                             </div>
                         );
@@ -884,63 +888,62 @@ export default function LandingPage() {
             </section>
 
             {/* ══════ DOCTORS ══════ */}
-            <section id="doctors" className="lp-section-pad" style={{ background:'#f8fafc' }}>
-                <div style={{ textAlign:'center', marginBottom:'56px' }}>
-                    <div style={{ fontSize:'12px', fontWeight:700, color:'#0d9488', textTransform:'uppercase', letterSpacing:'.1em', marginBottom:'10px' }}>Our Team</div>
-                    <h2 style={{ fontSize:'clamp(24px,4vw,36px)', fontWeight:800, color:'#0f172a', marginBottom:'12px' }}>Meet Our Specialists</h2>
-                    <p style={{ fontSize:'14px', color:'#64748b', maxWidth:'480px', margin:'0 auto', lineHeight:1.7 }}>Experienced doctors dedicated to your health and well-being.</p>
+            <section id="doctors" className="lp-section-pad" style={{ background:'#fff' }}>
+                <div style={{ textAlign:'center', marginBottom:'48px' }}>
+                    <div style={{ fontSize:'12px', fontWeight:600, color:'#0d9488', marginBottom:'8px' }}>Specialists</div>
+                    <h2 style={{ fontSize:'clamp(24px,3.5vw,34px)', fontWeight:600, color:'#0f172a', marginBottom:'12px', letterSpacing:'-0.01em' }}>Meet our doctors</h2>
+                    <p style={{ fontSize:'14px', color:'#64748b', maxWidth:'460px', margin:'0 auto', lineHeight:1.6 }}>Consultations by appointment with attending specialists.</p>
                 </div>
                 <div className="lp-doc-grid">
                     {doctors.map(doc => (
                         <div key={doc.name} className="doc-card"
-                             style={{ background:'#fff', borderRadius:'18px', padding:'24px', border:'1px solid #e2e8f0', transition:'all .25s', boxShadow:'0 2px 10px rgba(0,0,0,.04)' }}>
-                            <div style={{ width:'56px', height:'56px', borderRadius:'16px', background:doc.bg, color:doc.color, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'14px' }}>
-                                <Stethoscope size={28} />
+                             style={{ background:'#fff', borderRadius:'14px', padding:'22px', border:'1px solid #e2e8f0', transition:'border-color .15s' }}>
+                            <div style={{ width:'48px', height:'48px', borderRadius:'12px', background:doc.bg, color:doc.color, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'14px' }}>
+                                <Stethoscope size={24} />
                             </div>
-                            <div style={{ fontSize:'15px', fontWeight:700, color:'#0f172a', marginBottom:'3px' }}>{doc.name}</div>
-                            <div style={{ fontSize:'13px', color:doc.color, fontWeight:600, marginBottom:'6px' }}>{doc.spec}</div>
-                            <div style={{ fontSize:'11px', color:'#64748b', marginBottom:'12px' }}>{doc.quali}</div>
-                            <div style={{ display:'inline-flex', alignItems:'center', gap:'6px', background:doc.bg, border:`1px solid ${doc.color}33`, borderRadius:'8px', padding:'5px 10px' }}>
-                                <Clock size={13} color={doc.color} />
-                                <span style={{ fontSize:'11px', fontWeight:600, color:doc.color }}>{doc.exp} experience</span>
+                            <div style={{ fontSize:'15px', fontWeight:600, color:'#0f172a', marginBottom:'3px' }}>{doc.name}</div>
+                            <div style={{ fontSize:'13px', color:doc.color, fontWeight:500, marginBottom:'6px' }}>{doc.spec}</div>
+                            <div style={{ fontSize:'12px', color:'#64748b', marginBottom:'12px' }}>{doc.quali}</div>
+                            <div style={{ display:'inline-flex', alignItems:'center', gap:'6px', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:'6px', padding:'4px 10px' }}>
+                                <Clock size={12} color="#64748b" />
+                                <span style={{ fontSize:'11px', fontWeight:500, color:'#475569' }}>{doc.exp} experience</span>
                             </div>
                         </div>
                     ))}
                 </div>
                 <div style={{ textAlign:'center', marginTop:'40px' }}>
-                    <p style={{ fontSize:'14px', color:'#64748b', marginBottom:'16px' }}>Sign in to see all doctors, their availability and book an appointment</p>
-                    <button onClick={() => setModal('signup')}
-                            style={{ padding:'13px 32px', borderRadius:'12px', border:'none', background:'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)', color:'#fff', fontSize:'14px', fontWeight:700, cursor:'pointer', boxShadow:'0 4px 14px rgba(13,148,136,.3)', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <p style={{ fontSize:'14px', color:'#64748b', marginBottom:'16px' }}>Sign in to view all doctors, live slot availability, and book an appointment</p>
+                    <button className="lp-btn-primary" onClick={() => setModal('signup')}
+                            style={{ padding:'12px 24px', borderRadius:'8px', border:'none', background:'#0d9488', color:'#fff', fontSize:'14px', fontWeight:600, cursor:'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, transition:'background .15s' }}>
                         <Calendar size={16} />
-                        <span>Create Account to Book</span>
+                        <span>Create account to book</span>
                     </button>
                 </div>
             </section>
 
             {/* ══════ ABOUT ══════ */}
-            <section id="about" className="lp-section-pad" style={{ background:'linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0f766e 100%)', position:'relative', overflow:'hidden' }}>
-                <div style={{ position:'absolute', width:'400px', height:'400px', borderRadius:'50%', background:'rgba(255,255,255,.04)', top:'-100px', right:'-80px', pointerEvents:'none' }}/>
+            <section id="about" className="lp-section-pad" style={{ background:'#0f172a' }}>
                 <div className="lp-about-grid">
                     <div>
-                        <div style={{ fontSize:'12px', fontWeight:700, color:'#2dd4bf', textTransform:'uppercase', letterSpacing:'.1em', marginBottom:'12px' }}>Why Choose Us</div>
-                        <h2 style={{ fontSize:'clamp(24px,4vw,36px)', fontWeight:800, color:'#fff', lineHeight:1.2, marginBottom:'20px' }}>
-                            Healthcare You Can<br/><span style={{ color:'#2dd4bf' }}>Trust & Rely On</span>
+                        <div style={{ fontSize:'12px', fontWeight:600, color:'#2dd4bf', marginBottom:'10px' }}>Hospital standards</div>
+                        <h2 style={{ fontSize:'clamp(24px,3.5vw,34px)', fontWeight:600, color:'#fff', lineHeight:1.2, marginBottom:'18px', letterSpacing:'-0.01em' }}>
+                            Clinical care built for continuity
                         </h2>
-                        <p style={{ fontSize:'14px', color:'rgba(255,255,255,.7)', lineHeight:1.8, marginBottom:'32px' }}>
-                            At Priyansh Care, we combine cutting-edge medical technology with compassionate care to deliver the best health outcomes for every patient.
+                        <p style={{ fontSize:'14px', color:'rgba(255,255,255,.68)', lineHeight:1.7, marginBottom:'28px' }}>
+                            Priyansh Care connects outpatient scheduling, diagnostics, inpatient records, and pharmacy dispensing in one system.
                         </p>
                         {[
-                            [Award,       'NABH Accredited Hospital', 'Nationally certified for quality & safety standards'],
-                            [Clock,       '24/7 Emergency Services',  'Round-the-clock care for critical situations'],
-                            [Monitor,     'Digital Health Records',   'All your records secure and accessible anytime'],
-                            [Pill,        'In-house Pharmacy',        'Medicines available right at the hospital'],
+                            [Award,       'NABH Accredited Hospital', 'Certified for hospital quality and patient safety standards'],
+                            [Clock,       '24/7 Emergency Services',  'Round-the-clock triage and trauma care'],
+                            [Monitor,     'Digital Health Records',   'Prescriptions and lab reports stored in your account'],
+                            [Pill,        'In-house Pharmacy',        'Dispensing linked directly to doctor prescriptions'],
                         ].map(([ItemIcon, title, desc]) => (
-                            <div key={title} style={{ display:'flex', gap:'14px', marginBottom:'20px', alignItems:'flex-start' }}>
-                                <div style={{ width:'40px', height:'40px', borderRadius:'10px', background:'rgba(45,212,191,.15)', color: '#2dd4bf', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                                    <ItemIcon size={20} />
+                            <div key={title} style={{ display:'flex', gap:'14px', marginBottom:'18px', alignItems:'flex-start' }}>
+                                <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:'rgba(45,212,191,.12)', color: '#2dd4bf', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                                    <ItemIcon size={18} />
                                 </div>
                                 <div>
-                                    <div style={{ fontSize:'13px', fontWeight:700, color:'#fff', marginBottom:'2px' }}>{title}</div>
+                                    <div style={{ fontSize:'13px', fontWeight:600, color:'#fff', marginBottom:'2px' }}>{title}</div>
                                     <div style={{ fontSize:'12px', color:'rgba(255,255,255,.6)' }}>{desc}</div>
                                 </div>
                             </div>
@@ -948,19 +951,19 @@ export default function LandingPage() {
                     </div>
                     <div className="lp-about-stats">
                         {[
-                            { num:'99%',  label:'Patient Satisfaction', icon: Smile },
-                            { num:'500+', label:'Specialist Doctors',   icon: UserCheck },
-                            { num:'24/7', label:'Emergency Support',    icon: Siren },
-                            { num:'50K+', label:'Lives Touched',        icon: Heart },
+                            { num:'8',    label:'Clinical departments', icon: Building2 },
+                            { num:'24/7', label:'Emergency support',    icon: Siren },
+                            { num:'OPD',  label:'Online slot booking',  icon: Calendar },
+                            { num:'100%', label:'Digital prescriptions',icon: FileText },
                         ].map(s => {
                             const StatIcon = s.icon;
                             return (
-                                <div key={s.label} style={{ background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.12)', borderRadius:'16px', padding:'24px 20px', textAlign:'center' }}>
-                                    <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(45,212,191,.15)', color: '#2dd4bf', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-                                        <StatIcon size={22} />
+                                <div key={s.label} style={{ background:'rgba(255,255,255,.04)', border:'1px solid rgba(255,255,255,.1)', borderRadius:'12px', padding:'22px 18px', textAlign:'center' }}>
+                                    <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(45,212,191,.12)', color: '#2dd4bf', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+                                        <StatIcon size={18} />
                                     </div>
-                                    <div style={{ fontSize:'clamp(22px,3vw,28px)', fontWeight:800, color:'#2dd4bf', marginBottom:'5px' }}>{s.num}</div>
-                                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.6)', textTransform:'uppercase', letterSpacing:'.07em' }}>{s.label}</div>
+                                    <div style={{ fontSize:'clamp(20px,2.8vw,26px)', fontWeight:600, color:'#fff', marginBottom:'4px', fontVariantNumeric:'tabular-nums' }}>{s.num}</div>
+                                    <div style={{ fontSize:'12px', color:'rgba(255,255,255,.6)' }}>{s.label}</div>
                                 </div>
                             );
                         })}
@@ -972,34 +975,34 @@ export default function LandingPage() {
             <section id="contact" className="lp-section-pad" style={{ background:'#fff' }}>
                 <div className="lp-contact-grid">
                     <div>
-                        <div style={{ fontSize:'12px', fontWeight:700, color:'#0d9488', textTransform:'uppercase', letterSpacing:'.1em', marginBottom:'10px' }}>Contact Us</div>
-                        <h2 style={{ fontSize:'clamp(24px,4vw,36px)', fontWeight:800, color:'#0f172a', marginBottom:'16px' }}>Get in Touch</h2>
-                        <p style={{ fontSize:'14px', color:'#64748b', lineHeight:1.8, marginBottom:'32px' }}>Have questions? Our team is here to help you 24/7.</p>
+                        <div style={{ fontSize:'12px', fontWeight:600, color:'#0d9488', marginBottom:'8px' }}>Contact</div>
+                        <h2 style={{ fontSize:'clamp(24px,3.5vw,34px)', fontWeight:600, color:'#0f172a', marginBottom:'14px', letterSpacing:'-0.01em' }}>Get in touch</h2>
+                        <p style={{ fontSize:'14px', color:'#64748b', lineHeight:1.65, marginBottom:'28px' }}>Reach our front desk for appointments, records, or emergency inquiries.</p>
                         {[
                             [MapPin, 'Address', 'Sector 14, Priyansh Care Hospital, New Delhi - 110001'],
                             [Phone,  'Phone',   '+91 98765 43210 / +91 11-2345-6789'],
                             [Mail,   'Email',   'care@priyanshcare.com'],
                             [Clock,  'Timings', 'Mon–Sat: 8am–8pm | Emergency: 24/7'],
                         ].map(([ContactIcon, label, val]) => (
-                            <div key={label} style={{ display:'flex', gap:'14px', marginBottom:'20px', alignItems:'flex-start' }}>
-                                <div style={{ width:'40px', height:'40px', borderRadius:'10px', background:'#f0fdf4', color: '#0d9488', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                                    <ContactIcon size={20} />
+                            <div key={label} style={{ display:'flex', gap:'14px', marginBottom:'18px', alignItems:'flex-start' }}>
+                                <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:'#f0fdf4', color: '#0d9488', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                                    <ContactIcon size={18} />
                                 </div>
                                 <div>
-                                    <div style={{ fontSize:'11px', fontWeight:700, color:'#0d9488', textTransform:'uppercase', letterSpacing:'.06em', marginBottom:'2px' }}>{label}</div>
-                                    <div style={{ fontSize:'13px', color:'#334155' }}>{val}</div>
+                                    <div style={{ fontSize:'12px', fontWeight:600, color:'#0f172a', marginBottom:'2px' }}>{label}</div>
+                                    <div style={{ fontSize:'13px', color:'#475569' }}>{val}</div>
                                 </div>
                             </div>
                         ))}
                     </div>
-                    <div style={{ background:'#f8fafc', borderRadius:'20px', padding:'32px', border:'1px solid #e2e8f0' }}>
-                        <h3 style={{ fontSize:'18px', fontWeight:700, color:'#0f172a', marginBottom:'6px' }}>Book an Appointment</h3>
-                        <p style={{ fontSize:'12px', color:'#64748b', marginBottom:'20px', lineHeight:1.6 }}>Create a free account to browse all doctors, check live availability and book your appointment online.</p>
+                    <div style={{ background:'#f8fafc', borderRadius:'14px', padding:'28px', border:'1px solid #e2e8f0' }}>
+                        <h3 style={{ fontSize:'18px', fontWeight:600, color:'#0f172a', marginBottom:'6px' }}>Book an appointment</h3>
+                        <p style={{ fontSize:'13px', color:'#64748b', marginBottom:'20px', lineHeight:1.6 }}>Create an account to browse doctors, check slot availability, and book your visit online.</p>
                         {[
-                            'Choose from 500+ specialist doctors',
+                            'Browse specialists by department',
                             'See real-time available slots',
-                            'Get digital prescriptions',
-                            'View bills & insurance online',
+                            'Access digital prescriptions',
+                            'View bills and insurance online',
                         ].map((text) => (
                             <div key={text} style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'12px' }}>
                                 <CheckCircle2 size={16} color="#0d9488" style={{ flexShrink: 0 }} />
@@ -1007,35 +1010,34 @@ export default function LandingPage() {
                             </div>
                         ))}
                         <div style={{ display:'flex', gap:'10px', marginTop:'24px', flexWrap:'wrap' }}>
-                            <button onClick={() => setModal('signup')} style={{ flex:1, minWidth:'120px', padding:'13px', borderRadius:'11px', border:'none', background:'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)', color:'#fff', fontSize:'13px', fontWeight:700, cursor:'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            <button className="lp-btn-primary" onClick={() => setModal('signup')} style={{ flex:1, minWidth:'120px', padding:'11px 16px', borderRadius:'8px', border:'none', background:'#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, transition:'background .15s' }}>
                                 <Calendar size={15} />
-                                <span>Create Account</span>
+                                <span>Create account</span>
                             </button>
-                            <button onClick={() => setModal('login')}  style={{ padding:'13px 20px', borderRadius:'11px', border:'1.5px solid #0f172a', background:'transparent', color:'#0f172a', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>Sign In</button>
+                            <button className="lp-btn-outline" onClick={() => setModal('login')} style={{ padding:'11px 18px', borderRadius:'8px', border:'1px solid #cbd5e1', background:'#fff', color:'#0f172a', fontSize:'13px', fontWeight:500, cursor:'pointer', transition:'background .15s' }}>Sign in</button>
                         </div>
                     </div>
                 </div>
             </section>
 
             {/* ══════ FOOTER ══════ */}
-            <footer style={{ background:'#0a4f3a', padding:'40px 20px 24px' }}>
+            <footer style={{ background:'#0f172a', padding:'40px 20px 24px', borderTop:'1px solid #1e293b' }}>
                 <div style={{ maxWidth:'1100px', margin:'0 auto', display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:'16px', paddingBottom:'24px', borderBottom:'1px solid rgba(255,255,255,.1)' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
-                        {/* ✅ P Logo - Footer */}
                         <PLogo size={32} radius={8} />
                         <div>
-                            <div style={{ fontSize:'13px', fontWeight:700, color:'#fff', fontFamily:"'Playfair Display',serif" }}>Priyansh Care Hospital</div>
-                            <div style={{ fontSize:'10px', color:'rgba(255,255,255,.4)', textTransform:'uppercase', letterSpacing:'.08em' }}>Caring for life since 2010</div>
+                            <div style={{ fontSize:'13px', fontWeight:600, color:'#fff' }}>Priyansh Care Hospital</div>
+                            <div style={{ fontSize:'11px', color:'rgba(255,255,255,.5)' }}>New Delhi, India</div>
                         </div>
                     </div>
                     <div style={{ display:'flex', gap:'16px', flexWrap:'wrap' }}>
                         {['Privacy Policy','Terms of Service','Careers','Sitemap'].map(l => (
-                            <span key={l} style={{ fontSize:'12px', cursor:'pointer', color:'rgba(255,255,255,.5)' }}>{l}</span>
+                            <span key={l} style={{ fontSize:'12px', cursor:'pointer', color:'rgba(255,255,255,.55)' }}>{l}</span>
                         ))}
                     </div>
                 </div>
-                <div style={{ maxWidth:'1100px', margin:'0 auto', paddingTop:'20px', textAlign:'center', fontSize:'12px', color:'rgba(255,255,255,.35)' }}>
-                    © {new Date().getFullYear()} Priyansh Care Hospital. All rights reserved. Made with ❤️ for better healthcare.
+                <div style={{ maxWidth:'1100px', margin:'0 auto', paddingTop:'20px', textAlign:'center', fontSize:'12px', color:'rgba(255,255,255,.4)' }}>
+                    © {new Date().getFullYear()} Priyansh Care Hospital. All rights reserved.
                 </div>
             </footer>
 
@@ -1214,7 +1216,7 @@ export default function LandingPage() {
 //     if (s <= 2) return { label: 'Weak',      color: '#f97316', w: '35%' };
 //     if (s <= 3) return { label: 'Fair',      color: '#eab308', w: '55%' };
 //     if (s <= 4) return { label: 'Good',      color: '#22c55e', w: '75%' };
-//     return           { label: 'Strong 🔒',  color: '#0a4f3a', w: '100%' };
+//     return           { label: 'Strong',     color: '#0d9488', w: '100%' };
 // }
 //
 // /* ══════════════════════════════════════════════════════
