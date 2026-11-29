@@ -23,22 +23,22 @@ export default function MedicalRecords() {
     }
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'Inter',system-ui,sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
 
             {/* Header */}
             <div style={{ background:'#fff', borderBottom:'1px solid #e2e8f0', padding:'14px 22px', position:'sticky', top:0, zIndex:10, boxShadow:'0 1px 6px rgba(0,0,0,.04)' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:10, justifyContent:'space-between' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                        <div style={{ width:34, height:34, borderRadius:9, background:'linear-gradient(135deg,#0f172a,#0d9488)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                        <div style={{ width:34, height:34, borderRadius:9, background:'#0f172a', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                             <ClipboardList size={17} color="#fff"/>
                         </div>
                         <div>
-                            <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', lineHeight:1.1 }}>Medical Records</div>
+                            <div style={{ fontSize:15, fontWeight:600, color:'#0f172a', lineHeight:1.1 }}>Medical Records</div>
                             <div style={{ fontSize:11, color:'#64748b', marginTop:1 }}>Your complete health history</div>
                         </div>
                     </div>
                     {!loading && records.length > 0 && (
-                        <div style={{ background:'#f0f9ff', border:'1px solid #bae6fd', color:'#0284c7', fontSize:11, fontWeight:700, padding:'3px 10px', borderRadius:20 }}>
+                        <div style={{ background:'#f0f9ff', border:'1px solid #bae6fd', color:'#0284c7', fontSize:11, fontWeight:600, padding:'3px 10px', borderRadius:20 }}>
                             {records.length} Record{records.length !== 1 ? 's' : ''}
                         </div>
                     )}
@@ -71,11 +71,11 @@ export default function MedicalRecords() {
                                         onMouseLeave={e => e.currentTarget.style.background='#fff'}
                                     >
                                         <div style={{ display:'flex', alignItems:'center', gap:14 }}>
-                                            <div style={{ width:42, height:42, borderRadius:11, background: isOpen ? 'linear-gradient(135deg,#0f172a,#0284c7)' : '#f0f9ff', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'all .2s', border:`1px solid ${isOpen?'#0284c7':'#bae6fd'}` }}>
+                                            <div style={{ width:42, height:42, borderRadius:11, background: isOpen ? '#0d9488' : '#f0f9ff', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'all .2s', border:`1px solid ${isOpen?'#0d9488':'#bae6fd'}` }}>
                                                 <Activity size={18} color={isOpen?'#fff':'#0284c7'}/>
                                             </div>
                                             <div>
-                                                <div style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>{rec.diagnosis || 'Medical Record'}</div>
+                                                <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>{rec.diagnosis || 'Medical Record'}</div>
                                                 <div style={{ fontSize:11, color:'#64748b', marginTop:2, display:'flex', alignItems:'center', gap:8 }}>
                                                     <Calendar size={10}/>
                                                     {rec.visitDate ? new Date(rec.visitDate).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' }) : '—'}
@@ -109,8 +109,8 @@ export default function MedicalRecords() {
                                                     { label:'Follow-up Date',    value:rec.followUpDate ? new Date(rec.followUpDate).toLocaleDateString('en-IN') : null },
                                                 ].map(f => f.value ? (
                                                     <div key={f.label} style={{ background:'#fff', border:'1px solid #e0f2fe', borderRadius:9, padding:'10px 12px' }}>
-                                                        <div style={{ fontSize:9, fontWeight:700, color:'#0284c7', textTransform:'uppercase', letterSpacing:'.08em', marginBottom:4, display:'flex', alignItems:'center', gap:4 }}>
-                                                            <FileText size={9}/>{f.label}
+                                                        <div style={{ fontSize:10, fontWeight:600, color:'#0284c7', marginBottom:4, display:'flex', alignItems:'center', gap:4 }}>
+                                                            <FileText size={10}/>{f.label}
                                                         </div>
                                                         <div style={{ fontSize:12, color:'#374151', lineHeight:1.6 }}>{f.value}</div>
                                                     </div>
@@ -118,7 +118,7 @@ export default function MedicalRecords() {
 
                                                 {rec.notes && (
                                                     <div style={{ gridColumn:'1/-1', background:'#fff', border:'1px solid #e0f2fe', borderRadius:9, padding:'12px' }}>
-                                                        <div style={{ fontSize:9, fontWeight:700, color:'#0284c7', textTransform:'uppercase', letterSpacing:'.08em', marginBottom:6 }}>Doctor Notes</div>
+                                                        <div style={{ fontSize:10, fontWeight:600, color:'#0284c7', marginBottom:6 }}>Doctor Notes</div>
                                                         <div style={{ fontSize:12, color:'#374151', lineHeight:1.8 }}>{rec.notes}</div>
                                                     </div>
                                                 )}

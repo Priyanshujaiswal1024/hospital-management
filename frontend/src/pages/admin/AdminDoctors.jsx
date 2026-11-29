@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import Pagination from '../../components/Pagination';
+import { Stethoscope, Pencil, Trash2, Building2, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 
 const inp = {
     width:'100%', border:'1px solid #e2e8f0', borderRadius:'9px',
     padding:'9px 12px', fontSize:'12px', outline:'none',
-    background:'#fafbfc', fontFamily:"'DM Sans',sans-serif", boxSizing:'border-box',
+    background:'#fafbfc', fontFamily:"'DM Sans', 'Inter', sans-serif", boxSizing:'border-box',
 };
 const lbl = { fontSize:'11px', fontWeight:600, color:'#374151', marginBottom:'4px', display:'block' };
-const errStyle = { fontSize:'10px', color:'#ef4444', marginTop:'3px', display:'block' };
+const errStyle = { fontSize:'10px', color:'#ef4444', marginTop:'3px', display:'flex', alignItems:'center', gap:'4px' };
 
 function validate(form, isAdd) {
     const e = {};
@@ -39,33 +40,33 @@ function DoctorCard({ doc, idx, onEdit, onDelete, safeName, safeDepts }) {
                     : <div style={{ width:44, height:44, borderRadius:12, background:bg, color:tc, fontSize:14, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
                 }
                 <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:14, fontWeight:700, color:'#0f172a', marginBottom:2 }}>{safeName(doc.name)}</div>
+                    <div style={{ fontSize:14, fontWeight:600, color:'#0f172a', marginBottom:2 }}>{safeName(doc.name)}</div>
                     <div style={{ fontSize:11, color:'#94a3b8', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{doc.email}</div>
                 </div>
                 <div style={{ display:'flex', gap:6, flexShrink:0 }}>
-                    <button onClick={() => onEdit(doc)} style={{ padding:'6px 12px', borderRadius:8, border:'none', background:'#eff6ff', color:'#2563eb', fontSize:11, fontWeight:600, cursor:'pointer' }}>✏️ Edit</button>
-                    <button onClick={() => onDelete(doc)} style={{ padding:'6px 10px', borderRadius:8, border:'none', background:'#fef2f2', color:'#dc2626', fontSize:11, fontWeight:600, cursor:'pointer' }}>🗑️</button>
+                    <button onClick={() => onEdit(doc)} style={{ padding:'6px 12px', borderRadius:8, border:'none', background:'#eff6ff', color:'#2563eb', fontSize:11, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', gap:4 }}><Pencil size={12}/> Edit</button>
+                    <button onClick={() => onDelete(doc)} style={{ padding:'6px 10px', borderRadius:8, border:'none', background:'#fef2f2', color:'#dc2626', fontSize:11, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}><Trash2 size={13}/></button>
                 </div>
             </div>
 
             {/* Details grid */}
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8 }}>
                 <div style={{ background:'#f8fafc', borderRadius:8, padding:'8px 10px' }}>
-                    <div style={{ fontSize:9, color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:3 }}>Specialization</div>
+                    <div style={{ fontSize:9, color:'#94a3b8', fontWeight:600, marginBottom:3 }}>Specialization</div>
                     <div style={{ fontSize:11, fontWeight:600, color:'#374151' }}>{doc.specialization || '—'}</div>
                 </div>
                 <div style={{ background:'#f0fdf4', borderRadius:8, padding:'8px 10px' }}>
-                    <div style={{ fontSize:9, color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:3 }}>Fee</div>
-                    <div style={{ fontSize:12, fontWeight:700, color:'#059669' }}>{doc.consultationFee ? `₹${doc.consultationFee}` : '—'}</div>
+                    <div style={{ fontSize:9, color:'#94a3b8', fontWeight:600, marginBottom:3 }}>Fee</div>
+                    <div style={{ fontSize:12, fontWeight:600, color:'#059669' }}>{doc.consultationFee ? `₹${doc.consultationFee}` : '—'}</div>
                 </div>
                 <div style={{ background:'#eff6ff', borderRadius:8, padding:'8px 10px' }}>
-                    <div style={{ fontSize:9, color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:3 }}>Experience</div>
+                    <div style={{ fontSize:9, color:'#94a3b8', fontWeight:600, marginBottom:3 }}>Experience</div>
                     <div style={{ fontSize:11, fontWeight:600, color:'#2563eb' }}>{doc.experienceYears ? `${doc.experienceYears} yrs` : '—'}</div>
                 </div>
             </div>
 
             <div style={{ fontSize:11, color:'#64748b', display:'flex', alignItems:'center', gap:6 }}>
-                <span style={{ fontSize:12 }}>🏥</span>
+                <Building2 size={13} color="#64748b"/>
                 {safeDepts(doc.departments)}
             </div>
         </div>
@@ -142,7 +143,7 @@ export default function AdminDoctors() {
             if (!isAdd && !form.password) delete payload.password;
             if (isAdd) await api.post('/admin/doctors', payload);
             else       await api.put(`/admin/doctors/${modal.id}`, payload);
-            setSuccess(isAdd ? 'Doctor created successfully!' : 'Doctor updated successfully!');
+            setSuccess(isAdd ? 'Doctor created successfully.' : 'Doctor updated successfully.');
             setModal(null); fetchAll();
             setTimeout(() => setSuccess(''), 3000);
         } catch (e) {
@@ -153,7 +154,7 @@ export default function AdminDoctors() {
     async function handleDelete(id) {
         try {
             await api.delete(`/admin/doctors/${id}`);
-            setSuccess('Doctor deleted!');
+            setSuccess('Doctor deleted.');
             setDeleting(null); fetchAll();
             setTimeout(() => setSuccess(''), 3000);
         } catch (e) { setError(e.response?.data?.message || 'Delete failed'); }
@@ -177,7 +178,7 @@ export default function AdminDoctors() {
     );
 
     function FieldErr({ k }) {
-        return fieldErrors[k] ? <span style={errStyle}>⚠ {fieldErrors[k]}</span> : null;
+        return fieldErrors[k] ? <span style={errStyle}><AlertTriangle size={11}/> {fieldErrors[k]}</span> : null;
     }
 
     function inpStyle(key) {
@@ -185,13 +186,14 @@ export default function AdminDoctors() {
     }
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <style>{`
-                @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-                @keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
-                @import url('https://fonts.googleapis.com/css2?family=Lora:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap');
-                .drow:hover{background:#f8faff!important;}
-                .inp-f:focus{border-color:#2563eb!important;outline:none;}
+                @keyframes fadeUp{from{opacity:0}to{opacity:1}}
+                @keyframes modalIn{from{opacity:0}to{opacity:1}}
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+                .drow:hover{background:#f8fafc!important;}
+                .inp-f:focus{border-color:#0d9488!important;outline:none;}
+                .btn-teal:hover{background:#0f766e!important;}
 
                 /* Desktop table */
                 .doc-table { display:block; }
@@ -212,27 +214,27 @@ export default function AdminDoctors() {
             `}</style>
 
             {/* Hero */}
-            <div className="doc-hero-pad" style={{ background:'linear-gradient(135deg,#1e3a8a,#2563eb)', padding:'18px 28px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0, gap:12, flexWrap:'wrap' }}>
+            <div className="doc-hero-pad" style={{ background:'#0f172a', padding:'18px 28px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0, gap:12, flexWrap:'wrap' }}>
                 <div>
-                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'3px' }}>Management</div>
-                    <div style={{ fontSize:'20px', fontWeight:700, color:'#fff', fontFamily:"'Lora',serif" }}>🩺 Doctors</div>
+                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', fontWeight:500, marginBottom:'3px' }}>Management</div>
+                    <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', display:'flex', alignItems:'center', gap:'8px' }}><Stethoscope size={20}/> Doctors</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>
                         {loading ? 'Loading...' : `${doctors.length} doctors registered`}
                     </div>
                 </div>
-                <button onClick={openAdd} style={{ padding:'9px 20px', borderRadius:'10px', border:'none', background:'#fff', color:'#2563eb', fontSize:'12px', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', gap:'6px', whiteSpace:'nowrap' }}>
+                <button className="btn-teal" onClick={openAdd} style={{ padding:'9px 20px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', gap:'6px', whiteSpace:'nowrap' }}>
                     + Add Doctor
                 </button>
             </div>
 
             <div className="doc-body-pad" style={{ flex:1, overflowY:'auto', padding:'20px 28px' }}>
-                {success && <div style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', color:'#166534', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px' }}>✅ {success}</div>}
-                {error && !modal && <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px' }}>⚠️ {error}</div>}
+                {success && <div style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', color:'#166534', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px', display:'flex', alignItems:'center', gap:'6px' }}><CheckCircle2 size={14}/> {success}</div>}
+                {error && !modal && <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px', display:'flex', alignItems:'center', gap:'6px' }}><AlertTriangle size={14}/> {error}</div>}
 
                 {/* Search row */}
                 <div className="doc-search-row" style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, marginBottom:'16px', flexWrap:'wrap' }}>
                     <input value={search} onChange={e => setSearch(e.target.value)}
-                           placeholder="🔍  Search by name, specialization, email..."
+                           placeholder="Search by name, specialization, email..."
                            style={{ ...inp, maxWidth:'400px', flex:1, boxShadow:'0 1px 3px rgba(0,0,0,.04)' }}/>
                     <div style={{ fontSize:11, color:'#94a3b8', whiteSpace:'nowrap' }}>
                         {filtered.length} result{filtered.length !== 1 ? 's' : ''}
@@ -243,7 +245,7 @@ export default function AdminDoctors() {
                 <div className="doc-table" style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', boxShadow:'0 1px 6px rgba(0,0,0,.04)', overflow:'hidden', animation:'fadeUp .3s ease' }}>
                     <div style={{ display:'grid', gridTemplateColumns:'2.5fr 1.5fr 1fr 1fr 1fr 1.2fr', padding:'10px 20px', background:'#f8fafc', borderBottom:'2px solid #f1f5f9' }}>
                         {['Doctor','Specialization','Fee','Exp','Department','Actions'].map(h => (
-                            <div key={h} style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.07em' }}>{h}</div>
+                            <div key={h} style={{ fontSize:'11px', fontWeight:600, color:'#64748b' }}>{h}</div>
                         ))}
                     </div>
 
@@ -251,8 +253,8 @@ export default function AdminDoctors() {
                         <div style={{ padding:'60px', textAlign:'center', color:'#94a3b8' }}>Loading doctors...</div>
                     ) : filtered.length === 0 ? (
                         <div style={{ padding:'60px 20px', textAlign:'center' }}>
-                            <div style={{ fontSize:'40px', marginBottom:'10px' }}>🩺</div>
-                            <div style={{ fontSize:'14px', fontWeight:700, color:'#374151' }}>
+                            <div style={{ marginBottom:'10px', display:'flex', justifyContent:'center' }}><Stethoscope size={36} color="#cbd5e1"/></div>
+                            <div style={{ fontSize:'14px', fontWeight:600, color:'#374151' }}>
                                 {search ? `No results for "${search}"` : 'No doctors yet'}
                             </div>
                         </div>
@@ -265,7 +267,7 @@ export default function AdminDoctors() {
                                 <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
                                     {doc.profileImageUrl
                                         ? <img src={doc.profileImageUrl} alt="" style={{ width:'34px', height:'34px', borderRadius:'10px', objectFit:'cover', flexShrink:0 }}/>
-                                        : <div style={{ width:'34px', height:'34px', borderRadius:'10px', background:bg, color:tc, fontSize:'11px', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
+                                        : <div style={{ width:'34px', height:'34px', borderRadius:'10px', background:bg, color:tc, fontSize:'11px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
                                     }
                                     <div>
                                         <div style={{ fontSize:'12px', fontWeight:600, color:'#0f172a' }}>{safeName(doc.name)}</div>
@@ -291,8 +293,8 @@ export default function AdminDoctors() {
                         <div style={{ padding:'40px', textAlign:'center', color:'#94a3b8' }}>Loading doctors...</div>
                     ) : filtered.length === 0 ? (
                         <div style={{ padding:'40px 20px', textAlign:'center' }}>
-                            <div style={{ fontSize:'40px', marginBottom:'10px' }}>🩺</div>
-                            <div style={{ fontSize:'14px', fontWeight:700, color:'#374151' }}>{search ? `No results for "${search}"` : 'No doctors yet'}</div>
+                            <div style={{ marginBottom:'10px', display:'flex', justifyContent:'center' }}><Stethoscope size={36} color="#cbd5e1"/></div>
+                            <div style={{ fontSize:'14px', fontWeight:600, color:'#374151' }}>{search ? `No results for "${search}"` : 'No doctors yet'}</div>
                         </div>
                     ) : filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((doc, idx) => (
                         <DoctorCard key={doc.id} doc={doc} idx={idx} onEdit={openEdit} onDelete={setDeleting} safeName={safeName} safeDepts={safeDepts}/>
@@ -317,13 +319,13 @@ export default function AdminDoctors() {
                 <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, backdropFilter:'blur(4px)', padding:'16px', overflowY:'auto' }}>
                     <div className="doc-modal" style={{ background:'#fff', borderRadius:'20px', padding:'28px', width:'560px', maxWidth:'100%', maxHeight:'90vh', overflowY:'auto', boxShadow:'0 20px 60px rgba(0,0,0,.2)', animation:'modalIn .2s ease', position:'relative' }}>
                         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'20px' }}>
-                            <div style={{ fontSize:'18px', fontWeight:700, color:'#0f172a', fontFamily:"'Lora',serif" }}>
-                                {modal === 'add' ? '➕ Add New Doctor' : `✏️ Edit ${safeName(modal.name)}`}
+                            <div style={{ fontSize:'18px', fontWeight:600, color:'#0f172a' }}>
+                                {modal === 'add' ? 'Add New Doctor' : `Edit ${safeName(modal.name)}`}
                             </div>
-                            <button onClick={() => { setModal(null); setFieldErrors({}); }} style={{ width:'30px', height:'30px', borderRadius:'8px', border:'none', background:'#f1f5f9', color:'#64748b', fontSize:'16px', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
+                            <button onClick={() => { setModal(null); setFieldErrors({}); }} style={{ width:'30px', height:'30px', borderRadius:'8px', border:'none', background:'#f1f5f9', color:'#64748b', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}><X size={16}/></button>
                         </div>
 
-                        {error && <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'8px', padding:'10px', marginBottom:'14px' }}>⚠️ {error}</div>}
+                        {error && <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'8px', padding:'10px', marginBottom:'14px', display:'flex', alignItems:'center', gap:'6px' }}><AlertTriangle size={13}/> {error}</div>}
 
                         <div className="doc-modal-grid" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px' }}>
                             <div>
@@ -333,7 +335,7 @@ export default function AdminDoctors() {
                                 <FieldErr k="name"/>
                             </div>
                             <div>
-                                <label style={lbl}>Email * <span style={{ marginLeft:'6px', background:'#eff6ff', color:'#2563eb', padding:'1px 7px', borderRadius:'10px', fontSize:'9px', fontWeight:700 }}>login</span></label>
+                                <label style={lbl}>Email * <span style={{ marginLeft:'6px', background:'#eff6ff', color:'#2563eb', padding:'1px 7px', borderRadius:'10px', fontSize:'9px', fontWeight:600 }}>login</span></label>
                                 <input className="inp-f" type="email" style={inpStyle('email')} placeholder="doctor@hospital.com" value={form.email || ''}
                                        onChange={e => handleEmailChange(e.target.value)}/>
                                 <FieldErr k="email"/>
@@ -386,13 +388,13 @@ export default function AdminDoctors() {
                             </div>
                         </div>
 
-                        <div style={{ background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:'9px', padding:'10px 12px', fontSize:'11px', color:'#1e40af', marginTop:'12px', lineHeight:1.6 }}>
-                            ℹ️ The email address will be used as the doctor's login username.
+                        <div style={{ background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:'9px', padding:'10px 12px', fontSize:'11px', color:'#1e40af', marginTop:'12px', lineHeight:1.6, display:'flex', alignItems:'center', gap:'6px' }}>
+                            <Info size={14} style={{ flexShrink:0 }}/> The email address will be used as the doctor's login username.
                         </div>
 
                         <div style={{ display:'flex', gap:'8px', marginTop:'16px' }}>
-                            <button onClick={handleSave} disabled={saving} style={{ flex:1, padding:'12px', borderRadius:'10px', border:'none', background: saving ? '#9ca3af' : 'linear-gradient(135deg,#2563eb,#1d4ed8)', color:'#fff', fontSize:'13px', fontWeight:700, cursor: saving ? 'not-allowed' : 'pointer' }}>
-                                {saving ? 'Saving...' : modal === 'add' ? '✓ Create Doctor' : '✓ Save Changes'}
+                            <button className="btn-teal" onClick={handleSave} disabled={saving} style={{ flex:1, padding:'12px', borderRadius:'10px', border:'none', background: saving ? '#9ca3af' : '#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor: saving ? 'not-allowed' : 'pointer' }}>
+                                {saving ? 'Saving...' : modal === 'add' ? 'Create Doctor' : 'Save Changes'}
                             </button>
                             <button onClick={() => { setModal(null); setFieldErrors({}); }} style={{ padding:'12px 20px', borderRadius:'10px', border:'1px solid #e2e8f0', background:'#fff', color:'#374151', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>
                                 Cancel
@@ -406,8 +408,8 @@ export default function AdminDoctors() {
             {deleting && (
                 <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, backdropFilter:'blur(4px)', padding:'16px' }}>
                     <div style={{ background:'#fff', borderRadius:'16px', padding:'28px', maxWidth:'380px', width:'100%', textAlign:'center', boxShadow:'0 20px 60px rgba(0,0,0,.2)', animation:'modalIn .2s ease' }}>
-                        <div style={{ fontSize:'40px', marginBottom:'12px' }}>🗑️</div>
-                        <div style={{ fontSize:'16px', fontWeight:700, color:'#0f172a', marginBottom:'8px' }}>Delete {safeName(deleting.name)}?</div>
+                        <div style={{ marginBottom:'12px', display:'flex', justifyContent:'center' }}><Trash2 size={32} color="#dc2626"/></div>
+                        <div style={{ fontSize:'16px', fontWeight:600, color:'#0f172a', marginBottom:'8px' }}>Delete {safeName(deleting.name)}?</div>
                         <p style={{ fontSize:'12px', color:'#6b7280', marginBottom:'20px', lineHeight:1.7 }}>This will permanently delete the doctor and all their data. This cannot be undone.</p>
                         <div style={{ display:'flex', gap:'8px' }}>
                             <button onClick={() => handleDelete(deleting.id)} style={{ flex:1, padding:'11px', borderRadius:'10px', border:'none', background:'#dc2626', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>Yes, Delete</button>

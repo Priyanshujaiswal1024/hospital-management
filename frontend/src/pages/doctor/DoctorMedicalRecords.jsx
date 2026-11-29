@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
-import { ClipboardList, Search, Loader2, Pill } from 'lucide-react';
+import { ClipboardList, Pill } from 'lucide-react';
 
 export default function DoctorMedicalRecords() {
     const navigate = useNavigate();
@@ -26,19 +26,18 @@ export default function DoctorMedicalRecords() {
     const txColors = ['#185FA5','#7e22ce','#c2410c','#15803d','#dc2626','#0369a1'];
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <style>{`
-                @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
-                .rec-card { transition:box-shadow .15s,transform .15s; }
-                .rec-card:hover { box-shadow:0 8px 24px rgba(0,0,0,.1)!important; transform:translateY(-2px); cursor:pointer; }
+                .rec-card { transition:box-shadow .15s; }
+                .rec-card:hover { box-shadow:0 6px 20px rgba(0,0,0,.08)!important; cursor:pointer; }
             `}</style>
 
             {/* Hero */}
-            <div style={{ background:'linear-gradient(135deg,#0f3460,#185FA5)', padding:'20px 28px 24px', flexShrink:0 }}>
+            <div style={{ background:'#0f172a', padding:'20px 28px 24px', flexShrink:0 }}>
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
                     <div>
-                        <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'4px' }}>Patient Care</div>
-                        <div style={{ fontSize:'20px', fontWeight:700, color:'#fff', fontFamily:"'Playfair Display',serif", display:'flex', alignItems:'center', gap:8 }}><ClipboardList size={20}/>Medical Records</div>
+                        <div style={{ fontSize:'11px', color:'rgba(255,255,255,.6)', fontWeight:500, marginBottom:'4px' }}>Patient care</div>
+                        <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', fontFamily:"'DM Sans', 'Inter', sans-serif", display:'flex', alignItems:'center', gap:8 }}><ClipboardList size={20}/>Medical Records</div>
                         <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'3px' }}>
                             {loading ? 'Loading...' : `${records.length} records created`}
                         </div>
@@ -60,14 +59,14 @@ export default function DoctorMedicalRecords() {
                     <div style={{ padding:'60px', textAlign:'center', color:'#94a3b8' }}>Loading records...</div>
                 ) : filtered.length === 0 ? (
                     <div style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', padding:'70px 20px', textAlign:'center' }}>
-                        <ClipboardList size={40} color="#e2e8f0" style={{ marginBottom:12, display:'block', margin:'0 auto 12px' }}/>
-                        <div style={{ fontSize:'15px', fontWeight:700, color:'#374151', marginBottom:'6px' }}>
+                        <ClipboardList size={40} color="#e2e8f0" style={{ display:'block', margin:'0 auto 12px' }}/>
+                        <div style={{ fontSize:'15px', fontWeight:600, color:'#374151', marginBottom:'6px' }}>
                             {search ? `No results for "${search}"` : 'No medical records yet'}
                         </div>
                         <div style={{ fontSize:'12px', color:'#94a3b8' }}>Records are created from appointment actions</div>
                     </div>
                 ) : (
-                    <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'14px', animation:'fadeUp .3s ease' }}>
+                    <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'14px' }}>
                         {filtered.map((rec, idx) => {
                             const ini = rec.patientName?.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() || '??';
                             const bg  = bgColors[idx % bgColors.length];
@@ -84,15 +83,15 @@ export default function DoctorMedicalRecords() {
                                     style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', boxShadow:'0 1px 4px rgba(0,0,0,.04)', padding:'18px' }}>
 
                                     <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'14px' }}>
-                                        <div style={{ width:'40px', height:'40px', borderRadius:'12px', background:bg, color:tx, fontSize:'13px', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
+                                        <div style={{ width:'40px', height:'40px', borderRadius:'12px', background:bg, color:tx, fontSize:'13px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
                                         <div>
-                                            <div style={{ fontSize:'13px', fontWeight:700, color:'#0f172a' }}>{rec.patientName || 'Unknown'}</div>
+                                            <div style={{ fontSize:'13px', fontWeight:600, color:'#0f172a' }}>{rec.patientName || 'Unknown'}</div>
                                             <div style={{ fontSize:'10px', color:'#94a3b8' }}>Appt #{rec.appointmentId} · {dateStr}</div>
                                         </div>
                                     </div>
 
                                     <div style={{ background:'#f8fafc', borderRadius:'10px', padding:'10px 12px', marginBottom:'10px' }}>
-                                        <div style={{ fontSize:'9px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.07em', marginBottom:'4px' }}>Diagnosis</div>
+                                        <div style={{ fontSize:'10px', fontWeight:600, color:'#64748b', marginBottom:'4px' }}>Diagnosis</div>
                                         <div style={{ fontSize:'12px', color:'#374151', fontWeight:600 }}>{rec.diagnosis || '—'}</div>
                                     </div>
 

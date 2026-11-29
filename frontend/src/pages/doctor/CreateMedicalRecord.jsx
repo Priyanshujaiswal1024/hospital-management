@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Info, ClipboardList } from 'lucide-react';
 
 export default function CreateMedicalRecord() {
     const { appointmentId } = useParams();
@@ -55,21 +55,28 @@ export default function CreateMedicalRecord() {
     const inp = {
         width:'100%', border:'1px solid #e5e7eb', borderRadius:'9px',
         padding:'9px 12px', fontSize:'12px', outline:'none',
-        background:'#fafafa', fontFamily:'Outfit, sans-serif',
+        background:'#fafafa', fontFamily:"'DM Sans', 'Inter', sans-serif",
         boxSizing:'border-box',
     };
 
+    const lbl = {
+        fontSize:'12px', fontWeight:600, color:'#374151',
+        marginBottom:'4px', display:'block',
+    };
+
     if (success) return (
-        <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'24px' }}>
+        <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'24px', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <div style={{ background:'#fff', borderRadius:'16px', padding:'40px', maxWidth:'400px', width:'100%', textAlign:'center', border:'1px solid #f0f0f0' }}>
                 <div style={{ width:'64px', height:'64px', borderRadius:'50%', background:'#f0fdf4', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 16px', border:'2px solid #bbf7d0' }}><CheckCircle2 size={28} color="#16a34a"/></div>
-                <div style={{ fontSize:'18px', fontWeight:700, color:'#166534', marginBottom:'8px' }}>Medical Record Created!</div>
+                <div style={{ fontSize:'18px', fontWeight:600, color:'#166534', marginBottom:'8px' }}>Medical Record Created</div>
                 <p style={{ fontSize:'12px', color:'#6b7280', marginBottom:'20px', lineHeight:1.7 }}>
                     Record saved for appointment #{appointmentId}.
                     {form.prescriptionId && <><br/>Linked to Prescription #{form.prescriptionId}.</>}
                 </p>
                 <button onClick={() => navigate('/doctor/appointments')}
-                        style={{ width:'100%', padding:'11px', borderRadius:'10px', border:'none', background:'#185FA5', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>
+                        onMouseEnter={e => e.currentTarget.style.background = '#0f766e'}
+                        onMouseLeave={e => e.currentTarget.style.background = '#0d9488'}
+                        style={{ width:'100%', padding:'11px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>
                     Back to Appointments
                 </button>
             </div>
@@ -77,14 +84,14 @@ export default function CreateMedicalRecord() {
     );
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', fontFamily:'Outfit,sans-serif' }}>
-            <div style={{ background:'#fff', borderBottom:'1px solid #f0f0f0', padding:'12px 20px', display:'flex', alignItems:'center', justifyContent:'space-between', position:'sticky', top:0, zIndex:10 }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
+            <div style={{ background:'#0f172a', padding:'14px 20px', display:'flex', alignItems:'center', justifyContent:'space-between', position:'sticky', top:0, zIndex:10 }}>
                 <div>
-                    <div style={{ fontSize:'15px', fontWeight:700, color:'#111' }}>Create Medical Record</div>
-                    <div style={{ fontSize:'11px', color:'#9ca3af' }}>Appointment #{appointmentId}</div>
+                    <div style={{ fontSize:'16px', fontWeight:600, color:'#fff' }}>Create Medical Record</div>
+                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.6)' }}>Appointment #{appointmentId}</div>
                 </div>
                 <button onClick={() => navigate('/doctor/appointments')}
-                        style={{ padding:'7px 14px', borderRadius:'8px', border:'1px solid #e5e7eb', background:'#fff', color:'#374151', fontSize:'12px', fontWeight:600, cursor:'pointer' }}>
+                        style={{ padding:'7px 14px', borderRadius:'8px', border:'1px solid rgba(255,255,255,.25)', background:'rgba(255,255,255,.12)', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer' }}>
                     ← Back
                 </button>
             </div>
@@ -92,49 +99,49 @@ export default function CreateMedicalRecord() {
             <div style={{ flex:1, overflowY:'auto', padding:'18px 20px' }}>
                 <div style={{ maxWidth:'600px' }}>
                     {error && (
-                        <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px' }}>
-                            ⚠️ {error}
+                        <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px', display:'flex', alignItems:'center', gap:'8px' }}>
+                            <AlertCircle size={14} /> {error}
                         </div>
                     )}
 
-                    <div style={{ background:'#fff', border:'1px solid #f0f0f0', borderRadius:'12px', padding:'20px' }}>
-                        <div style={{ fontSize:'10px', fontWeight:700, color:'#9ca3af', textTransform:'uppercase', letterSpacing:'.07em', marginBottom:'16px' }}>
-                            Medical Record Details
+                    <div style={{ background:'#fff', border:'1px solid #e8edf2', borderRadius:'12px', padding:'20px' }}>
+                        <div style={{ fontSize:'12px', fontWeight:600, color:'#64748b', marginBottom:'16px' }}>
+                            Medical record details
                         </div>
                         <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
 
                             <div>
-                                <label style={{ fontSize:'11px', fontWeight:600, color:'#374151', marginBottom:'4px', display:'block', textTransform:'uppercase', letterSpacing:'.04em' }}>Diagnosis *</label>
+                                <label style={lbl}>Diagnosis *</label>
                                 <input style={inp} placeholder="e.g. Acute Viral Fever..." value={form.diagnosis} onChange={set('diagnosis')} required />
                             </div>
 
                             <div>
-                                <label style={{ fontSize:'11px', fontWeight:600, color:'#374151', marginBottom:'4px', display:'block', textTransform:'uppercase', letterSpacing:'.04em' }}>Symptoms</label>
+                                <label style={lbl}>Symptoms</label>
                                 <input style={inp} placeholder="e.g. Headache, fever, fatigue..." value={form.symptoms} onChange={set('symptoms')} />
                             </div>
 
                             <div>
-                                <label style={{ fontSize:'11px', fontWeight:600, color:'#374151', marginBottom:'4px', display:'block', textTransform:'uppercase', letterSpacing:'.04em' }}>Treatment Plan</label>
+                                <label style={lbl}>Treatment plan</label>
                                 <textarea style={{ ...inp, resize:'none', minHeight:'80px' }} placeholder="e.g. Rest, hydration..." value={form.treatmentPlan} onChange={set('treatmentPlan')} />
                             </div>
 
                             <div>
-                                <label style={{ fontSize:'11px', fontWeight:600, color:'#374151', marginBottom:'4px', display:'block', textTransform:'uppercase', letterSpacing:'.04em' }}>Tests Recommended</label>
+                                <label style={lbl}>Tests recommended</label>
                                 <input style={inp} placeholder="e.g. CBC, Lipid profile..." value={form.testsRecommended} onChange={set('testsRecommended')} />
                             </div>
 
                             <div>
-                                <label style={{ fontSize:'11px', fontWeight:600, color:'#374151', marginBottom:'4px', display:'block', textTransform:'uppercase', letterSpacing:'.04em' }}>Doctor Notes</label>
+                                <label style={lbl}>Doctor notes</label>
                                 <textarea style={{ ...inp, resize:'none', minHeight:'80px' }} placeholder="Additional notes..." value={form.notes} onChange={set('notes')} />
                             </div>
 
                             {/* Prescription ID — auto-filled, read-only if found */}
                             <div>
-                                <label style={{ fontSize:'11px', fontWeight:600, color:'#374151', marginBottom:'4px', display:'block', textTransform:'uppercase', letterSpacing:'.04em' }}>
+                                <label style={{ ...lbl, display:'flex', alignItems:'center', gap:'8px' }}>
                                     Prescription ID
                                     {rxAutoFilled && (
-                                        <span style={{ marginLeft:'8px', background:'#dcfce7', color:'#15803d', padding:'1px 7px', borderRadius:'10px', fontSize:'9px', fontWeight:700, textTransform:'none' }}>
-                                            ✅ Auto-linked
+                                        <span style={{ background:'#dcfce7', color:'#15803d', padding:'2px 8px', borderRadius:'10px', fontSize:'10px', fontWeight:600, display:'inline-flex', alignItems:'center', gap:'4px' }}>
+                                            <CheckCircle2 size={11} /> Auto-linked
                                         </span>
                                     )}
                                 </label>
@@ -159,13 +166,15 @@ export default function CreateMedicalRecord() {
                             </div>
 
                             <div style={{ background:'#EFF6FF', borderRadius:'9px', padding:'12px', fontSize:'11px', color:'#1e40af', lineHeight:1.7 }}>
-                                <div style={{ fontWeight:600, marginBottom:'3px' }}>ℹ️ Appointment #{appointmentId}</div>
+                                <div style={{ fontWeight:600, marginBottom:'3px', display:'flex', alignItems:'center', gap:'5px' }}><Info size={13} /> Appointment #{appointmentId}</div>
                                 <div>This record will be visible to the patient and downloadable as PDF.</div>
                             </div>
 
                             <button type="submit" disabled={loading}
-                                    style={{ width:'100%', padding:'12px', borderRadius:'10px', border:'none', background: loading ? '#9ca3af' : '#185FA5', color:'#fff', fontSize:'13px', fontWeight:600, cursor: loading ? 'not-allowed' : 'pointer' }}>
-                                {loading ? 'Saving...' : '📋 Save Medical Record'}
+                                    onMouseEnter={e => { if (!loading) e.currentTarget.style.background = '#0f766e'; }}
+                                    onMouseLeave={e => { if (!loading) e.currentTarget.style.background = '#0d9488'; }}
+                                    style={{ width:'100%', padding:'12px', borderRadius:'10px', border:'none', background: loading ? '#9ca3af' : '#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor: loading ? 'not-allowed' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'6px' }}>
+                                {loading ? 'Saving...' : <><ClipboardList size={15} /> Save Medical Record</>}
                             </button>
                         </form>
                     </div>

@@ -131,13 +131,12 @@ export default function Pagination({
                                 height: 32,
                                 borderRadius: 6,
                                 border: isActive ? '1px solid #0d9488' : '1px solid #cbd5e1',
-                                background: isActive ? 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)' : '#ffffff',
+                                background: isActive ? '#0d9488' : '#ffffff',
                                 color: isActive ? '#ffffff' : '#0f172a',
-                                fontWeight: isActive ? 700 : 500,
+                                fontWeight: isActive ? 600 : 500,
                                 fontSize: '12px',
                                 cursor: 'pointer',
-                                transition: 'all 0.15s ease',
-                                boxShadow: isActive ? '0 2px 6px rgba(13, 148, 136, 0.25)' : 'none'
+                                transition: 'background .15s, border-color .15s',
                             }}
                         >
                             {page}

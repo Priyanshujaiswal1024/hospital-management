@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
+import { Pill, Download, Loader2, AlertCircle, Calendar } from 'lucide-react';
 
 export default function ViewPrescription() {
     const { prescriptionId } = useParams();
@@ -38,37 +39,37 @@ export default function ViewPrescription() {
     };
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#f0f4f8', fontFamily: "'DM Sans','Outfit',sans-serif" }}>
-            <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#f8fafc', fontFamily: "'DM Sans', 'Inter', sans-serif" }}>
+            <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');`}</style>
 
             {/* Header */}
-            <div style={{ background: 'linear-gradient(135deg,#0f3460,#185FA5)', padding: '18px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+            <div style={{ background: '#0f172a', padding: '18px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <button onClick={() => navigate(-1)} style={{ background: 'rgba(255,255,255,.15)', border: 'none', color: '#fff', borderRadius: '9px', padding: '6px 14px', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}>
                         ← Back
                     </button>
                     <div>
-                        <div style={{ fontSize: '18px', fontWeight: 700, color: '#fff', fontFamily: "'Playfair Display',serif" }}>💊 Prescription</div>
+                        <div style={{ fontSize: '18px', fontWeight: 600, color: '#fff', fontFamily: "'DM Sans', 'Inter', sans-serif", display: 'flex', alignItems: 'center', gap: '8px' }}><Pill size={18} /> Prescription</div>
                         <div style={{ fontSize: '11px', color: 'rgba(255,255,255,.55)' }}>Rx #{prescriptionId}</div>
                     </div>
                 </div>
                 {rx && (
-                    <button onClick={downloadPdf} style={{ padding: '8px 16px', borderRadius: '9px', border: '1px solid rgba(255,255,255,.3)', background: 'rgba(255,255,255,.12)', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
-                        ⬇ Download PDF
+                    <button onClick={downloadPdf} style={{ padding: '8px 16px', borderRadius: '9px', border: '1px solid rgba(255,255,255,.3)', background: 'rgba(255,255,255,.12)', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <Download size={13} /> Download PDF
                     </button>
                 )}
             </div>
 
             <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
                 {loading && (
-                    <div style={{ textAlign: 'center', padding: '60px', color: '#94a3b8' }}>
-                        <div style={{ fontSize: '28px', marginBottom: '10px' }}>⏳</div>
-                        Loading prescription...
+                    <div style={{ textAlign: 'center', padding: '60px', color: '#94a3b8', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+                        <Loader2 size={24} color="#94a3b8" />
+                        <span>Loading prescription...</span>
                     </div>
                 )}
                 {error && (
-                    <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', borderRadius: '10px', padding: '14px', fontSize: '13px' }}>
-                        ⚠️ {error}
+                    <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', borderRadius: '10px', padding: '14px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <AlertCircle size={15} /> {error}
                     </div>
                 )}
                 {rx && (
@@ -77,15 +78,15 @@ export default function ViewPrescription() {
                         <div style={cardStyle}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
                                 <div>
-                                    <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em' }}>Patient</div>
-                                    <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', marginTop: '3px' }}>{rx.patientName || '—'}</div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Patient</div>
+                                    <div style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a', marginTop: '3px' }}>{rx.patientName || '—'}</div>
                                 </div>
                                 <div>
-                                    <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em' }}>Appointment</div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Appointment</div>
                                     <div style={{ fontSize: '13px', fontWeight: 600, color: '#374151', marginTop: '3px' }}>#{rx.appointmentId}</div>
                                 </div>
                                 <div>
-                                    <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em' }}>Date</div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Date</div>
                                     <div style={{ fontSize: '13px', fontWeight: 600, color: '#374151', marginTop: '3px' }}>
                                         {rx.createdAt
                                             ? new Date(rx.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -93,17 +94,17 @@ export default function ViewPrescription() {
                                     </div>
                                 </div>
                                 <div>
-                                    <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em' }}>Rx ID</div>
-                                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#185FA5', marginTop: '3px' }}>#{rx.id}</div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Rx ID</div>
+                                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#0d9488', marginTop: '3px' }}>#{rx.id}</div>
                                 </div>
                             </div>
                         </div>
 
                         {/* Medicines Table */}
                         <div style={cardStyle}>
-                            <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '14px' }}>
-                                Prescribed Medicines
-                                <span style={{ marginLeft: '8px', background: '#EFF6FF', color: '#185FA5', padding: '2px 8px', borderRadius: '10px', fontSize: '10px' }}>
+                            <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginBottom: '14px' }}>
+                                Prescribed medicines
+                                <span style={{ marginLeft: '8px', background: '#f0fdf4', color: '#0d9488', padding: '2px 8px', borderRadius: '10px', fontSize: '10px' }}>
                                     {rx.medicines?.length || 0} {rx.medicines?.length === 1 ? 'medicine' : 'medicines'}
                                 </span>
                             </div>
@@ -114,9 +115,9 @@ export default function ViewPrescription() {
                                     <tr>
                                         {['#', 'Medicine', 'Frequency', 'Duration', 'Qty', 'Instructions'].map(h => (
                                             <th key={h} style={{
-                                                textAlign: 'left', fontSize: '10px', fontWeight: 700, color: '#94a3b8',
+                                                textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#64748b',
                                                 padding: '8px 12px', borderBottom: '2px solid #f1f5f9',
-                                                textTransform: 'uppercase', letterSpacing: '.06em', background: '#f8fafc',
+                                                background: '#f8fafc',
                                             }}>{h}</th>
                                         ))}
                                     </tr>
@@ -126,7 +127,7 @@ export default function ViewPrescription() {
                                         <tr key={i} style={{ borderBottom: '1px solid #f8fafc' }}>
                                             <td style={{ padding: '11px 12px', fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>{i + 1}</td>
                                             <td style={{ padding: '11px 12px' }}>
-                                                <div style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}>{m.medicineName || m.name || '—'}</div>
+                                                <div style={{ fontSize: '12px', fontWeight: 600, color: '#0f172a' }}>{m.medicineName || m.name || '—'}</div>
                                                 {m.type && <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '1px' }}>{m.type}</div>}
                                             </td>
                                             <td style={{ padding: '11px 12px', fontSize: '12px', color: '#374151' }}>{m.frequency || '—'}</td>
@@ -150,13 +151,15 @@ export default function ViewPrescription() {
                         <div style={{ display: 'flex', gap: '10px' }}>
                             <button
                                 onClick={() => navigate('/doctor/appointments')}
-                                style={{ padding: '10px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#fff', color: '#374151', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
-                                📅 Back to Appointments
+                                style={{ padding: '10px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#fff', color: '#374151', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                <Calendar size={14} /> Back to Appointments
                             </button>
                             <button
                                 onClick={() => navigate('/doctor/prescriptions')}
-                                style={{ padding: '10px 20px', borderRadius: '10px', border: 'none', background: '#185FA5', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
-                                💊 All Prescriptions
+                                onMouseEnter={e => e.currentTarget.style.background = '#0f766e'}
+                                onMouseLeave={e => e.currentTarget.style.background = '#0d9488'}
+                                style={{ padding: '10px 20px', borderRadius: '10px', border: 'none', background: '#0d9488', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                <Pill size={14} /> All Prescriptions
                             </button>
                         </div>
                     </>

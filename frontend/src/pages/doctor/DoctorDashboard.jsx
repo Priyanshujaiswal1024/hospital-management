@@ -2,9 +2,9 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import api from '../../api/axios';
-import { Calendar, Loader2 } from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, XCircle, Hourglass, FileText, ClipboardList, Pill, Stethoscope } from 'lucide-react';
 
-function WeeklyChart({ data, color = '#60a5fa' }) {
+function WeeklyChart({ data, color = '#0d9488' }) {
     const ref = useRef();
     useEffect(() => {
         const canvas = ref.current;
@@ -16,14 +16,12 @@ function WeeklyChart({ data, color = '#60a5fa' }) {
         const barW = (W - 20) / data.length;
         data.forEach((d, i) => {
             const bh = ((d.value / max) * (H - 30)) || 4;
-            const x = 10 + i * barW + barW * .15;
+            const x = 10 + i * barW + barW * .18;
             const y = H - 20 - bh;
-            const bwActual = barW * .7;
+            const bwActual = barW * .64;
             const radius = Math.min(4, bwActual / 2);
-            const grad = ctx.createLinearGradient(0, y, 0, H - 20);
-            grad.addColorStop(0, color);
-            grad.addColorStop(1, color + '44');
-            ctx.fillStyle = grad;
+            const isToday = i === data.length - 1;
+            ctx.fillStyle = isToday ? color : '#cbd5e1';
             ctx.beginPath();
             ctx.moveTo(x + radius, y);
             ctx.lineTo(x + bwActual - radius, y);
@@ -34,43 +32,18 @@ function WeeklyChart({ data, color = '#60a5fa' }) {
             ctx.quadraticCurveTo(x, y, x + radius, y);
             ctx.closePath();
             ctx.fill();
-            ctx.fillStyle = 'rgba(255,255,255,.45)';
-            ctx.font = '9px DM Sans, sans-serif';
+            ctx.fillStyle = isToday ? '#0f172a' : '#64748b';
+            ctx.font = `${isToday ? '600 ' : ''}9px DM Sans, sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillText(d.label, x + bwActual / 2, H - 6);
             if (d.value > 0) {
-                ctx.fillStyle = 'rgba(255,255,255,.85)';
-                ctx.font = 'bold 9px DM Sans, sans-serif';
+                ctx.fillStyle = isToday ? color : '#475569';
+                ctx.font = '600 9px DM Sans, sans-serif';
                 ctx.fillText(d.value, x + bwActual / 2, y - 4);
             }
         });
     }, [data, color]);
     return <canvas ref={ref} width={320} height={110} style={{ width:'100%', height:'110px' }} />;
-}
-
-function Sparkline({ values = [], color = '#34d399' }) {
-    if (values.length < 2) return null;
-    const W = 72, H = 26;
-    const max = Math.max(...values, 1);
-    const pts = values.map((v, i) => [
-        (i / (values.length - 1)) * W,
-        H - 4 - ((v / max) * (H - 8)),
-    ]);
-    const d = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
-    const gid = `sg${color.replace('#','')}`;
-    return (
-        <svg width={W} height={H} style={{ display:'block' }}>
-            <defs>
-                <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={color} stopOpacity=".3"/>
-                    <stop offset="100%" stopColor={color} stopOpacity="0"/>
-                </linearGradient>
-            </defs>
-            <path d={`${d} L${pts[pts.length-1][0]},${H} L0,${H} Z`} fill={`url(#${gid})`}/>
-            <path d={d} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-            <circle cx={pts[pts.length-1][0]} cy={pts[pts.length-1][1]} r="2.5" fill={color}/>
-        </svg>
-    );
 }
 
 export default function DoctorDashboard() {
@@ -128,8 +101,7 @@ export default function DoctorDashboard() {
     const totalForPie = statusData.reduce((s,d) => s + d.value, 0) || 1;
 
     const hour = time.getHours();
-    const greeting      = hour < 5 ? 'Good Night' : hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
-    const greetingEmoji = hour < 5 ? '🌙' : hour < 12 ? '☀️' : hour < 17 ? '🌤️' : '🌙';
+    const greeting = hour < 5 ? 'Night shift' : hour < 12 ? 'Morning shift' : hour < 17 ? 'Afternoon shift' : 'Evening shift';
 
     const statusStyle = {
         BOOKED:    { bg:'#fef9c3', color:'#854d0e', dot:'#eab308' },
@@ -138,14 +110,12 @@ export default function DoctorDashboard() {
         CANCELLED: { bg:'#fee2e2', color:'#7f1d1d', dot:'#ef4444' },
     };
 
-    const sparkTrend = weekData.map(d => d.value);
-
     const statCards = [
-        { icon:'📅', label:'Today',     value: today.length,      color:'#60a5fa', border:'rgba(96,165,250,.4)'   },
-        { icon:'📆', label:'Upcoming',  value: upcoming.length,   color:'#c084fc', border:'rgba(192,132,252,.4)'  },
-        { icon:'⏳', label:'Pending',   value: pending.length,    color:'#fbbf24', border:'rgba(251,191,36,.4)'   },
-        { icon:'✅', label:'Completed', value: completed.length,  color:'#34d399', border:'rgba(52,211,153,.4)'   },
-        { icon:'❌', label:'Cancelled', value: cancelled.length,  color:'#f87171', border:'rgba(248,113,113,.4)'  },
+        { icon: Calendar,     label:'Today',     value: today.length,      color:'#0d9488', border:'rgba(13,148,136,.25)', bg:'#f0fdf4' },
+        { icon: Clock,        label:'Upcoming',  value: upcoming.length,   color:'#0284c7', border:'rgba(2,132,199,.25)',  bg:'#eff6ff' },
+        { icon: Hourglass,    label:'Pending',   value: pending.length,    color:'#b45309', border:'rgba(180,83,9,.25)',   bg:'#fefce8' },
+        { icon: CheckCircle2, label:'Completed', value: completed.length,  color:'#059669', border:'rgba(5,150,105,.25)',  bg:'#f0fdf4' },
+        { icon: XCircle,      label:'Cancelled', value: cancelled.length,  color:'#dc2626', border:'rgba(220,38,38,.25)',  bg:'#fef2f2' },
     ];
 
     const recentAppts = [...appointments]
@@ -158,127 +128,125 @@ export default function DoctorDashboard() {
     ];
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', minHeight:'100%', background:'#eef2f7', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', minHeight:'100%', background:'#f8fafc', fontFamily:"'DM Sans',sans-serif" }}>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@600;700&display=swap');
-                @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+                @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
                 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-                @keyframes blink  { 0%,100%{opacity:1} 50%{opacity:.3} }
-                .sc { animation:fadeUp .4s ease both }
-                .sc:nth-child(1){animation-delay:.05s}
-                .sc:nth-child(2){animation-delay:.10s}
-                .sc:nth-child(3){animation-delay:.15s}
-                .sc:nth-child(4){animation-delay:.20s}
-                .sc:nth-child(5){animation-delay:.25s}
-                .qa:hover      { transform:translateY(-3px)!important; box-shadow:0 12px 30px rgba(0,0,0,.12)!important; }
-                .appt-tr:hover { background:#f0f6ff!important; cursor:pointer; }
-                .hbtn:hover    { background:rgba(255,255,255,.22)!important; }
+                .sc { animation:fadeUp .35s ease both }
+                .sc:nth-child(1){animation-delay:.04s}
+                .sc:nth-child(2){animation-delay:.08s}
+                .sc:nth-child(3){animation-delay:.12s}
+                .sc:nth-child(4){animation-delay:.16s}
+                .sc:nth-child(5){animation-delay:.20s}
+                .qa:hover      { background:#f8fafc!important; border-color:#cbd5e1!important; }
+                .appt-tr:hover { background:#f8fafc!important; cursor:pointer; }
+                .hbtn:hover    { background:rgba(255,255,255,.16)!important; }
             `}</style>
 
             {/* ══════════ HERO ══════════ */}
             <div style={{
-                background:'linear-gradient(135deg,#0a2342 0%,#0f3460 50%,#185FA5 100%)',
-                padding:'24px 32px 36px',
-                position:'relative', overflow:'hidden', flexShrink:0,
+                background:'#0f172a',
+                padding:'24px 32px 28px',
+                position:'relative', flexShrink:0,
             }}>
-                <div style={{ position:'absolute', width:300, height:300, borderRadius:'50%', background:'rgba(255,255,255,.04)', top:-90, right:-60, pointerEvents:'none' }}/>
-                <div style={{ position:'absolute', width:180, height:180, borderRadius:'50%', background:'rgba(255,255,255,.03)', top:30, right:200, pointerEvents:'none' }}/>
-                <div style={{ position:'absolute', width:100, height:100, borderRadius:'50%', background:'rgba(255,255,255,.03)', bottom:-30, left:100, pointerEvents:'none' }}/>
 
                 {/* top row */}
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', position:'relative', marginBottom:'28px', animation:'fadeIn .5s ease' }}>
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', position:'relative', marginBottom:'24px', animation:'fadeIn .4s ease' }}>
                     <div>
-                        <div style={{ fontSize:'11px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase', marginBottom:'6px' }}>
-                            {greetingEmoji} {greeting}
+                        <div style={{ fontSize:'11px', color:'rgba(255,255,255,.5)', fontWeight:500, marginBottom:'4px' }}>
+                            {greeting}
                         </div>
-                        {/* ✅ FIXED — only one "Dr." prefix */}
-                        <div style={{ fontSize:'28px', fontWeight:700, color:'#fff', fontFamily:"'Lora',serif", lineHeight:1.1, marginBottom:'6px' }}>
+                        <div style={{ fontSize:'24px', fontWeight:600, color:'#fff', lineHeight:1.15, marginBottom:'6px' }}>
                             Dr. {doctorFullName}
                         </div>
-                        <div style={{ fontSize:'11px', color:'rgba(255,255,255,.4)', display:'flex', alignItems:'center', gap:'8px', fontVariantNumeric:'tabular-nums' }}>
+                        <div style={{ fontSize:'11px', color:'rgba(255,255,255,.45)', display:'flex', alignItems:'center', gap:'8px', fontVariantNumeric:'tabular-nums' }}>
                             <span>{time.toLocaleDateString('en-IN',{ weekday:'long', day:'numeric', month:'long', year:'numeric' })}</span>
                             <span style={{ opacity:.4 }}>·</span>
                             <span>{time.toLocaleTimeString('en-IN',{ hour:'2-digit', minute:'2-digit', second:'2-digit' })}</span>
                         </div>
                         {(doctor?.specialization || doctor?.departments?.[0]) && (
-                            <div style={{ marginTop:'10px', display:'inline-flex', alignItems:'center', gap:'6px', background:'rgba(255,255,255,.1)', border:'1px solid rgba(255,255,255,.15)', padding:'4px 14px', borderRadius:'20px', fontSize:'10px', color:'rgba(255,255,255,.75)', fontWeight:600 }}>
-                                🩺 {doctor.specialization}{doctor?.departments?.[0] ? ` · ${doctor.departments[0]}` : ''}
+                            <div style={{ marginTop:'10px', display:'inline-flex', alignItems:'center', gap:'6px', background:'rgba(255,255,255,.08)', border:'1px solid rgba(255,255,255,.12)', padding:'4px 12px', borderRadius:'8px', fontSize:'11px', color:'rgba(255,255,255,.8)', fontWeight:500 }}>
+                                <Stethoscope size={12} color="#2dd4bf" />
+                                {doctor.specialization}{doctor?.departments?.[0] ? ` · ${doctor.departments[0]}` : ''}
                             </div>
                         )}
                     </div>
                     <div style={{ display:'flex', gap:'8px', flexShrink:0 }}>
-                        <button className="hbtn" onClick={() => navigate('/doctor/availability')} style={{ padding:'9px 18px', borderRadius:'10px', border:'1px solid rgba(255,255,255,.2)', background:'rgba(255,255,255,.1)', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer', transition:'all .18s', backdropFilter:'blur(8px)' }}>
-                            ⏰ Availability
+                        <button className="hbtn" onClick={() => navigate('/doctor/availability')} style={{ padding:'8px 16px', borderRadius:'8px', border:'1px solid rgba(255,255,255,.2)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:'12px', fontWeight:500, cursor:'pointer', transition:'background .15s', display:'inline-flex', alignItems:'center', gap:6 }}>
+                            <Clock size={13} /> Availability
                         </button>
-                        <button className="hbtn" onClick={() => navigate('/doctor/appointments')} style={{ padding:'9px 18px', borderRadius:'10px', border:'1px solid rgba(96,165,250,.4)', background:'rgba(96,165,250,.15)', color:'#93c5fd', fontSize:'12px', fontWeight:600, cursor:'pointer', transition:'all .18s', backdropFilter:'blur(8px)' }}>
-                            📅 Appointments
+                        <button className="hbtn" onClick={() => navigate('/doctor/appointments')} style={{ padding:'8px 16px', borderRadius:'8px', border:'none', background:'#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer', transition:'background .15s', display:'inline-flex', alignItems:'center', gap:6 }}>
+                            <Calendar size={13} /> Appointments
                         </button>
                     </div>
                 </div>
 
                 {/* stat cards */}
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:'12px', position:'relative' }}>
-                    {statCards.map(c => (
+                    {statCards.map(c => {
+                        const CardIcon = c.icon;
+                        return (
                         <div key={c.label} className="sc" style={{
-                            background:'rgba(255,255,255,.09)',
-                            backdropFilter:'blur(16px)',
-                            border:`1px solid ${c.border}`,
-                            borderRadius:'16px', padding:'16px 18px',
+                            background:'rgba(255,255,255,.06)',
+                            border:`1px solid rgba(255,255,255,.1)`,
+                            borderRadius:'12px', padding:'14px 16px',
                         }}>
-                            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'8px' }}>
-                                <span style={{ fontSize:'22px' }}>{c.icon}</span>
-                                <Sparkline values={sparkTrend} color={c.color}/>
+                            <div style={{ width:30, height:30, borderRadius:8, background:c.bg, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'10px' }}>
+                                <CardIcon size={15} color={c.color} />
                             </div>
-                            <div style={{ fontSize:'32px', fontWeight:800, color:c.color, lineHeight:1, letterSpacing:'-1px' }}>
-                                {loading
-                                    ? <span style={{ animation:'blink 1.4s infinite', display:'inline-block' }}>—</span>
-                                    : c.value}
+                            <div style={{ fontSize:'24px', fontWeight:700, color:'#fff', lineHeight:1, fontVariantNumeric:'tabular-nums' }}>
+                                {loading ? '—' : c.value}
                             </div>
-                            <div style={{ fontSize:'11px', color:'rgba(255,255,255,.5)', marginTop:'5px', fontWeight:500 }}>
+                            <div style={{ fontSize:'11px', color:'rgba(255,255,255,.5)', marginTop:'5px', fontWeight:400 }}>
                                 {c.label}
                             </div>
                         </div>
-                    ))}
+                    )})}
                 </div>
             </div>
 
             {/* ══════════ BODY ══════════ */}
-            <div style={{ flex:1, padding:'22px 32px', display:'flex', flexDirection:'column', gap:'18px' }}>
+            <div style={{ flex:1, padding:'20px 32px', display:'flex', flexDirection:'column', gap:'16px' }}>
 
                 {/* Quick Actions */}
                 <div>
-                    <div style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', letterSpacing:'.09em', textTransform:'uppercase', marginBottom:'10px' }}>Quick Actions</div>
+                    <div style={{ fontSize:'12px', fontWeight:600, color:'#64748b', marginBottom:'10px' }}>Quick actions</div>
                     <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:'10px' }}>
                         {[
-                            { icon:'💊', label:'Prescriptions',   sub:'Write & manage',  to:'/doctor/prescriptions', bg:'#e0f2fe' },
-                            { icon:'📋', label:'Medical Records', sub:'Patient history',  to:'/doctor/records',       bg:'#ede9fe' },
-                            { icon:'⏰', label:'Availability',    sub:'Set your slots',   to:'/doctor/availability',  bg:'#fef3c7' },
-                            { icon:'💊', label:'Medicines',       sub:'Drug database',    to:'/doctor/medicines',     bg:'#d1fae5' },
-                        ].map(q => (
-                            <button key={q.label} className="qa" onClick={() => navigate(q.to)} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'15px 18px', borderRadius:'14px', border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer', transition:'all .2s', boxShadow:'0 1px 4px rgba(0,0,0,.04)', textAlign:'left' }}>
-                                <div style={{ width:'42px', height:'42px', borderRadius:'12px', background:q.bg, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'22px', flexShrink:0 }}>{q.icon}</div>
+                            { icon: FileText,      label:'Prescriptions',   sub:'Write & manage',  to:'/doctor/prescriptions', bg:'#eff6ff', color:'#0284c7' },
+                            { icon: ClipboardList, label:'Medical records', sub:'Patient history', to:'/doctor/records',       bg:'#f5f3ff', color:'#7c3aed' },
+                            { icon: Clock,         label:'Availability',    sub:'Set your slots',  to:'/doctor/availability',  bg:'#fefce8', color:'#b45309' },
+                            { icon: Pill,          label:'Medicines',       sub:'Drug database',   to:'/doctor/medicines',     bg:'#f0fdf4', color:'#0d9488' },
+                        ].map(q => {
+                            const QIcon = q.icon;
+                            return (
+                            <button key={q.label} className="qa" onClick={() => navigate(q.to)} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'14px 16px', borderRadius:'12px', border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer', transition:'background .15s, border-color .15s', textAlign:'left' }}>
+                                <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:q.bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                                    <QIcon size={17} color={q.color} />
+                                </div>
                                 <div>
-                                    <div style={{ fontSize:'13px', fontWeight:700, color:'#0f172a' }}>{q.label}</div>
-                                    <div style={{ fontSize:'10px', color:'#94a3b8', marginTop:'2px' }}>{q.sub}</div>
+                                    <div style={{ fontSize:'13px', fontWeight:600, color:'#0f172a' }}>{q.label}</div>
+                                    <div style={{ fontSize:'11px', color:'#64748b', marginTop:'2px' }}>{q.sub}</div>
                                 </div>
                             </button>
-                        ))}
+                        )})}
                     </div>
                 </div>
 
                 {/* Chart + Status */}
                 <div style={{ display:'grid', gridTemplateColumns:'1.6fr 1fr', gap:'14px' }}>
-                    <div style={{ background:'linear-gradient(135deg,#0f2744,#1a3a5c)', borderRadius:'18px', padding:'22px 24px', border:'1px solid rgba(96,165,250,.15)', boxShadow:'0 4px 24px rgba(15,39,68,.25)' }}>
-                        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'18px' }}>
+                    <div style={{ background:'#fff', borderRadius:'14px', padding:'20px 24px', border:'1px solid #e2e8f0' }}>
+                        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'16px' }}>
                             <div>
-                                <div style={{ fontSize:'15px', fontWeight:700, color:'#fff', marginBottom:'3px' }}>Weekly Appointments</div>
-                                <div style={{ fontSize:'11px', color:'rgba(255,255,255,.4)' }}>Last 7 days activity</div>
+                                <div style={{ fontSize:'14px', fontWeight:600, color:'#0f172a', marginBottom:'2px' }}>Weekly appointments</div>
+                                <div style={{ fontSize:'11px', color:'#64748b' }}>Last 7 days activity</div>
                             </div>
-                            <div style={{ background:'rgba(96,165,250,.15)', border:'1px solid rgba(96,165,250,.25)', borderRadius:'8px', padding:'5px 12px', fontSize:'12px', fontWeight:700, color:'#60a5fa' }}>
+                            <div style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:'8px', padding:'4px 10px', fontSize:'12px', fontWeight:600, color:'#0d9488', fontVariantNumeric:'tabular-nums' }}>
                                 Total: {weekData.reduce((s,d)=>s+d.value,0)}
                             </div>
                         </div>
-                        <WeeklyChart data={weekData} color="#60a5fa"/>
+                        <WeeklyChart data={weekData} color="#0d9488"/>
                     </div>
 
                     <div style={{ background:'#fff', borderRadius:'18px', padding:'22px 24px', border:'1px solid #e8edf2', boxShadow:'0 1px 6px rgba(0,0,0,.04)' }}>

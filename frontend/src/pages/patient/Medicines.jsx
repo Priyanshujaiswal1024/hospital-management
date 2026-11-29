@@ -52,14 +52,14 @@ export default function Medicines() {
     }
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#f8fafc', fontFamily: "'Inter', system-ui, sans-serif" }}>
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#f8fafc', fontFamily: "'DM Sans', 'Inter', sans-serif" }}>
 
             {/* topbar */}
             <div style={{
                 background: '#fff', borderBottom: '1px solid #e2e8f0',
                 padding: '12px 20px', position: 'sticky', top: 0, zIndex: 10,
             }}>
-                <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>
+                <div style={{ fontSize: '15px', fontWeight: 600, color: '#0f172a' }}>
                     Medicines
                 </div>
                 <div style={{ fontSize: '11px', color: '#64748b', marginTop: '1px' }}>
@@ -71,18 +71,12 @@ export default function Medicines() {
 
                 {/* search box */}
                 <div style={{
-                    background: 'linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0f766e 100%)',
+                    background: '#0f172a',
                     borderRadius: '14px', padding: '24px',
-                    marginBottom: '20px', position: 'relative', overflow: 'hidden', color: '#fff'
+                    marginBottom: '20px', color: '#fff'
                 }}>
                     <div style={{
-                        position: 'absolute', right: '-20px', top: '-20px',
-                        width: '100px', height: '100px', borderRadius: '50%',
-                        background: 'rgba(255,255,255,.05)',
-                    }}/>
-
-                    <div style={{
-                        fontSize: '18px', fontWeight: 700, color: '#fff',
+                        fontSize: '18px', fontWeight: 600, color: '#fff',
                         marginBottom: '4px', display: 'flex', alignItems: 'center', gap: 8
                     }}>
                         <Search size={20} color="#2dd4bf" />
@@ -105,7 +99,7 @@ export default function Medicines() {
                             style={{
                                 width: '100%', borderRadius: '10px', border: 'none',
                                 padding: '12px 16px 12px 40px', fontSize: '13px',
-                                outline: 'none', fontFamily: 'Inter, system-ui, sans-serif',
+                                outline: 'none', fontFamily: "'DM Sans', 'Inter', sans-serif",
                                 background: '#ffffff', color: '#0f172a',
                                 boxSizing: 'border-box',
                             }}
@@ -153,7 +147,7 @@ export default function Medicines() {
                         {[...Array(6)].map((_, i) => (
                             <div key={i} style={{
                                 background: '#e2e8f0', borderRadius: '12px',
-                                height: '120px', animation: 'pulse 1.5s infinite',
+                                height: '120px',
                             }}/>
                         ))}
                     </div>
@@ -249,12 +243,10 @@ export default function Medicines() {
                                     onMouseEnter={e => {
                                         e.currentTarget.style.borderColor = '#0d9488';
                                         e.currentTarget.style.boxShadow = '0 4px 16px rgba(13,148,136,.1)';
-                                        e.currentTarget.style.transform = 'translateY(-2px)';
                                     }}
                                     onMouseLeave={e => {
                                         e.currentTarget.style.borderColor = '#e2e8f0';
                                         e.currentTarget.style.boxShadow = 'none';
-                                        e.currentTarget.style.transform = 'none';
                                     }}
                                 >
                                     <div style={{
@@ -412,8 +404,8 @@ export default function Medicines() {
                                     padding: '10px 12px', border: '1px solid #e2e8f0'
                                 }}>
                                     <div style={{
-                                        fontSize: '10px', color: '#64748b',
-                                        textTransform: 'uppercase', marginBottom: '3px', fontWeight: 600
+                                        fontSize: '11px', color: '#64748b',
+                                        marginBottom: '3px', fontWeight: 600
                                     }}>
                                         {item.label}
                                     </div>
@@ -452,7 +444,7 @@ export default function Medicines() {
                                     height: '100%', borderRadius: '3px',
                                     width: `${Math.min((selected.stock / 100) * 100, 100)}%`,
                                     background: selected.stock > 10
-                                        ? 'linear-gradient(90deg, #0d9488, #0f172a)'
+                                        ? '#0d9488'
                                         : '#ef4444',
                                     transition: 'width .5s',
                                 }}/>
@@ -463,21 +455,17 @@ export default function Medicines() {
                             onClick={() => setSelected(null)}
                             style={{
                                 width: '100%', padding: '11px', borderRadius: '10px',
-                                border: 'none', background: 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)', color: '#fff',
+                                border: 'none', background: '#0d9488', color: '#fff',
                                 fontSize: '13px', fontWeight: 600, cursor: 'pointer',
                             }}
+                            onMouseEnter={e => e.currentTarget.style.background = '#0f766e'}
+                            onMouseLeave={e => e.currentTarget.style.background = '#0d9488'}
                         >
                             Close
                         </button>
                     </div>
                 </div>
             )}
-
-            <style>{`
-                @keyframes pulse {
-                    0%,100% { opacity:1; } 50% { opacity:.5; }
-                }
-            `}</style>
         </div>
     );
 }

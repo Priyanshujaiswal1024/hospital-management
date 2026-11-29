@@ -30,7 +30,7 @@ export default function Insurance() {
         setSaving(true); setError(''); setSuccess('');
         try {
             await api.post('/patient/insurance', form);
-            setSuccess('Insurance saved successfully!');
+            setSuccess('Insurance saved successfully');
             setForm({ provider:'', policyNumber:'', validUntil:'' });
             fetchInsurance();
             setTimeout(() => setSuccess(''), 3000);
@@ -42,22 +42,22 @@ export default function Insurance() {
     }
 
     const set  = key => e => setForm(f => ({ ...f, [key]: e.target.value }));
-    const inp  = { width:'100%', border:'1.5px solid #e2e8f0', borderRadius:9, padding:'9px 12px', fontSize:13, outline:'none', background:'#f8fafc', fontFamily:"'Inter',sans-serif", transition:'border-color .15s', boxSizing:'border-box' };
-    const lbl  = { fontSize:11, fontWeight:600, color:'#374151', textTransform:'uppercase', letterSpacing:'.05em', marginBottom:4, display:'block' };
+    const inp  = { width:'100%', border:'1.5px solid #e2e8f0', borderRadius:9, padding:'9px 12px', fontSize:13, outline:'none', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif", transition:'border-color .15s', boxSizing:'border-box' };
+    const lbl  = { fontSize:12, fontWeight:600, color:'#374151', marginBottom:4, display:'block' };
 
     const isActive = insurance?.validUntil ? new Date(insurance.validUntil) >= new Date() : false;
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'Inter',system-ui,sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
 
             {/* Header */}
             <div style={{ background:'#fff', borderBottom:'1px solid #e2e8f0', padding:'14px 22px', position:'sticky', top:0, zIndex:10, boxShadow:'0 1px 6px rgba(0,0,0,.04)' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                    <div style={{ width:34, height:34, borderRadius:9, background:'linear-gradient(135deg,#0f172a,#0d9488)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                    <div style={{ width:34, height:34, borderRadius:9, background:'#0f172a', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                         <ShieldCheck size={17} color="#fff"/>
                     </div>
                     <div>
-                        <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', lineHeight:1.1 }}>Insurance</div>
+                        <div style={{ fontSize:15, fontWeight:600, color:'#0f172a', lineHeight:1.1 }}>Insurance</div>
                         <div style={{ fontSize:11, color:'#64748b', marginTop:1 }}>Your health insurance details</div>
                     </div>
                 </div>
@@ -73,29 +73,25 @@ export default function Insurance() {
                             <span style={{ color:'#94a3b8', fontSize:13 }}>Loading insurance details...</span>
                         </div>
                     ) : insurance ? (
-                        <div style={{ background:'linear-gradient(145deg,#0f172a 0%,#1e293b 60%,#0d9488 100%)', borderRadius:16, padding:'24px', color:'#fff', marginBottom:18, position:'relative', overflow:'hidden', boxShadow:'0 8px 32px rgba(15,23,42,.25)' }}>
-                            <div style={{ position:'absolute', right:-30, top:-30, width:130, height:130, borderRadius:'50%', background:'rgba(255,255,255,.05)' }}/>
-                            <div style={{ position:'absolute', left:-20, bottom:-20, width:100, height:100, borderRadius:'50%', background:'rgba(13,148,136,.15)' }}/>
-                            <div style={{ position:'relative', zIndex:1 }}>
-                                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:16 }}>
-                                    <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                                        <ShieldCheck size={18} color="#2dd4bf"/>
-                                        <span style={{ fontSize:10, opacity:.7, textTransform:'uppercase', letterSpacing:'.1em' }}>Health Insurance</span>
-                                    </div>
-                                    <span style={{ background: isActive ? 'rgba(45,212,191,.2)' : 'rgba(239,68,68,.3)', border: isActive ? '1px solid rgba(45,212,191,.4)' : '1px solid rgba(239,68,68,.5)', padding:'3px 10px', borderRadius:8, fontSize:10, fontWeight:700, color: isActive ? '#2dd4bf' : '#fca5a5' }}>
-                                        {isActive ? 'Active' : 'Expired'}
-                                    </span>
+                        <div style={{ background:'#0f172a', borderRadius:16, padding:'24px', color:'#fff', marginBottom:18, boxShadow:'0 8px 32px rgba(15,23,42,.2)' }}>
+                            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:16 }}>
+                                <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                                    <ShieldCheck size={18} color="#2dd4bf"/>
+                                    <span style={{ fontSize:11, opacity:.8 }}>Health Insurance</span>
                                 </div>
-                                <div style={{ fontSize:20, fontWeight:800, marginBottom:16, letterSpacing:'-0.02em' }}>{insurance.provider}</div>
-                                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
-                                    <div>
-                                        <div style={{ fontSize:10, opacity:.55, marginBottom:3 }}>Policy Number</div>
-                                        <div style={{ fontWeight:700, fontSize:13, display:'flex', alignItems:'center', gap:5 }}><Hash size={11} style={{ opacity:.6 }}/>{insurance.policyNumber}</div>
-                                    </div>
-                                    <div>
-                                        <div style={{ fontSize:10, opacity:.55, marginBottom:3 }}>Valid Until</div>
-                                        <div style={{ fontWeight:700, fontSize:13, display:'flex', alignItems:'center', gap:5 }}><CalendarCheck size={11} style={{ opacity:.6 }}/>{new Date(insurance.validUntil).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' })}</div>
-                                    </div>
+                                <span style={{ background: isActive ? 'rgba(45,212,191,.2)' : 'rgba(239,68,68,.3)', border: isActive ? '1px solid rgba(45,212,191,.4)' : '1px solid rgba(239,68,68,.5)', padding:'3px 10px', borderRadius:8, fontSize:10, fontWeight:600, color: isActive ? '#2dd4bf' : '#fca5a5' }}>
+                                    {isActive ? 'Active' : 'Expired'}
+                                </span>
+                            </div>
+                            <div style={{ fontSize:20, fontWeight:600, marginBottom:16 }}>{insurance.provider}</div>
+                            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
+                                <div>
+                                    <div style={{ fontSize:10, opacity:.6, marginBottom:3 }}>Policy Number</div>
+                                    <div style={{ fontWeight:600, fontSize:13, display:'flex', alignItems:'center', gap:5 }}><Hash size={11} style={{ opacity:.6 }}/>{insurance.policyNumber}</div>
+                                </div>
+                                <div>
+                                    <div style={{ fontSize:10, opacity:.6, marginBottom:3 }}>Valid Until</div>
+                                    <div style={{ fontWeight:600, fontSize:13, display:'flex', alignItems:'center', gap:5 }}><CalendarCheck size={11} style={{ opacity:.6 }}/>{new Date(insurance.validUntil).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' })}</div>
                                 </div>
                             </div>
                         </div>
@@ -103,7 +99,7 @@ export default function Insurance() {
                         <div style={{ background:'#fffbeb', border:'1px solid #fde68a', borderRadius:12, padding:'14px 18px', marginBottom:16, display:'flex', alignItems:'center', gap:12 }}>
                             <AlertCircle size={20} color="#d97706"/>
                             <div>
-                                <div style={{ fontSize:13, fontWeight:700, color:'#92400e' }}>No insurance found</div>
+                                <div style={{ fontSize:13, fontWeight:600, color:'#92400e' }}>No insurance found</div>
                                 <div style={{ fontSize:11, color:'#92400e', opacity:.8, marginTop:2 }}>Add your insurance details below</div>
                             </div>
                         </div>
@@ -111,7 +107,7 @@ export default function Insurance() {
 
                     {/* Add / update form */}
                     <div style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:14, padding:'20px', boxShadow:'0 1px 4px rgba(0,0,0,.03)' }}>
-                        <div style={{ fontSize:12, fontWeight:700, color:'#64748b', textTransform:'uppercase', letterSpacing:'.08em', marginBottom:16, display:'flex', alignItems:'center', gap:6 }}>
+                        <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', marginBottom:16, display:'flex', alignItems:'center', gap:6 }}>
                             <ShieldCheck size={14} color="#0d9488"/>
                             {insurance ? 'Update Insurance' : 'Add Insurance'}
                         </div>
@@ -144,7 +140,9 @@ export default function Insurance() {
                                     onFocus={e => e.target.style.borderColor='#0d9488'} onBlur={e => e.target.style.borderColor='#e2e8f0'}/>
                             </div>
                             <button type="submit" disabled={saving}
-                                style={{ width:'100%', padding:'11px', borderRadius:10, border:'none', background: saving ? '#94a3b8' : 'linear-gradient(135deg,#0f172a,#0d9488)', color:'#fff', fontSize:13, fontWeight:700, cursor: saving ? 'not-allowed' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6, boxShadow: saving ? 'none' : '0 2px 10px rgba(13,148,136,.3)' }}>
+                                style={{ width:'100%', padding:'11px', borderRadius:10, border:'none', background: saving ? '#94a3b8' : '#0d9488', color:'#fff', fontSize:13, fontWeight:600, cursor: saving ? 'not-allowed' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6 }}
+                                onMouseEnter={e => { if (!saving) e.currentTarget.style.background = '#0f766e'; }}
+                                onMouseLeave={e => { if (!saving) e.currentTarget.style.background = '#0d9488'; }}>
                                 {saving ? <><Loader2 size={14} style={{ animation:'spin 1s linear infinite' }}/>Saving...</> : <><ShieldCheck size={14}/>{insurance ? 'Update Insurance' : 'Add Insurance'}</>}
                             </button>
                         </form>
