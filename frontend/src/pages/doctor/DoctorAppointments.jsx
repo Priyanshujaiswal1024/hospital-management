@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
-import { Calendar, Loader2, AlertCircle, CheckCircle2, Pill, ClipboardList } from 'lucide-react';
+import { Calendar, Loader2, AlertCircle, CheckCircle2, Pill, ClipboardList, Check, RefreshCw, Clock, Info } from 'lucide-react';
 
 export default function DoctorAppointments() {
     const navigate = useNavigate();
@@ -39,7 +39,7 @@ export default function DoctorAppointments() {
         setCompleting(appointmentId);
         try {
             await api.patch(`/doctors/appointments/${appointmentId}/complete`);
-            setSuccess('Appointment marked as completed!');
+            setSuccess('Appointment marked as completed');
             fetchAppointments();
             setTimeout(() => setSuccess(''), 3000);
         } catch (err) {
@@ -57,7 +57,7 @@ export default function DoctorAppointments() {
                 null,
                 { params: { doctorId: selectedDoc } }
             );
-            setSuccess('Appointment reassigned!');
+            setSuccess('Appointment reassigned');
             setReassigning(null);
             setSelectedDoc('');
             fetchAppointments();
@@ -86,9 +86,9 @@ export default function DoctorAppointments() {
 
     const s = {
         th: {
-            textAlign:'left', fontSize:'10px', fontWeight:700, color:'#94a3b8',
+            textAlign:'left', fontSize:'11px', fontWeight:600, color:'#64748b',
             padding:'10px 14px', borderBottom:'2px solid #f1f5f9',
-            textTransform:'uppercase', letterSpacing:'.06em', background:'#f8fafc',
+            background:'#f8fafc',
         },
         td: {
             padding:'12px 14px', borderBottom:'1px solid #f8fafc',
@@ -125,7 +125,7 @@ export default function DoctorAppointments() {
                             display:'flex', alignItems:'center', gap:'4px',
                             opacity: completing === appt.id ? .6 : 1,
                         }}>
-                        {completing === appt.id ? '⏳' : '✓'} Done
+                        {completing === appt.id ? <Loader2 size={12} /> : <Check size={12} />} Done
                     </button>
                 )}
 
@@ -143,7 +143,7 @@ export default function DoctorAppointments() {
                         fontSize:'11px', fontWeight:600, cursor:'pointer',
                         display:'flex', alignItems:'center', gap:'4px',
                     }}>
-                    💊 {hasPrescription ? 'View Rx' : 'Write Rx'}
+                    <Pill size={12} /> {hasPrescription ? 'View Rx' : 'Write Rx'}
                 </button>
 
                 <button
@@ -160,7 +160,7 @@ export default function DoctorAppointments() {
                         fontSize:'11px', fontWeight:600, cursor:'pointer',
                         display:'flex', alignItems:'center', gap:'4px',
                     }}>
-                    📋 {hasMedicalRecord ? 'View Record' : 'Add Record'}
+                    <ClipboardList size={12} /> {hasMedicalRecord ? 'View Record' : 'Add Record'}
                 </button>
 
                 {isActive && (
@@ -173,8 +173,9 @@ export default function DoctorAppointments() {
                             padding:'5px 10px', borderRadius:'7px',
                             border:'1px solid #e2e8f0', background:'#fff',
                             color:'#374151', fontSize:'11px', fontWeight:600, cursor:'pointer',
+                            display:'flex', alignItems:'center', gap:'4px',
                         }}>
-                        🔄 Reassign
+                        <RefreshCw size={12} /> Reassign
                     </button>
                 )}
             </div>
@@ -182,16 +183,16 @@ export default function DoctorAppointments() {
     }
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
-                .appt-row:hover { background:#f8faff!important; }
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+                .appt-row:hover { background:#f8fafc!important; }
             `}</style>
 
             {/* Hero */}
-            <div style={{ background:'linear-gradient(135deg,#0f3460,#185FA5)', padding:'18px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
+            <div style={{ background:'#0f172a', padding:'18px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
                 <div>
-                    <div style={{ fontSize:'18px', fontWeight:700, color:'#fff', fontFamily:"'Playfair Display',serif", display:'flex', alignItems:'center', gap:8 }}><Calendar size={18}/>Appointments</div>
+                    <div style={{ fontSize:'18px', fontWeight:600, color:'#fff', fontFamily:"'DM Sans', 'Inter', sans-serif", display:'flex', alignItems:'center', gap:8 }}><Calendar size={18}/>Appointments</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>
                         {loading ? 'Loading...' : `${appointments.length} total appointments`}
                     </div>
@@ -204,8 +205,8 @@ export default function DoctorAppointments() {
                         { label:'Cancelled', color:'#f87171', count: appointments.filter(a=>a.status==='CANCELLED').length  },
                     ].map(c => (
                         <div key={c.label} style={{ background:'rgba(255,255,255,.1)', border:'1px solid rgba(255,255,255,.15)', borderRadius:'10px', padding:'6px 14px', textAlign:'center' }}>
-                            <div style={{ fontSize:'16px', fontWeight:800, color:c.color }}>{c.count}</div>
-                            <div style={{ fontSize:'9px', color:'rgba(255,255,255,.5)', fontWeight:600 }}>{c.label}</div>
+                            <div style={{ fontSize:'16px', fontWeight:600, color:c.color }}>{c.count}</div>
+                            <div style={{ fontSize:'10px', color:'rgba(255,255,255,.6)', fontWeight:500 }}>{c.label}</div>
                         </div>
                     ))}
                 </div>
@@ -230,10 +231,9 @@ export default function DoctorAppointments() {
                         <button key={f} onClick={() => setFilter(f)} style={{
                             padding:'6px 16px', borderRadius:'20px', fontSize:'11px', fontWeight:600, cursor:'pointer',
                             border: filter===f ? 'none' : '1px solid #e2e8f0',
-                            background: filter===f ? '#185FA5' : '#fff',
+                            background: filter===f ? '#0d9488' : '#fff',
                             color: filter===f ? '#fff' : '#6b7280',
-                            boxShadow: filter===f ? '0 2px 8px rgba(24,95,165,.25)' : 'none',
-                            transition:'all .15s',
+                            transition:'background .15s',
                         }}>
                             {f === 'ALL'
                                 ? `All (${appointments.length})`
@@ -252,7 +252,7 @@ export default function DoctorAppointments() {
                         </div>
                     ) : filtered.length === 0 ? (
                         <div style={{ padding:'60px', textAlign:'center', color:'#94a3b8' }}>
-                            <Calendar size={36} color="#e2e8f0" style={{ marginBottom:10, display:'block', margin:'0 auto 10px' }}/>
+                            <Calendar size={36} color="#e2e8f0" style={{ display:'block', margin:'0 auto 10px' }}/>
                             <span style={{ fontSize:13 }}>No appointments found.</span>
                         </div>
                     ) : (
@@ -277,7 +277,7 @@ export default function DoctorAppointments() {
 
                                             <td style={s.td}>
                                                 <div style={{ display:'flex', alignItems:'center', gap:'9px' }}>
-                                                    <div style={{ width:'34px', height:'34px', borderRadius:'10px', background:abg, color:atc, fontSize:'11px', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                                                    <div style={{ width:'34px', height:'34px', borderRadius:'10px', background:abg, color:atc, fontSize:'11px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                                                         {ini}
                                                     </div>
                                                     <div>
@@ -301,8 +301,8 @@ export default function DoctorAppointments() {
                                                         <div style={{ fontWeight:600, color:'#0f172a', fontSize:'12px' }}>
                                                             {dt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
                                                         </div>
-                                                        <div style={{ fontSize:'11px', color:'#185FA5', marginTop:'2px', fontWeight:500 }}>
-                                                            🕐 {dt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})}
+                                                        <div style={{ fontSize:'11px', color:'#0d9488', marginTop:'2px', fontWeight:500, display:'flex', alignItems:'center', gap:'4px' }}>
+                                                            <Clock size={11} /> {dt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})}
                                                         </div>
                                                     </div>
                                                 ) : '—'}
@@ -343,7 +343,7 @@ export default function DoctorAppointments() {
                                                         <button
                                                             onClick={() => handleReassign(appt.id)}
                                                             disabled={!selectedDoc}
-                                                            style={{ padding:'8px 16px', borderRadius:'9px', border:'none', background: selectedDoc ? '#185FA5' : '#9ca3af', color:'#fff', fontSize:'12px', fontWeight:600, cursor: selectedDoc ? 'pointer' : 'not-allowed' }}>
+                                                            style={{ padding:'8px 16px', borderRadius:'9px', border:'none', background: selectedDoc ? '#0d9488' : '#9ca3af', color:'#fff', fontSize:'12px', fontWeight:600, cursor: selectedDoc ? 'pointer' : 'not-allowed' }}>
                                                             Confirm
                                                         </button>
                                                         <button
@@ -365,12 +365,12 @@ export default function DoctorAppointments() {
 
                 {/* Bottom tip */}
                 <div style={{ marginTop:'14px', padding:'12px 16px', background:'#eff6ff', borderRadius:'10px', fontSize:'11px', color:'#1e40af', lineHeight:1.7, display:'flex', alignItems:'flex-start', gap:'8px' }}>
-                    <span style={{ fontSize:'16px', flexShrink:0 }}>💡</span>
+                    <Info size={15} style={{ flexShrink:0, marginTop:'2px' }} />
                     <div>
                         <strong>Tip:</strong> Click <strong>Write Rx</strong> to add prescription,
                         <strong> Add Record</strong> for medical record.
                         Once added, buttons change to <strong>View Rx</strong> / <strong>View Record</strong>.
-                        Use <strong>✓ Done</strong> to mark appointment completed.
+                        Use <strong>Done</strong> to mark appointment completed.
                     </div>
                 </div>
             </div>

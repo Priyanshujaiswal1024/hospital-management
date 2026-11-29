@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
-import { Pill, Search, Info, AlertCircle } from 'lucide-react';
+import { Pill, Search, Info, AlertCircle, CheckCircle2, ClipboardList, SkipForward, Loader2, Check } from 'lucide-react';
 
 export default function AddPrescription() {
     const { appointmentId } = useParams();
@@ -65,7 +65,7 @@ export default function AddPrescription() {
     const inp = {
         width: '100%', border: '1px solid #e2e8f0', borderRadius: '9px',
         padding: '9px 12px', fontSize: '12px', outline: 'none',
-        background: '#fafbfc', fontFamily: "'DM Sans','Outfit',sans-serif",
+        background: '#fafbfc', fontFamily: "'DM Sans', 'Inter', sans-serif",
         transition: 'border .15s', boxSizing: 'border-box',
     };
 
@@ -75,51 +75,58 @@ export default function AddPrescription() {
     ];
 
     if (success) return (
-        <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'24px', background:'#f0f4f8', minHeight:'100%' }}>
+        <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'24px', background:'#f8fafc', minHeight:'100%', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <div style={{ background:'#fff', borderRadius:'20px', padding:'40px 36px', maxWidth:'440px', width:'100%', textAlign:'center', boxShadow:'0 8px 40px rgba(0,0,0,.10)', border:'1px solid #e8edf2' }}>
-                <div style={{ width:'72px', height:'72px', borderRadius:'50%', background:'linear-gradient(135deg,#f0fdf4,#dcfce7)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'32px', margin:'0 auto 18px', border:'2px solid #bbf7d0' }}>✅</div>
-                <div style={{ fontSize:'22px', fontWeight:700, color:'#166534', marginBottom:'6px', fontFamily:"'Playfair Display',serif" }}>Prescription Created!</div>
+                <div style={{ width:'72px', height:'72px', borderRadius:'50%', background:'#f0fdf4', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 18px', border:'2px solid #bbf7d0' }}>
+                    <CheckCircle2 size={32} color="#16a34a" />
+                </div>
+                <div style={{ fontSize:'22px', fontWeight:600, color:'#166534', marginBottom:'6px', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>Prescription Created</div>
                 <p style={{ fontSize:'12px', color:'#6b7280', marginBottom:'28px', lineHeight:1.8 }}>
                     Prescription saved for <strong>Appointment #{appointmentId}</strong>.<br/>
                     Now add the medical record with diagnosis and notes.
                 </p>
                 <button
                     onClick={() => navigate(`/doctor/appointments/${appointmentId}/record`)}
-                    style={{ width:'100%', padding:'13px', borderRadius:'11px', border:'none', background:'linear-gradient(135deg,#185FA5,#0f3460)', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer', marginBottom:'9px', display:'flex', alignItems:'center', justifyContent:'center', gap:'7px' }}>
-                    📋 Add Medical Record Now
+                    onMouseEnter={e => e.currentTarget.style.background = '#0f766e'}
+                    onMouseLeave={e => e.currentTarget.style.background = '#0d9488'}
+                    style={{ width:'100%', padding:'13px', borderRadius:'11px', border:'none', background:'#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer', marginBottom:'9px', display:'flex', alignItems:'center', justifyContent:'center', gap:'7px' }}>
+                    <ClipboardList size={15} /> Add Medical Record Now
                 </button>
                 <button
                     onClick={() => navigate('/doctor/appointments')}
                     style={{ width:'100%', padding:'13px', borderRadius:'11px', border:'1.5px solid #e2e8f0', background:'#fff', color:'#374151', fontSize:'13px', fontWeight:600, cursor:'pointer', marginBottom:'9px', display:'flex', alignItems:'center', justifyContent:'center', gap:'7px' }}>
-                    ⏭️ Skip — Do it Later
+                    <SkipForward size={15} /> Skip — Do it Later
                 </button>
                 <button
                     onClick={() => navigate('/doctor/prescriptions')}
-                    style={{ width:'100%', padding:'11px', borderRadius:'11px', border:'none', background:'#f8fafc', color:'#94a3b8', fontSize:'12px', fontWeight:500, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'7px' }}>
-                    💊 View All Prescriptions
+                    style={{ width:'100%', padding:'11px', borderRadius:'11px', border:'none', background:'#f8fafc', color:'#64748b', fontSize:'12px', fontWeight:500, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'7px' }}>
+                    <Pill size={14} /> View All Prescriptions
                 </button>
-                <div style={{ marginTop:'20px', padding:'12px 14px', background:'#eff6ff', borderRadius:'10px', fontSize:'11px', color:'#1e40af', lineHeight:1.7, textAlign:'left' }}>
-                    💡 Diagnosis & notes go in <strong>Medical Record</strong>, not prescription.<br/>
-                    Add it now or from <strong>Appointments → Add Record</strong>.
+                <div style={{ marginTop:'20px', padding:'12px 14px', background:'#eff6ff', borderRadius:'10px', fontSize:'11px', color:'#1e40af', lineHeight:1.7, textAlign:'left', display:'flex', alignItems:'flex-start', gap:'8px' }}>
+                    <Info size={14} style={{ flexShrink:0, marginTop:'2px' }} />
+                    <div>
+                        Diagnosis &amp; notes go in <strong>Medical Record</strong>, not prescription.<br/>
+                        Add it now or from <strong>Appointments → Add Record</strong>.
+                    </div>
                 </div>
             </div>
         </div>
     );
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
-                .med-inp:focus { border-color:#185FA5!important; }
-                .search-item:hover { background:#f0f7ff!important; }
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+                .med-inp:focus { border-color:#0d9488!important; }
+                .search-item:hover { background:#f0fdf4!important; }
                 .remove-btn:hover { background:#fee2e2!important; }
             `}</style>
 
             {/* Topbar */}
-            <div style={{ background:'linear-gradient(135deg,#0f3460,#185FA5)', padding:'16px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
+            <div style={{ background:'#0f172a', padding:'16px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
                 <div>
-                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'3px' }}>Patient Care</div>
-                    <div style={{ fontSize:'18px', fontWeight:700, color:'#fff', fontFamily:"'Playfair Display',serif", display:'flex', alignItems:'center', gap:8 }}><Pill size={18}/>Write Prescription</div>
+                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.6)', fontWeight:500, marginBottom:'3px' }}>Patient care</div>
+                    <div style={{ fontSize:'18px', fontWeight:600, color:'#fff', fontFamily:"'DM Sans', 'Inter', sans-serif", display:'flex', alignItems:'center', gap:8 }}><Pill size={18}/>Write Prescription</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>Appointment #{appointmentId}</div>
                 </div>
                 <button onClick={() => navigate('/doctor/appointments')} style={{ padding:'8px 18px', borderRadius:'9px', border:'1px solid rgba(255,255,255,.25)', background:'rgba(255,255,255,.12)', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer' }}>← Back</button>
@@ -132,14 +139,14 @@ export default function AddPrescription() {
 
                 {/* Info banner — remind doctor diagnosis goes in medical record */}
                 <div style={{ background:'#fffbeb', border:'1px solid #fde68a', borderRadius:'10px', padding:'10px 14px', marginBottom:'14px', fontSize:'11px', color:'#92400e', display:'flex', alignItems:'center', gap:'8px' }}>
-                    <Info size={14}/> <span>Only add <strong>medicines</strong> here. Diagnosis & notes go in the <strong>Medical Record</strong>.</span>
+                    <Info size={14}/> <span>Only add <strong>medicines</strong> here. Diagnosis &amp; notes go in the <strong>Medical Record</strong>.</span>
                 </div>
 
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'16px', height:'calc(100% - 80px)' }}>
 
                     {/* LEFT — Medicine Search */}
                     <div style={{ background:'#fff', border:'1px solid #e8edf2', borderRadius:'14px', padding:'18px', boxShadow:'0 1px 4px rgba(0,0,0,.04)' }}>
-                        <div style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.08em', marginBottom:'14px', display:'flex', alignItems:'center', gap:5 }}><Search size={12}/>Search & Add Medicines</div>
+                        <div style={{ fontSize:'12px', fontWeight:600, color:'#64748b', marginBottom:'14px', display:'flex', alignItems:'center', gap:6 }}><Search size={13}/>Search and add medicines</div>
                         <div style={{ position:'relative' }}>
                             <input
                                 className="med-inp" style={inp}
@@ -156,7 +163,7 @@ export default function AddPrescription() {
                                                 <div style={{ fontSize:'12px', fontWeight:600, color:'#0f172a' }}>{med.name}</div>
                                                 <div style={{ fontSize:'10px', color:'#94a3b8', marginTop:'1px' }}>{med.type} · ₹{med.price}</div>
                                             </div>
-                                            <span style={{ background:'#EFF6FF', color:'#185FA5', padding:'3px 10px', borderRadius:'6px', fontSize:'10px', fontWeight:700, flexShrink:0 }}>+ Add</span>
+                                            <span style={{ background:'#f0fdf4', color:'#0d9488', padding:'3px 10px', borderRadius:'6px', fontSize:'10px', fontWeight:600, flexShrink:0 }}>+ Add</span>
                                         </div>
                                     ))}
                                 </div>
@@ -169,10 +176,10 @@ export default function AddPrescription() {
 
                     {/* RIGHT — Selected Medicines */}
                     <div style={{ background:'#fff', border:'1px solid #e8edf2', borderRadius:'14px', padding:'18px', display:'flex', flexDirection:'column', boxShadow:'0 1px 4px rgba(0,0,0,.04)' }}>
-                        <div style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.08em', marginBottom:'14px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                            Selected Medicines
+                        <div style={{ fontSize:'12px', fontWeight:600, color:'#64748b', marginBottom:'14px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                            Selected medicines
                             {selected.length > 0 && (
-                                <span style={{ background:'#185FA5', color:'#fff', padding:'2px 10px', borderRadius:'20px', fontSize:'10px', fontWeight:700 }}>{selected.length}</span>
+                                <span style={{ background:'#0d9488', color:'#fff', padding:'2px 10px', borderRadius:'20px', fontSize:'10px', fontWeight:600 }}>{selected.length}</span>
                             )}
                         </div>
 
@@ -188,7 +195,7 @@ export default function AddPrescription() {
                                     <div key={med.medicineId} style={{ background:'#f8fafc', borderRadius:'12px', padding:'13px', border:'1px solid #f1f5f9' }}>
                                         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px' }}>
                                             <div>
-                                                <div style={{ fontSize:'13px', fontWeight:700, color:'#0f172a' }}>{med.medicineName}</div>
+                                                <div style={{ fontSize:'13px', fontWeight:600, color:'#0f172a' }}>{med.medicineName}</div>
                                                 <div style={{ fontSize:'10px', color:'#94a3b8', marginTop:'1px' }}>{med.type}</div>
                                             </div>
                                             <button className="remove-btn" onClick={() => removeMedicine(med.medicineId)}
@@ -198,21 +205,21 @@ export default function AddPrescription() {
                                         </div>
                                         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px' }}>
                                             <div>
-                                                <label style={{ fontSize:'10px', fontWeight:600, color:'#64748b', display:'block', marginBottom:'3px' }}>Frequency</label>
+                                                <label style={{ fontSize:'11px', fontWeight:500, color:'#64748b', display:'block', marginBottom:'3px' }}>Frequency</label>
                                                 <select className="med-inp" style={{ ...inp, padding:'6px 9px' }} value={med.frequency} onChange={e => updateMed(med.medicineId,'frequency',e.target.value)}>
                                                     {frequencyOptions.map(f => <option key={f}>{f}</option>)}
                                                 </select>
                                             </div>
                                             <div>
-                                                <label style={{ fontSize:'10px', fontWeight:600, color:'#64748b', display:'block', marginBottom:'3px' }}>Duration (days)</label>
+                                                <label style={{ fontSize:'11px', fontWeight:500, color:'#64748b', display:'block', marginBottom:'3px' }}>Duration (days)</label>
                                                 <input type="number" className="med-inp" style={{ ...inp, padding:'6px 9px' }} value={med.durationDays} min="1" onChange={e => updateMed(med.medicineId,'durationDays',e.target.value)} />
                                             </div>
                                             <div>
-                                                <label style={{ fontSize:'10px', fontWeight:600, color:'#64748b', display:'block', marginBottom:'3px' }}>Quantity</label>
+                                                <label style={{ fontSize:'11px', fontWeight:500, color:'#64748b', display:'block', marginBottom:'3px' }}>Quantity</label>
                                                 <input type="number" className="med-inp" style={{ ...inp, padding:'6px 9px' }} value={med.quantity} min="1" onChange={e => updateMed(med.medicineId,'quantity',e.target.value)} />
                                             </div>
                                             <div>
-                                                <label style={{ fontSize:'10px', fontWeight:600, color:'#64748b', display:'block', marginBottom:'3px' }}>Instructions</label>
+                                                <label style={{ fontSize:'11px', fontWeight:500, color:'#64748b', display:'block', marginBottom:'3px' }}>Instructions</label>
                                                 <input className="med-inp" style={{ ...inp, padding:'6px 9px' }} value={med.instructions} placeholder="e.g. After meals" onChange={e => updateMed(med.medicineId,'instructions',e.target.value)} />
                                             </div>
                                         </div>
@@ -223,8 +230,10 @@ export default function AddPrescription() {
 
                         {selected.length > 0 && (
                             <button onClick={handleSubmit} disabled={loading}
-                                    style={{ width:'100%', padding:'13px', borderRadius:'11px', border:'none', background: loading ? '#9ca3af' : 'linear-gradient(135deg,#185FA5,#0f3460)', color:'#fff', fontSize:'13px', fontWeight:700, cursor: loading ? 'not-allowed' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'7px', transition:'opacity .15s' }}>
-                                {loading ? '⏳ Creating...' : `✓ Create Prescription (${selected.length} medicine${selected.length > 1 ? 's' : ''})`}
+                                    onMouseEnter={e => { if (!loading) e.currentTarget.style.background = '#0f766e'; }}
+                                    onMouseLeave={e => { if (!loading) e.currentTarget.style.background = '#0d9488'; }}
+                                    style={{ width:'100%', padding:'13px', borderRadius:'11px', border:'none', background: loading ? '#9ca3af' : '#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor: loading ? 'not-allowed' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:'7px', transition:'background .15s' }}>
+                                {loading ? <><Loader2 size={15} /> Creating...</> : <><Check size={15} /> Create Prescription ({selected.length} medicine{selected.length > 1 ? 's' : ''})</>}
                             </button>
                         )}
                     </div>

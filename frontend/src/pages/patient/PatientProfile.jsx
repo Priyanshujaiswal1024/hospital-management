@@ -14,8 +14,9 @@ import {
     Check, 
     X, 
     ShieldCheck, 
-    Sparkles, 
-    Activity
+    Trash2,
+    CheckCircle2,
+    Loader2
 } from 'lucide-react';
 
 const bloodGroups = ['A_POSITIVE','A_NEGATIVE','B_POSITIVE','B_NEGATIVE','AB_POSITIVE','AB_NEGATIVE','O_POSITIVE','O_NEGATIVE'];
@@ -37,11 +38,9 @@ const INP_STYLE = {
 };
 
 const LBL_STYLE = {
-    fontSize: '10px',
-    fontWeight: 700,
+    fontSize: '11px',
+    fontWeight: 600,
     color: '#64748b',
-    textTransform: 'uppercase',
-    letterSpacing: '0.06em',
     marginBottom: '4px',
     display: 'block'
 };
@@ -82,7 +81,7 @@ function Field({ label, value, editKey, type = 'text', error, readOnly = false, 
                             onFocus={e => e.target.style.borderColor = '#0d9488'}
                             onBlur={e => e.target.style.borderColor = error ? '#fca5a5' : '#cbd5e1'}
                         />
-                        {error && <div style={{ fontSize: '10px', color: '#ef4444', marginTop: '3px' }}>⚠ {error}</div>}
+                        {error && <div style={{ fontSize: '11px', color: '#ef4444', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}><AlertCircle size={12} /> {error}</div>}
                     </>
                 )
             ) : (
@@ -125,7 +124,7 @@ function PhoneField({ label, editKey, error, editing, form, onChange }) {
                             background: '#f0fdf4',
                             borderRight: '1px solid #cbd5e1',
                             fontSize: '12px',
-                            fontWeight: 700,
+                            fontWeight: 600,
                             color: '#0f766e',
                             whiteSpace: 'nowrap',
                             display: 'flex',
@@ -133,7 +132,7 @@ function PhoneField({ label, editKey, error, editing, form, onChange }) {
                             gap: '4px',
                             flexShrink: 0
                         }}>
-                            🇮🇳 +91
+                            +91
                         </div>
                         <input
                             type="tel"
@@ -150,16 +149,16 @@ function PhoneField({ label, editKey, error, editing, form, onChange }) {
                                 fontSize: '13px',
                                 background: 'transparent',
                                 color: '#0f172a',
-                                fontFamily: "'DM Sans', sans-serif"
+                                fontFamily: "'DM Sans', 'Inter', sans-serif"
                             }}
                         />
                     </div>
-                    {error && <div style={{ fontSize: '10px', color: '#ef4444', marginTop: '3px' }}>⚠ {error}</div>}
+                    {error && <div style={{ fontSize: '11px', color: '#ef4444', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}><AlertCircle size={12} /> {error}</div>}
                 </>
             ) : (
                 <div style={VAL_STYLE}>
                     {form[editKey] ? (
-                        <span style={{ fontFamily: 'monospace', letterSpacing: '0.04em' }}>{form[editKey]}</span>
+                        <span style={{ fontFamily: 'monospace' }}>{form[editKey]}</span>
                     ) : (
                         <span style={{ color: '#94a3b8', fontStyle: 'italic', fontWeight: 400 }}>Not set</span>
                     )}
@@ -309,11 +308,12 @@ export default function PatientProfile() {
     }
 
     if (loading || !profile) return (
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', minHeight: '60vh' }}>
-            <div style={{ textAlign: 'center', color: '#64748b' }}>
-                <div style={{ fontSize: '32px', marginBottom: '8px' }}>⏳</div>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', minHeight: '60vh', fontFamily: "'DM Sans', 'Inter', sans-serif" }}>
+            <div style={{ textAlign: 'center', color: '#64748b', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <Loader2 size={28} color="#0d9488" style={{ animation: 'spin 1s linear infinite' }} />
                 <div style={{ fontSize: '13px', fontWeight: 600 }}>Loading profile...</div>
             </div>
+            <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
         </div>
     );
 
@@ -325,7 +325,7 @@ export default function PatientProfile() {
             : null;
 
     const bmiLabel = bmi
-        ? bmi < 18.5 ? '⚠️ Underweight' : bmi < 25 ? '✅ Normal' : bmi < 30 ? '⚠️ Overweight' : '🔴 Obese'
+        ? bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese'
         : null;
 
     const isInsuranceActive = insurance?.validUntil ? new Date(insurance.validUntil) >= new Date() : false;
@@ -338,14 +338,14 @@ export default function PatientProfile() {
         <div style={{
             display: 'flex',
             flexDirection: 'column',
-            background: '#f1f5f9',
-            fontFamily: "'DM Sans', 'Inter', system-ui, sans-serif",
+            background: '#f8fafc',
+            fontFamily: "'DM Sans', 'Inter', sans-serif",
             minHeight: '100%',
             color: '#0f172a'
         }}>
             <style>{`
                 .profile-header-gradient {
-                    background: linear-gradient(135deg, #0f172a 0%, #0f766e 60%, #0d9488 100%);
+                    background: #0f172a;
                 }
                 .dashboard-main-grid {
                     display: grid;
@@ -442,16 +442,16 @@ export default function PatientProfile() {
                                 }}>
                                     <button
                                         onClick={() => { fileInputRef.current?.click(); setShowAvatarMenu(false); }}
-                                        style={{ width: '100%', padding: '10px 14px', background: 'none', border: 'none', borderBottom: '1px solid #f1f5f9', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#0f766e', cursor: 'pointer' }}
+                                        style={{ width: '100%', padding: '10px 14px', background: 'none', border: 'none', borderBottom: '1px solid #f1f5f9', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#0f766e', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
                                     >
-                                        📷 Upload Photo
+                                        <Camera size={13} /> Upload Photo
                                     </button>
                                     {avatar !== null && (
                                         <button
                                             onClick={handleRemoveAvatar}
-                                            style={{ width: '100%', padding: '10px 14px', background: 'none', border: 'none', textAlign: 'left', fontSize: '11px', fontWeight: 600, color: '#ef4444', cursor: 'pointer' }}
+                                            style={{ width: '100%', padding: '10px 14px', background: 'none', border: 'none', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
                                         >
-                                            🗑️ Remove
+                                            <Trash2 size={13} /> Remove
                                         </button>
                                     )}
                                 </div>
@@ -480,12 +480,12 @@ export default function PatientProfile() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                         <div style={{ display: 'flex', gap: '8px' }}>
                             <div style={{ background: 'rgba(255,255,255,0.12)', padding: '6px 12px', borderRadius: '10px', backdropFilter: 'blur(6px)' }}>
-                                <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', fontWeight: 700 }}>Blood</div>
-                                <div style={{ fontSize: '12px', fontWeight: 800, color: '#ffffff' }}>{profile.bloodGroup?.replace('_POSITIVE', ' +').replace('_NEGATIVE', ' −') || '—'}</div>
+                                <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontWeight: 600 }}>Blood</div>
+                                <div style={{ fontSize: '12px', fontWeight: 600, color: '#ffffff' }}>{profile.bloodGroup?.replace('_POSITIVE', ' +').replace('_NEGATIVE', ' −') || '—'}</div>
                             </div>
                             <div style={{ background: 'rgba(255,255,255,0.12)', padding: '6px 12px', borderRadius: '10px', backdropFilter: 'blur(6px)' }}>
-                                <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', fontWeight: 700 }}>BMI</div>
-                                <div style={{ fontSize: '12px', fontWeight: 800, color: '#ffffff' }}>{bmi || '—'}</div>
+                                <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontWeight: 600 }}>BMI</div>
+                                <div style={{ fontSize: '12px', fontWeight: 600, color: '#ffffff' }}>{bmi || '—'}</div>
                             </div>
                         </div>
 
@@ -520,9 +520,9 @@ export default function PatientProfile() {
                                 <button
                                     onClick={handleSave}
                                     disabled={saving}
-                                    style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', background: '#ffffff', color: '#0f766e', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}
+                                    style={{ padding: '8px 16px', borderRadius: '10px', border: 'none', background: '#ffffff', color: '#0f766e', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
                                 >
-                                    {saving ? 'Saving...' : '✓ Save'}
+                                    {saving ? 'Saving...' : <><Check size={14} /> Save</>}
                                 </button>
                             </div>
                         )}
@@ -531,8 +531,8 @@ export default function PatientProfile() {
             </div>
 
             {/* Toasts */}
-            {saved && <div style={{ background: '#f0fdf4', borderBottom: '1px solid #bbf7d0', color: '#166534', fontSize: '12px', padding: '8px 28px', fontWeight: 600 }}>✅ Profile saved successfully!</div>}
-            {errors.general && <div style={{ background: '#fef2f2', borderBottom: '1px solid #fecaca', color: '#dc2626', fontSize: '12px', padding: '8px 28px', fontWeight: 600 }}>⚠️ {errors.general}</div>}
+            {saved && <div style={{ background: '#f0fdf4', borderBottom: '1px solid #bbf7d0', color: '#166534', fontSize: '12px', padding: '8px 28px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}><CheckCircle2 size={14} /> Profile saved successfully</div>}
+            {errors.general && <div style={{ background: '#fef2f2', borderBottom: '1px solid #fecaca', color: '#dc2626', fontSize: '12px', padding: '8px 28px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}><AlertCircle size={14} /> {errors.general}</div>}
 
             {/* ══════════════════════════════════════════════════════
                 MAIN 2-COLUMN DASHBOARD GRID
@@ -545,7 +545,7 @@ export default function PatientProfile() {
                         
                         {/* Personal Information */}
                         <div className="card-widget">
-                            <div style={{ fontSize: '11px', fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f766e', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <User size={14} /> Personal Information
                             </div>
                             <div className="grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
@@ -598,7 +598,7 @@ export default function PatientProfile() {
 
                         {/* Residential Address */}
                         <div className="card-widget">
-                            <div style={{ fontSize: '11px', fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f766e', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <MapPin size={14} /> Residential Address
                             </div>
                             <div className="grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
@@ -613,7 +613,7 @@ export default function PatientProfile() {
 
                         {/* Emergency Contact */}
                         <div className="card-widget">
-                            <div style={{ fontSize: '11px', fontWeight: 800, color: '#ef4444', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#ef4444', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <AlertCircle size={14} /> Emergency Contact
                             </div>
                             <div className="grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
@@ -624,7 +624,7 @@ export default function PatientProfile() {
 
                         {/* Health Information & Body Vitals */}
                         <div className="card-widget">
-                            <div style={{ fontSize: '11px', fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f766e', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <Heart size={14} /> Health Information & Vitals
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -728,7 +728,7 @@ export default function PatientProfile() {
 
                         {/* Health Insurance Widget */}
                         <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', padding: '16px' }}>
-                            <div style={{ fontSize: '11px', fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f766e', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <ShieldCheck size={14} /> Health Insurance
                             </div>
 
@@ -760,9 +760,7 @@ export default function PatientProfile() {
                                     onClick={() => navigate('/patient/insurance')}
                                     style={{
                                         borderRadius: '14px',
-                                        background: isInsuranceActive
-                                            ? 'linear-gradient(135deg, #0d9488 0%, #0f766e 100%)'
-                                            : 'linear-gradient(135deg, #991b1b 0%, #dc2626 100%)',
+                                        background: isInsuranceActive ? '#0d9488' : '#dc2626',
                                         padding: '16px',
                                         color: '#ffffff',
                                         cursor: 'pointer',
@@ -774,17 +772,17 @@ export default function PatientProfile() {
                                 >
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                                         <div>
-                                            <div style={{ fontSize: '9px', opacity: 0.7, textTransform: 'uppercase', fontWeight: 700 }}>Policy Provider</div>
-                                            <div style={{ fontSize: '14px', fontWeight: 800 }}>{insurance.provider}</div>
+                                            <div style={{ fontSize: '10px', opacity: 0.8, fontWeight: 600 }}>Policy Provider</div>
+                                            <div style={{ fontSize: '14px', fontWeight: 600 }}>{insurance.provider}</div>
                                         </div>
-                                        <span style={{ background: 'rgba(255,255,255,0.25)', padding: '2px 8px', borderRadius: '10px', fontSize: '9px', fontWeight: 800 }}>
-                                            {isInsuranceActive ? '✓ ACTIVE' : 'EXPIRED'}
+                                        <span style={{ background: 'rgba(255,255,255,0.25)', padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: 600 }}>
+                                            {isInsuranceActive ? 'Active' : 'Expired'}
                                         </span>
                                     </div>
 
                                     <div>
-                                        <div style={{ fontSize: '8px', opacity: 0.6, textTransform: 'uppercase' }}>Policy Number</div>
-                                        <div style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'monospace' }}>{insurance.policyNumber}</div>
+                                        <div style={{ fontSize: '10px', opacity: 0.75 }}>Policy Number</div>
+                                        <div style={{ fontSize: '13px', fontWeight: 600, fontFamily: 'monospace' }}>{insurance.policyNumber}</div>
                                     </div>
                                 </div>
                             )}

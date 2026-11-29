@@ -77,7 +77,7 @@ function IndianPhoneInput({ value, onChange, readOnly = false, error }) {
                         flex: 1, border: 'none', outline: 'none',
                         padding: '10px 12px', fontSize: 13,
                         background: 'transparent', color: '#334155',
-                        fontFamily: 'Inter, system-ui, sans-serif',
+                        fontFamily: "'DM Sans', 'Inter', sans-serif",
                         cursor: 'not-allowed',
                     }}
                 />
@@ -120,8 +120,7 @@ function IndianPhoneInput({ value, onChange, readOnly = false, error }) {
                         flex: 1, border: 'none', outline: 'none',
                         padding: '10px 12px', fontSize: 13,
                         background: 'transparent', color: '#0f172a',
-                        fontFamily: 'Inter, system-ui, sans-serif',
-                        letterSpacing: '.04em',
+                        fontFamily: "'DM Sans', 'Inter', sans-serif",
                     }}
                 />
             </div>
@@ -278,15 +277,14 @@ export default function CreateProfile() {
         width: '100%', border: `1.5px solid ${hasErr ? '#fca5a5' : '#cbd5e1'}`,
         borderRadius: '10px', padding: '10px 14px', fontSize: '13px', outline: 'none',
         background: hasErr ? '#fff5f5' : '#f8fafc', color: '#0f172a',
-        fontFamily: 'Inter, system-ui, sans-serif', transition: 'border .15s', boxSizing: 'border-box',
+        fontFamily: "'DM Sans', 'Inter', sans-serif", transition: 'border .15s', boxSizing: 'border-box',
     });
     const inpRO = {
         ...inp(false), background: '#f8fafc', color: '#475569',
         border: '1px solid #cbd5e1', cursor: 'not-allowed',
     };
     const lbl = {
-        fontSize: '11px', fontWeight: 600, color: '#475569',
-        textTransform: 'uppercase', letterSpacing: '.04em',
+        fontSize: '12px', fontWeight: 600, color: '#475569',
         marginBottom: '5px', display: 'block',
     };
     const ErrMsg = ({ msg }) => msg
@@ -307,13 +305,13 @@ export default function CreateProfile() {
         : '#0d9488';
 
     return (
-        <div style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: "'Inter', system-ui, sans-serif" }}>
+        <div style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', fontFamily: "'DM Sans', 'Inter', sans-serif" }}>
             <style>{`
                 @keyframes spin { to { transform: rotate(360deg); } }
                 * { box-sizing: border-box; }
                 .cp-input-focus:focus { border-color: #0d9488!important; box-shadow: 0 0 0 3px rgba(13,148,136,.12)!important; background: #fff!important; }
                 .cp-btn-back:hover  { background: #f1f5f9!important; }
-                .cp-btn-next:hover  { background: #0f172a!important; transform: translateY(-1px); }
+                .cp-btn-next:hover  { background: #0f766e!important; }
                 .cp-bg-btn:hover    { border-color: #0d9488!important; background: #f0fdf4!important; color: #0d9488!important; }
                 @media (max-width: 480px) {
                     .cp-2col { grid-template-columns: 1fr!important; }
@@ -325,25 +323,22 @@ export default function CreateProfile() {
             <div style={{ background: '#fff', borderRadius: '20px', width: '100%', maxWidth: '580px', boxShadow: '0 20px 60px rgba(15,23,42,.12)', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
 
                 {/* ── HEADER ── */}
-                <div className="cp-hdr" style={{ background: 'linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0f766e 100%)', padding: '24px 28px', color: '#fff' }}>
+                <div className="cp-hdr" style={{ background: '#0f172a', padding: '24px 28px', color: '#fff' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-                        {/* ✅ Stylized P Logo Badge */}
                         <div style={{ 
                             width: 36, height: 36, 
-                            background: 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)', 
+                            background: '#0d9488', 
                             borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', 
-                            color: '#fff', fontSize: 18, fontWeight: 800, flexShrink: 0,
-                            boxShadow: '0 4px 12px rgba(13,148,136,0.3)',
-                            border: '1px solid rgba(255,255,255,0.2)'
+                            color: '#fff', fontSize: 18, fontWeight: 600, flexShrink: 0,
                         }}>
                             P
                         </div>
                         <div>
-                            <div style={{ fontSize: 15, fontWeight: 700, color: '#fff', lineHeight: 1.1 }}>Priyansh Care Hospital</div>
-                            <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', letterSpacing: '.08em', marginTop: 2 }}>Medical Portal</div>
+                            <div style={{ fontSize: 15, fontWeight: 600, color: '#fff', lineHeight: 1.1 }}>Priyansh Care Hospital</div>
+                            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>Medical Portal</div>
                         </div>
                     </div>
-                    <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 4 }}>Complete Your Profile</div>
+                    <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Complete Your Profile</div>
                     <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>This helps us provide better care for you</div>
 
                     {/* Step bar */}
@@ -589,16 +584,17 @@ export default function CreateProfile() {
                             <button
                                 className="cp-btn-next"
                                 onClick={nextStep}
-                                style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)', fontSize: 13, fontWeight: 600, color: '#fff', cursor: 'pointer', transition: 'all .15s', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, boxShadow: '0 4px 12px rgba(13,148,136,0.25)' }}
+                                style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: '#0d9488', fontSize: 13, fontWeight: 600, color: '#fff', cursor: 'pointer', transition: 'all .15s', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                             >
                                 <span>Next</span>
                                 <ChevronRight size={16} />
                             </button>
                         ) : (
                             <button
+                                className="cp-btn-next"
                                 onClick={handleSubmit}
                                 disabled={loading}
-                                style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: loading ? '#94a3b8' : 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)', fontSize: 13, fontWeight: 600, color: '#fff', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'background .15s', boxShadow: '0 4px 12px rgba(13,148,136,0.25)' }}
+                                style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: loading ? '#94a3b8' : '#0d9488', fontSize: 13, fontWeight: 600, color: '#fff', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'background .15s' }}
                             >
                                 {loading ? (
                                     <>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import { useAuth } from '../../auth/AuthContext';
+import { Lock, AlertTriangle, Info, Lightbulb, X } from 'lucide-react';
 
 // ── Validation ────────────────────────────────────────────────────
 function validateAdminForm(form) {
@@ -73,7 +74,7 @@ function pwdStrength(p) {
     if (s <= 1) return { label:'Weak',   color:'#ef4444', w:'25%' };
     if (s === 2) return { label:'Fair',   color:'#f59e0b', w:'55%' };
     if (s === 3) return { label:'Good',   color:'#22c55e', w:'75%' };
-    return               { label:'Strong 🔒', color:'#2563eb', w:'100%' };
+    return               { label:'Strong', color:'#0d9488', w:'100%' };
 }
 
 export default function AdminProfile() {
@@ -152,7 +153,7 @@ export default function AdminProfile() {
                 ...form,
                 phone: form.phone.replace(/[\s\-+()]/g, ''),
             });
-            setSuccess('Admin created successfully!');
+            setSuccess('Admin created successfully.');
             closeModal();
             fetchAll();
             setTimeout(() => setSuccess(''), 3000);
@@ -172,15 +173,15 @@ export default function AdminProfile() {
         width:'100%', border:`1.5px solid ${hasErr ? '#fca5a5' : '#e2e8f0'}`,
         borderRadius:'9px', padding:'10px 12px', fontSize:'13px', outline:'none',
         background: hasErr ? '#fff5f5' : '#f8fafc',
-        fontFamily:"'DM Sans',sans-serif", boxSizing:'border-box',
+        fontFamily:"'DM Sans', 'Inter', sans-serif", boxSizing:'border-box',
         transition:'border-color .15s, box-shadow .15s', color:'#0f172a',
     });
 
-    const lbl = { fontSize:'11px', fontWeight:700, color:'#64748b', marginBottom:'5px', display:'block', textTransform:'uppercase', letterSpacing:'.05em' };
+    const lbl = { fontSize:'11px', fontWeight:600, color:'#64748b', marginBottom:'5px', display:'block' };
 
     function FieldErr({ k }) {
         return fieldErrors[k]
-            ? <div style={{ fontSize:'10px', color:'#ef4444', fontWeight:600, marginTop:'4px' }}>⚠ {fieldErrors[k]}</div>
+            ? <div style={{ fontSize:'10px', color:'#ef4444', fontWeight:600, marginTop:'4px', display:'flex', alignItems:'center', gap:'4px' }}><AlertTriangle size={11}/> {fieldErrors[k]}</div>
             : null;
     }
 
@@ -188,15 +189,16 @@ export default function AdminProfile() {
     const initials = profile?.email?.slice(0, 2).toUpperCase() || 'AD';
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <style>{`
-                @keyframes fadeUp  { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-                @keyframes modalIn { from{opacity:0;transform:scale(.95) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+                @keyframes fadeUp  { from{opacity:0} to{opacity:1} }
+                @keyframes modalIn { from{opacity:0} to{opacity:1} }
                 @keyframes spin    { to{transform:rotate(360deg)} }
-                @import url('https://fonts.googleapis.com/css2?family=Lora:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
 
-                .arow:hover   { background:#f8faff!important; }
-                .inp-focus:focus { border-color:#2563eb!important; box-shadow:0 0 0 3px rgba(37,99,235,.1)!important; outline:none; }
+                .arow:hover   { background:#f8fafc!important; }
+                .btn-teal:hover { background:#0f766e!important; }
+                .inp-focus:focus { border-color:#0d9488!important; box-shadow:0 0 0 3px rgba(13,148,136,.1)!important; outline:none; }
                 .inp-focus.err:focus { border-color:#ef4444!important; box-shadow:0 0 0 3px rgba(239,68,68,.1)!important; }
 
                 /* ── Responsive grid ── */
@@ -217,9 +219,9 @@ export default function AdminProfile() {
             `}</style>
 
             {/* Hero */}
-            <div className="ap-hero" style={{ background:'linear-gradient(135deg,#0f172a,#1e293b)', flexShrink:0 }}>
-                <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'3px' }}>System</div>
-                <div style={{ fontSize:'20px', fontWeight:700, color:'#fff' }}>Admin Profile</div>
+            <div className="ap-hero" style={{ background:'#0f172a', flexShrink:0 }}>
+                <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', fontWeight:500, marginBottom:'3px' }}>System</div>
+                <div style={{ fontSize:'20px', fontWeight:600, color:'#fff' }}>Admin Profile</div>
                 <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>{admins.length} administrator(s) registered</div>
             </div>
 
@@ -235,17 +237,16 @@ export default function AdminProfile() {
                     <div style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', boxShadow:'0 1px 6px rgba(0,0,0,.04)', overflow:'hidden' }}>
 
                         {/* Card Hero */}
-                        <div style={{ background:'linear-gradient(135deg,#0f172a,#1e293b)', padding:'24px', position:'relative', overflow:'hidden' }}>
-                            <div style={{ position:'absolute', right:'-20px', top:'-20px', width:'100px', height:'100px', borderRadius:'50%', background:'rgba(255,255,255,.07)', pointerEvents:'none' }}/>
+                        <div style={{ background:'#0f172a', padding:'24px', position:'relative', overflow:'hidden' }}>
                             <div style={{ display:'flex', alignItems:'center', gap:'14px', flexWrap:'wrap' }}>
-                                <div style={{ width:'56px', height:'56px', borderRadius:'14px', background:'rgba(255,255,255,.15)', color:'#fff', fontSize:'20px', fontWeight:800, display:'flex', alignItems:'center', justifyContent:'center', border:'2px solid rgba(255,255,255,.2)', flexShrink:0 }}>
+                                <div style={{ width:'56px', height:'56px', borderRadius:'14px', background:'#0d9488', color:'#fff', fontSize:'20px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                                     {initials}
                                 </div>
                                 <div style={{ minWidth:0 }}>
-                                    <div style={{ fontSize:'16px', fontWeight:700, color:'#fff', marginBottom:'2px' }}>{profile?.fullName || 'Admin'}</div>
+                                    <div style={{ fontSize:'16px', fontWeight:600, color:'#fff', marginBottom:'2px' }}>{profile?.fullName || 'Admin'}</div>
                                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.7)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{profile?.email}</div>
                                     <div style={{ marginTop:'6px' }}>
-                                        <span style={{ background:'rgba(255,255,255,.2)', padding:'2px 10px', borderRadius:'20px', fontSize:'10px', fontWeight:600, color:'#fff' }}>ADMINISTRATOR</span>
+                                        <span style={{ background:'rgba(255,255,255,.2)', padding:'2px 10px', borderRadius:'20px', fontSize:'10px', fontWeight:600, color:'#fff' }}>Administrator</span>
                                     </div>
                                 </div>
                             </div>
@@ -253,7 +254,7 @@ export default function AdminProfile() {
 
                         {/* Details */}
                         <div style={{ padding:'20px' }}>
-                            <div style={{ fontSize:'10px', fontWeight:700, color:'#64748b', textTransform:'uppercase', letterSpacing:'.07em', marginBottom:'14px' }}>Profile Details</div>
+                            <div style={{ fontSize:'11px', fontWeight:600, color:'#64748b', marginBottom:'14px' }}>Profile Details</div>
 
                             {loading ? (
                                 <div style={{ color:'#64748b', fontSize:'12px', textAlign:'center', padding:'20px' }}>Loading...</div>
@@ -266,7 +267,7 @@ export default function AdminProfile() {
                                         { label:'Role',     value: 'Administrator' },
                                     ].map(item => (
                                         <div key={item.label} style={{ background:'#f8fafc', borderRadius:'9px', padding:'10px 12px', border:'1px solid #f1f5f9' }}>
-                                            <div style={{ fontSize:'9px', color:'#64748b', marginBottom:'4px', textTransform:'uppercase', letterSpacing:'.06em' }}>
+                                            <div style={{ fontSize:'10px', color:'#64748b', marginBottom:'4px' }}>
                                                 {item.label}
                                             </div>
                                             <div style={{ fontSize:'12px', fontWeight:600, color:'#0f172a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
@@ -277,8 +278,9 @@ export default function AdminProfile() {
                                 </div>
                             )}
 
-                            <div style={{ marginTop:'14px', background:'#f8fafc', borderRadius:'9px', padding:'10px 12px', fontSize:'11px', color:'#64748b', lineHeight:1.6, border:'1px solid #f1f5f9' }}>
-                                💡 To update your profile, contact the system administrator or update directly in settings.
+                            <div style={{ marginTop:'14px', background:'#f8fafc', borderRadius:'9px', padding:'10px 12px', fontSize:'11px', color:'#64748b', lineHeight:1.6, border:'1px solid #f1f5f9', display:'flex', alignItems:'flex-start', gap:'6px' }}>
+                                <Lightbulb size={13} style={{ flexShrink:0, marginTop:2 }}/>
+                                <span>To update your profile, contact the system administrator or update directly in settings.</span>
                             </div>
                         </div>
                     </div>
@@ -288,11 +290,11 @@ export default function AdminProfile() {
 
                         <div style={{ padding:'16px 20px', borderBottom:'1px solid #f1f5f9', display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap' }}>
                             <div>
-                                <div style={{ fontSize:'14px', fontWeight:700, color:'#0f172a', marginBottom:'2px' }}>All Admins</div>
+                                <div style={{ fontSize:'14px', fontWeight:600, color:'#0f172a', marginBottom:'2px' }}>All Admins</div>
                                 <div style={{ fontSize:'11px', color:'#94a3b8' }}>{admins.length} administrator(s)</div>
                             </div>
-                            <button onClick={openModal}
-                                    style={{ padding:'8px 16px', borderRadius:'9px', border:'none', background:'linear-gradient(135deg,#2563eb,#1d4ed8)', color:'#fff', fontSize:'12px', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', gap:'6px', whiteSpace:'nowrap', boxShadow:'0 2px 8px rgba(37,99,235,.3)' }}>
+                            <button className="btn-teal" onClick={openModal}
+                                    style={{ padding:'8px 16px', borderRadius:'9px', border:'none', background:'#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', gap:'6px', whiteSpace:'nowrap' }}>
                                 + Add Admin
                             </button>
                         </div>
@@ -310,11 +312,11 @@ export default function AdminProfile() {
                                 return (
                                     <div key={a.id} className="arow"
                                          style={{ display:'flex', alignItems:'center', gap:'12px', padding:'12px 20px', borderBottom:'1px solid #f8fafc', transition:'background .12s' }}>
-                                        <div style={{ width:'36px', height:'36px', borderRadius:'10px', background:bg, color:tc, fontSize:'12px', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
+                                        <div style={{ width:'36px', height:'36px', borderRadius:'10px', background:bg, color:tc, fontSize:'12px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
                                         <div style={{ flex:1, minWidth:0 }}>
                                             <div style={{ fontSize:'12px', fontWeight:600, color:'#0f172a', display:'flex', alignItems:'center', gap:'6px' }}>
                                                 <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{a.fullName || 'Admin'}</span>
-                                                {isMe && <span style={{ background:'#eff6ff', color:'#2563eb', fontSize:'9px', fontWeight:700, padding:'1px 6px', borderRadius:'4px', flexShrink:0 }}>YOU</span>}
+                                                {isMe && <span style={{ background:'#eff6ff', color:'#2563eb', fontSize:'9px', fontWeight:600, padding:'1px 6px', borderRadius:'4px', flexShrink:0 }}>You</span>}
                                             </div>
                                             <div style={{ fontSize:'10px', color:'#94a3b8', marginTop:'1px', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{a.email}</div>
                                         </div>
@@ -331,7 +333,7 @@ export default function AdminProfile() {
 
                 {/* Info note */}
                 <div style={{ marginTop:'16px', background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:'12px', padding:'14px 16px', fontSize:'11px', color:'#1e40af', lineHeight:1.7 }}>
-                    <div style={{ fontWeight:700, marginBottom:'3px' }}>ℹ️ Admin Account Info</div>
+                    <div style={{ fontWeight:600, marginBottom:'3px', display:'flex', alignItems:'center', gap:'5px' }}><Info size={14}/> Admin Account Info</div>
                     Admin accounts have full system access — manage doctors, patients, appointments, medicines and billing. Create new admin accounts only for trusted users.
                 </div>
             </div>
@@ -344,16 +346,16 @@ export default function AdminProfile() {
                         {/* Header */}
                         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'20px' }}>
                             <div>
-                                <div style={{ fontSize:'18px', fontWeight:700, color:'#0f172a', fontFamily:"'Lora',serif" }}>🔐 Create New Admin</div>
+                                <div style={{ fontSize:'18px', fontWeight:600, color:'#0f172a', display:'flex', alignItems:'center', gap:'8px' }}><Lock size={17} color="#0d9488"/> Create New Admin</div>
                                 <div style={{ fontSize:'11px', color:'#94a3b8', marginTop:'2px' }}>Fill all required fields carefully</div>
                             </div>
                             <button onClick={closeModal}
-                                    style={{ width:'30px', height:'30px', borderRadius:'8px', border:'none', background:'#f1f5f9', color:'#64748b', fontSize:'16px', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>×</button>
+                                    style={{ width:'30px', height:'30px', borderRadius:'8px', border:'none', background:'#f1f5f9', color:'#64748b', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}><X size={16}/></button>
                         </div>
 
                         {error && (
-                            <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'9px', padding:'10px 12px', marginBottom:'14px', lineHeight:1.5 }}>
-                                ⚠️ {error}
+                            <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'9px', padding:'10px 12px', marginBottom:'14px', lineHeight:1.5, display:'flex', alignItems:'center', gap:'6px' }}>
+                                <AlertTriangle size={13}/> {error}
                             </div>
                         )}
 
@@ -399,7 +401,7 @@ export default function AdminProfile() {
                                         <div style={{ height:'3px', background:'#f1f5f9', borderRadius:'99px', overflow:'hidden' }}>
                                             <div style={{ height:'100%', width:str.w, background:str.color, borderRadius:'99px', transition:'width .3s, background .3s' }}/>
                                         </div>
-                                        <span style={{ fontSize:'10px', color:str.color, fontWeight:700, marginTop:'3px', display:'block' }}>{str.label}</span>
+                                        <span style={{ fontSize:'10px', color:str.color, fontWeight:600, marginTop:'3px', display:'block' }}>{str.label}</span>
                                     </div>
                                 )}
                                 <FieldErr k="password"/>
@@ -407,7 +409,7 @@ export default function AdminProfile() {
 
                             {/* Full Name */}
                             <div>
-                                <label style={lbl}>Full Name <span style={{ color:'#94a3b8', fontWeight:400, textTransform:'none', letterSpacing:0 }}>(optional)</span></label>
+                                <label style={lbl}>Full Name <span style={{ color:'#94a3b8', fontWeight:400 }}>(optional)</span></label>
                                 <input
                                     className={`inp-focus${fieldErrors.fullName ? ' err' : ''}`}
                                     type="text" placeholder="Admin User"
@@ -422,7 +424,7 @@ export default function AdminProfile() {
                             {/* Phone */}
                             <div>
                                 <label style={lbl}>
-                                    Phone Number <span style={{ color:'#94a3b8', fontWeight:400, textTransform:'none', letterSpacing:0 }}>(optional · 10 digits)</span>
+                                    Phone Number <span style={{ color:'#94a3b8', fontWeight:400 }}>(optional · 10 digits)</span>
                                 </label>
                                 <div style={{ position:'relative' }}>
                                     <div style={{ position:'absolute', left:'12px', top:'50%', transform:'translateY(-50%)', fontSize:'12px', color:'#64748b', fontWeight:600, pointerEvents:'none' }}>+91</div>
@@ -438,7 +440,7 @@ export default function AdminProfile() {
                                 {/* Phone progress indicator */}
                                 {form.phone && !fieldErrors.phone && (
                                     <div style={{ fontSize:'10px', marginTop:'4px', fontWeight:600, color: form.phone.length === 10 && /^[6-9]/.test(form.phone) ? '#059669' : '#f59e0b' }}>
-                                        {form.phone.length === 10 && /^[6-9]/.test(form.phone) ? '✓ Valid number' : `${form.phone.length}/10 digits`}
+                                        {form.phone.length === 10 && /^[6-9]/.test(form.phone) ? 'Valid number' : `${form.phone.length}/10 digits`}
                                     </div>
                                 )}
                                 <FieldErr k="phone"/>
@@ -447,16 +449,16 @@ export default function AdminProfile() {
 
                         {/* Warning */}
                         <div style={{ background:'#fffbeb', border:'1px solid #fde68a', borderRadius:'9px', padding:'10px 12px', fontSize:'11px', color:'#92400e', marginTop:'16px', marginBottom:'16px', lineHeight:1.6, display:'flex', gap:8, alignItems:'flex-start' }}>
-                            <span style={{ flexShrink:0, fontSize:14 }}>⚠️</span>
+                            <AlertTriangle size={14} color="#d97706" style={{ flexShrink:0, marginTop:2 }}/>
                             <span>Admin accounts have <strong>full system access</strong>. Create only for trusted users.</span>
                         </div>
 
                         <div style={{ display:'flex', gap:'8px' }}>
-                            <button onClick={handleCreate} disabled={saving}
-                                    style={{ flex:1, padding:'12px', borderRadius:'10px', border:'none', background: saving ? '#9ca3af' : 'linear-gradient(135deg,#2563eb,#1d4ed8)', color:'#fff', fontSize:'13px', fontWeight:700, cursor: saving ? 'not-allowed' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, transition:'opacity .2s' }}>
+                            <button className="btn-teal" onClick={handleCreate} disabled={saving}
+                                    style={{ flex:1, padding:'12px', borderRadius:'10px', border:'none', background: saving ? '#9ca3af' : '#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor: saving ? 'not-allowed' : 'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, transition:'opacity .2s' }}>
                                 {saving ? (
                                     <><span style={{ width:14, height:14, border:'2px solid rgba(255,255,255,.3)', borderTopColor:'#fff', borderRadius:'50%', animation:'spin .7s linear infinite', display:'inline-block' }}/> Creating...</>
-                                ) : '✓ Create Admin'}
+                                ) : 'Create Admin'}
                             </button>
                             <button onClick={closeModal}
                                     style={{ padding:'12px 20px', borderRadius:'10px', border:'1px solid #e2e8f0', background:'#fff', color:'#374151', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AuthLayout from '../../components/AuthLayout';
 import api from '../../api/axios';
+import { KeyRound, AlertTriangle, Clock } from 'lucide-react';
 
 export default function ForgotPassword() {
     // Step tracking
@@ -73,7 +74,7 @@ export default function ForgotPassword() {
 
         try {
             await api.post('/auth/forgot-password', null, { params: { email } });
-            setMsg('OTP sent! Check your email.');
+            setMsg('OTP sent. Check your email.');
             setStep(2);
             setTimeLeft(300);
             setResendCooldown(60);
@@ -91,7 +92,7 @@ export default function ForgotPassword() {
 
         try {
             await api.post('/auth/forgot-password', null, { params: { email } });
-            setMsg('OTP resent! Check your email.');
+            setMsg('OTP resent. Check your email.');
             setTimeLeft(300);
             setResendCooldown(60);
             setOtp(Array(6).fill(''));
@@ -123,7 +124,7 @@ export default function ForgotPassword() {
                 newPassword,
                 confirmPassword,
             });
-            setMsg('✅ Password reset successfully! You can now login.');
+            setMsg('Password reset. You can now sign in.');
             // Reset everything back to step 1
             setStep(1);
             setEmail('');
@@ -147,13 +148,13 @@ export default function ForgotPassword() {
         if (p.length < 4) return { label: 'Too weak', color: '#ef4444', w: '20%' };
         if (p.length < 6) return { label: 'Weak',     color: '#f97316', w: '40%' };
         if (p.length < 8) return { label: 'Fair',     color: '#eab308', w: '65%' };
-        return              { label: 'Strong',   color: '#0a4f3a', w: '100%' };
+        return              { label: 'Strong',   color: '#0d9488', w: '100%' };
     }
     const str = strength(newPassword);
 
     const inp = {
-        width: '100%', border: '1.5px solid #e2e8f0', borderRadius: '10px',
-        padding: '11px 14px', fontSize: '13px', outline: 'none', background: '#f8fafc',
+        width: '100%', border: '1px solid #cbd5e1', borderRadius: '8px',
+        padding: '10px 12px', fontSize: '13px', outline: 'none', background: '#f8fafc',
         fontFamily: "'DM Sans',sans-serif", boxSizing: 'border-box', transition: 'border .15s',
     };
 
@@ -162,13 +163,13 @@ export default function ForgotPassword() {
 
             {/* Header */}
             <div style={{ marginBottom: '20px' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#E1F5EE', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', marginBottom: '12px' }}>
-                    🔑
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px', color: '#0d9488' }}>
+                    <KeyRound size={20} />
                 </div>
-                <h2 style={{ fontSize: '22px', fontWeight: 700, color: '#0a4f3a', fontFamily: "'Playfair Display',serif", marginBottom: '4px' }}>
-                    Forgot password?
+                <h2 style={{ fontSize: '20px', fontWeight: 600, color: '#0f172a', marginBottom: '4px' }}>
+                    Forgot password
                 </h2>
-                <p style={{ fontSize: '12px', color: '#94a3b8' }}>
+                <p style={{ fontSize: '13px', color: '#64748b' }}>
                     {step === 1
                         ? 'Enter your registered email to receive a reset OTP'
                         : `Enter the OTP sent to ${email}`}
@@ -180,21 +181,22 @@ export default function ForgotPassword() {
                 {[1, 2].map(s => (
                     <div key={s} style={{
                         flex: 1, height: '4px', borderRadius: '99px',
-                        background: step >= s ? '#0a4f3a' : '#e2e8f0',
-                        transition: 'background .3s',
+                        background: step >= s ? '#0d9488' : '#e2e8f0',
+                        transition: 'background .2s',
                     }} />
                 ))}
             </div>
 
             {/* Feedback messages */}
             {msg && (
-                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#15803d', fontSize: '12px', borderRadius: '9px', padding: '10px 12px', marginBottom: '14px' }}>
+                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#15803d', fontSize: '12px', borderRadius: '8px', padding: '10px 12px', marginBottom: '14px' }}>
                     {msg}
                 </div>
             )}
             {error && (
-                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', fontSize: '12px', borderRadius: '9px', padding: '10px 12px', marginBottom: '14px' }}>
-                    ⚠️ {error}
+                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', fontSize: '12px', borderRadius: '8px', padding: '10px 12px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+                    <span>{error}</span>
                 </div>
             )}
 
@@ -202,8 +204,8 @@ export default function ForgotPassword() {
             {step === 1 && (
                 <form onSubmit={handleSend} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                     <div>
-                        <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '6px' }}>
-                            Registered Email
+                        <label style={{ fontSize: '12px', fontWeight: 500, color: '#475569', display: 'block', marginBottom: '6px' }}>
+                            Registered email
                         </label>
                         <input
                             type="email"
@@ -211,16 +213,16 @@ export default function ForgotPassword() {
                             placeholder="your@email.com"
                             value={email}
                             onChange={e => setEmail(e.target.value)}
-                            onFocus={e => e.target.style.borderColor = '#0a4f3a'}
-                            onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                            onFocus={e => e.target.style.borderColor = '#0d9488'}
+                            onBlur={e => e.target.style.borderColor = '#cbd5e1'}
                             required
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={loading}
-                        style={{ width: '100%', padding: '13px', borderRadius: '11px', border: 'none', background: loading ? '#9ca3af' : '#0a4f3a', color: '#fff', fontSize: '13px', fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', transition: 'background .15s' }}>
-                        {loading ? 'Sending...' : 'Send Reset OTP →'}
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', border: 'none', background: loading ? '#94a3b8' : '#0d9488', color: '#fff', fontSize: '13px', fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', transition: 'background .15s' }}>
+                        {loading ? 'Sending...' : 'Send reset OTP'}
                     </button>
                 </form>
             )}
@@ -231,20 +233,19 @@ export default function ForgotPassword() {
 
                     {/* Timer */}
                     {!isExpired ? (
-                        <p style={{ fontSize: '12px', textAlign: 'center', color: timerColor, fontWeight: 600, margin: 0 }}>
-                            ⏱ OTP expires in {formatTime(timeLeft)}
-                            {timeLeft <= 60 && ' — hurry!'}
+                        <p style={{ fontSize: '12px', textAlign: 'center', color: timerColor, fontWeight: 500, margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, fontVariantNumeric: 'tabular-nums' }}>
+                            <Clock size={13} /> OTP expires in {formatTime(timeLeft)}
                         </p>
                     ) : (
-                        <div style={{ background: '#fef2f2', color: '#ef4444', fontSize: '12px', borderRadius: '8px', padding: '8px 12px', textAlign: 'center', fontWeight: 600 }}>
-                            ⚠️ OTP expired — click Resend below
+                        <div style={{ background: '#fef2f2', color: '#dc2626', fontSize: '12px', borderRadius: '8px', padding: '8px 12px', textAlign: 'center', fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            <AlertTriangle size={13} /> OTP expired — click Resend below
                         </div>
                     )}
 
                     {/* 6-digit OTP boxes */}
                     <div>
-                        <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '10px' }}>
-                            OTP Code
+                        <label style={{ fontSize: '12px', fontWeight: 500, color: '#475569', display: 'block', marginBottom: '10px' }}>
+                            OTP code
                         </label>
                         <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
                             {otp.map((v, i) => (
@@ -259,11 +260,11 @@ export default function ForgotPassword() {
                                     inputMode="numeric"
                                     autoComplete="one-time-code"
                                     style={{
-                                        width: '44px', height: '48px', border: '2px solid',
-                                        borderColor: v ? '#0a4f3a' : '#e2e8f0',
-                                        borderRadius: '10px', textAlign: 'center',
-                                        fontSize: '18px', fontWeight: 700,
-                                        color: '#0a4f3a', background: isExpired ? '#f9fafb' : '#f8fafc',
+                                        width: '44px', height: '48px', border: '1.5px solid',
+                                        borderColor: v ? '#0d9488' : '#cbd5e1',
+                                        borderRadius: '8px', textAlign: 'center',
+                                        fontSize: '18px', fontWeight: 600,
+                                        color: '#0f172a', background: isExpired ? '#f1f5f9' : '#f8fafc',
                                         outline: 'none', opacity: isExpired ? 0.5 : 1,
                                         transition: 'border-color .15s',
                                     }}
@@ -272,13 +273,13 @@ export default function ForgotPassword() {
                         </div>
 
                         {/* Resend link */}
-                        <p style={{ textAlign: 'center', fontSize: '12px', color: '#94a3b8', marginTop: '10px' }}>
+                        <p style={{ textAlign: 'center', fontSize: '12px', color: '#64748b', marginTop: '10px' }}>
                             Didn't receive it?{' '}
                             <button
                                 type="button"
                                 onClick={handleResend}
                                 disabled={resendCooldown > 0}
-                                style={{ color: resendCooldown > 0 ? '#9ca3af' : '#0a4f3a', fontWeight: 600, cursor: resendCooldown > 0 ? 'not-allowed' : 'pointer', background: 'none', border: 'none', padding: 0, fontSize: '12px' }}>
+                                style={{ color: resendCooldown > 0 ? '#94a3b8' : '#0d9488', fontWeight: 600, cursor: resendCooldown > 0 ? 'not-allowed' : 'pointer', background: 'none', border: 'none', padding: 0, fontSize: '12px' }}>
                                 {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend OTP'}
                             </button>
                         </p>
@@ -286,8 +287,8 @@ export default function ForgotPassword() {
 
                     {/* New Password */}
                     <div>
-                        <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '6px' }}>
-                            New Password
+                        <label style={{ fontSize: '12px', fontWeight: 500, color: '#475569', display: 'block', marginBottom: '6px' }}>
+                            New password
                         </label>
                         <div style={{ position: 'relative' }}>
                             <input
@@ -296,12 +297,12 @@ export default function ForgotPassword() {
                                 placeholder="Min 8 characters"
                                 value={newPassword}
                                 onChange={e => setNewPassword(e.target.value)}
-                                onFocus={e => e.target.style.borderColor = '#0a4f3a'}
-                                onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                                onFocus={e => e.target.style.borderColor = '#0d9488'}
+                                onBlur={e => e.target.style.borderColor = '#cbd5e1'}
                                 required
                             />
                             <button type="button" onClick={() => setShowNewPass(p => !p)}
-                                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>
+                                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>
                                 {showNewPass ? 'Hide' : 'Show'}
                             </button>
                         </div>
@@ -310,15 +311,15 @@ export default function ForgotPassword() {
                                 <div style={{ height: '3px', background: '#f1f5f9', borderRadius: '99px', overflow: 'hidden' }}>
                                     <div style={{ height: '100%', width: str.w, background: str.color, borderRadius: '99px', transition: 'width .3s' }} />
                                 </div>
-                                <div style={{ fontSize: '10px', color: str.color, fontWeight: 600, marginTop: '3px' }}>{str.label}</div>
+                                <div style={{ fontSize: '11px', color: str.color, fontWeight: 600, marginTop: '3px' }}>{str.label}</div>
                             </div>
                         )}
                     </div>
 
                     {/* Confirm Password */}
                     <div>
-                        <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '6px' }}>
-                            Confirm Password
+                        <label style={{ fontSize: '12px', fontWeight: 500, color: '#475569', display: 'block', marginBottom: '6px' }}>
+                            Confirm password
                         </label>
                         <div style={{ position: 'relative' }}>
                             <input
@@ -327,18 +328,18 @@ export default function ForgotPassword() {
                                 placeholder="Repeat new password"
                                 value={confirmPassword}
                                 onChange={e => setConfirmPassword(e.target.value)}
-                                onFocus={e => e.target.style.borderColor = '#0a4f3a'}
-                                onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                                onFocus={e => e.target.style.borderColor = '#0d9488'}
+                                onBlur={e => e.target.style.borderColor = '#cbd5e1'}
                                 required
                             />
                             <button type="button" onClick={() => setShowConfirmPass(p => !p)}
-                                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#94a3b8', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>
+                                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>
                                 {showConfirmPass ? 'Hide' : 'Show'}
                             </button>
                         </div>
                         {confirmPassword && (
-                            <div style={{ fontSize: '10px', fontWeight: 600, marginTop: '4px', color: newPassword === confirmPassword ? '#0a4f3a' : '#ef4444' }}>
-                                {newPassword === confirmPassword ? '✓ Passwords match' : '✗ Does not match'}
+                            <div style={{ fontSize: '11px', fontWeight: 600, marginTop: '4px', color: newPassword === confirmPassword ? '#0d9488' : '#ef4444' }}>
+                                {newPassword === confirmPassword ? 'Passwords match' : 'Does not match'}
                             </div>
                         )}
                     </div>
@@ -346,23 +347,23 @@ export default function ForgotPassword() {
                     <button
                         type="submit"
                         disabled={loading || isExpired}
-                        style={{ width: '100%', padding: '13px', borderRadius: '11px', border: 'none', background: loading || isExpired ? '#9ca3af' : '#0a4f3a', color: '#fff', fontSize: '13px', fontWeight: 700, cursor: loading || isExpired ? 'not-allowed' : 'pointer', transition: 'background .15s' }}>
-                        {loading ? 'Resetting...' : 'Reset Password'}
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', border: 'none', background: loading || isExpired ? '#94a3b8' : '#0d9488', color: '#fff', fontSize: '13px', fontWeight: 600, cursor: loading || isExpired ? 'not-allowed' : 'pointer', transition: 'background .15s' }}>
+                        {loading ? 'Resetting...' : 'Reset password'}
                     </button>
 
                     {/* Back to step 1 */}
                     <button
                         type="button"
                         onClick={() => { setStep(1); setError(''); setMsg(''); }}
-                        style={{ width: '100%', background: 'none', border: 'none', fontSize: '12px', color: '#94a3b8', cursor: 'pointer' }}>
-                        ← Change email
+                        style={{ width: '100%', background: 'none', border: 'none', fontSize: '12px', color: '#64748b', cursor: 'pointer' }}>
+                        Change email
                     </button>
                 </form>
             )}
 
-            <p style={{ textAlign: 'center', fontSize: '12px', color: '#94a3b8', marginTop: '20px' }}>
-                <Link to="/login" style={{ color: '#0a4f3a', fontWeight: 600 }}>
-                    ← Back to login
+            <p style={{ textAlign: 'center', fontSize: '12px', color: '#64748b', marginTop: '20px' }}>
+                <Link to="/login" style={{ color: '#0d9488', fontWeight: 600 }}>
+                    Back to login
                 </Link>
             </p>
 

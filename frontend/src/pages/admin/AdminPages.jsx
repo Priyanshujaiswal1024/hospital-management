@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
-import { Users, Calendar, Building2, Pill, Pencil, PackagePlus, Trash2, Search, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
+import { Users, Calendar, Building2, Pill, Pencil, PackagePlus, Trash2, Search, CheckCircle2, AlertCircle, Clock, DollarSign, Package, AlertTriangle, Download, X } from 'lucide-react';
 
 // ✅ Blood group labels
 const bloodGroupLabels = {
@@ -11,15 +11,16 @@ const bloodGroupLabels = {
 const inp = {
     width:'100%', border:'1px solid #e2e8f0', borderRadius:'9px',
     padding:'9px 12px', fontSize:'12px', outline:'none',
-    background:'#fafbfc', fontFamily:"'DM Sans',sans-serif", boxSizing:'border-box',
+    background:'#fafbfc', fontFamily:"'DM Sans', 'Inter', sans-serif", boxSizing:'border-box',
 };
 const lbl = { fontSize:'11px', fontWeight:600, color:'#374151', marginBottom:'4px', display:'block' };
 const COLORS = [['#EFF6FF','#2563eb'],['#F5F3FF','#7c3aed'],['#FFF7ED','#c2410c'],['#F0FDF4','#15803d'],['#FEF2F2','#dc2626'],['#F0F9FF','#0369a1']];
-const HERO_STYLE = { background:'linear-gradient(135deg,#1e3a8a,#2563eb)', padding:'18px 28px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 };
+const HERO_STYLE = { background:'#0f172a', padding:'18px 28px', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 };
 const BASE_STYLES = `
-    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-    @keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
-    @import url('https://fonts.googleapis.com/css2?family=Lora:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap');
+    @keyframes fadeUp{from{opacity:0}to{opacity:1}}
+    @keyframes modalIn{from{opacity:0}to{opacity:1}}
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+    .btn-teal:hover{background:#0f766e!important;}
 `;
 
 // ✅ Safe departments helper
@@ -66,13 +67,13 @@ export function AdminPatients() {
     );
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
-            <style>{BASE_STYLES + `.prow:hover{background:#f8faff!important;}`}</style>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
+            <style>{BASE_STYLES + `.prow:hover{background:#f8fafc!important;}`}</style>
 
             <div style={HERO_STYLE}>
                 <div>
-                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'3px' }}>Management</div>
-                    <div style={{ fontSize:'20px', fontWeight:700, color:'#fff', fontFamily:"'Lora',serif", display:'flex', alignItems:'center', gap:8 }}><Users size={20}/>Patients</div>
+                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', fontWeight:500, marginBottom:'3px' }}>Management</div>
+                    <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', display:'flex', alignItems:'center', gap:8 }}><Users size={20}/>Patients</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>
                         {loading ? 'Loading...' : `${patients.length} patients registered`}
                     </div>
@@ -89,7 +90,7 @@ export function AdminPatients() {
                     {/* Header */}
                     <div style={{ display:'grid', gridTemplateColumns:'2fr 2fr 1.5fr 1.5fr 1fr', padding:'10px 20px', background:'#f8fafc', borderBottom:'2px solid #f1f5f9' }}>
                         {['Patient','Email','Phone','Blood Group','Gender'].map(h => (
-                            <div key={h} style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.07em' }}>{h}</div>
+                            <div key={h} style={{ fontSize:'11px', fontWeight:600, color:'#64748b' }}>{h}</div>
                         ))}
                     </div>
 
@@ -108,7 +109,7 @@ export function AdminPatients() {
 
                                 {/* Patient */}
                                 <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
-                                    <div style={{ width:'34px', height:'34px', borderRadius:'10px', background:bg, color:tc, fontSize:'11px', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
+                                    <div style={{ width:'34px', height:'34px', borderRadius:'10px', background:bg, color:tc, fontSize:'11px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
                                     <div>
                                         <div style={{ fontSize:'12px', fontWeight:600, color:'#0f172a' }}>{p.name || '—'}</div>
                                         <div style={{ fontSize:'10px', color:'#94a3b8' }}>ID #{p.id}</div>
@@ -126,7 +127,7 @@ export function AdminPatients() {
                                 </div>
 
                                 {/* ✅ Blood Group — human readable */}
-                                <span style={{ background:'#fef2f2', color:'#dc2626', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:700, width:'fit-content' }}>
+                                <span style={{ background:'#fef2f2', color:'#dc2626', padding:'3px 9px', borderRadius:'20px', fontSize:'11px', fontWeight:600, width:'fit-content' }}>
                                     {bloodGroupLabels[p.bloodGroup] || p.bloodGroup || '—'}
                                 </span>
 
@@ -173,13 +174,13 @@ export function AdminAppointments() {
     });
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
-            <style>{BASE_STYLES + `.arow:hover{background:#f8faff!important;}`}</style>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
+            <style>{BASE_STYLES + `.arow:hover{background:#f8fafc!important;}`}</style>
 
             <div style={{ ...HERO_STYLE, justifyContent:'flex-start' }}>
                 <div>
-                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'3px' }}>Management</div>
-                    <div style={{ fontSize:'20px', fontWeight:700, color:'#fff', fontFamily:"'Lora',serif", display:'flex', alignItems:'center', gap:8 }}><Calendar size={20}/>All Appointments</div>
+                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', fontWeight:500, marginBottom:'3px' }}>Management</div>
+                    <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', display:'flex', alignItems:'center', gap:8 }}><Calendar size={20}/>All Appointments</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>{appts.length} total appointments</div>
                 </div>
             </div>
@@ -194,7 +195,7 @@ export function AdminAppointments() {
                             padding:'6px 16px', borderRadius:'20px', fontSize:'11px',
                             fontWeight:600, cursor:'pointer',
                             border: filter===f ? 'none' : '1px solid #e2e8f0',
-                            background: filter===f ? '#2563eb' : '#fff',
+                            background: filter===f ? '#0d9488' : '#fff',
                             color: filter===f ? '#fff' : '#6b7280',
                         }}>
                             {f === 'ALL' ? `All (${appts.length})` : f.charAt(0)+f.slice(1).toLowerCase()}
@@ -205,7 +206,7 @@ export function AdminAppointments() {
                 <div style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', overflow:'hidden', animation:'fadeUp .3s ease' }}>
                     <div style={{ display:'grid', gridTemplateColumns:'2fr 2fr 1.5fr 1.5fr 1fr', padding:'10px 20px', background:'#f8fafc', borderBottom:'2px solid #f1f5f9' }}>
                         {['Patient','Doctor','Date & Time','Reason','Status'].map(h => (
-                            <div key={h} style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.07em' }}>{h}</div>
+                            <div key={h} style={{ fontSize:'11px', fontWeight:600, color:'#64748b' }}>{h}</div>
                         ))}
                     </div>
 
@@ -270,7 +271,7 @@ export function AdminDepartments() {
         setSaving(true); setError('');
         try {
             await api.post('/admin/departments', form);
-            setSuccess('Department created!');
+            setSuccess('Department created.');
             setModal(false);
             const r = await api.get('/public/departments');
             setDepts(r.data || []);
@@ -284,17 +285,17 @@ export function AdminDepartments() {
     const txC = ['#2563eb','#7c3aed','#c2410c','#15803d','#dc2626','#0369a1'];
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <style>{BASE_STYLES}</style>
 
             <div style={HERO_STYLE}>
                 <div>
-                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'3px' }}>Management</div>
-                    <div style={{ fontSize:'20px', fontWeight:700, color:'#fff', fontFamily:"'Lora',serif", display:'flex', alignItems:'center', gap:8 }}><Building2 size={20}/>Departments</div>
+                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', fontWeight:500, marginBottom:'3px' }}>Management</div>
+                    <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', display:'flex', alignItems:'center', gap:8 }}><Building2 size={20}/>Departments</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>{depts.length} departments</div>
                 </div>
-                <button onClick={() => { setModal(true); setForm({ name:'' }); setError(''); }}
-                        style={{ padding:'9px 20px', borderRadius:'10px', border:'none', background:'#fff', color:'#2563eb', fontSize:'12px', fontWeight:700, cursor:'pointer' }}>
+                <button className="btn-teal" onClick={() => { setModal(true); setForm({ name:'' }); setError(''); }}
+                        style={{ padding:'9px 20px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer' }}>
                     + Add Department
                 </button>
             </div>
@@ -311,7 +312,7 @@ export function AdminDepartments() {
                         {depts.map((d, idx) => (
                             <div key={d.id} style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', padding:'20px', boxShadow:'0 1px 4px rgba(0,0,0,.04)' }}>
                                 <div style={{ width:'48px', height:'48px', borderRadius:'14px', background:bgC[idx%bgC.length], display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'12px', color:txC[idx%txC.length] }}><Building2 size={22}/></div>
-                                <div style={{ fontSize:'15px', fontWeight:700, color:'#0f172a', marginBottom:'4px' }}>{d.name}</div>
+                                <div style={{ fontSize:'15px', fontWeight:600, color:'#0f172a', marginBottom:'4px' }}>{d.name}</div>
                                 <div style={{ fontSize:'11px', color:'#94a3b8', marginBottom:'10px' }}>
                                     Head: {d.headDoctorName || '—'}
                                 </div>
@@ -333,13 +334,13 @@ export function AdminDepartments() {
             {modal && (
                 <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, backdropFilter:'blur(4px)' }}>
                     <div style={{ background:'#fff', borderRadius:'20px', padding:'28px', width:'380px', boxShadow:'0 20px 60px rgba(0,0,0,.2)', animation:'modalIn .2s ease' }}>
-                        <div style={{ fontSize:'18px', fontWeight:700, color:'#0f172a', marginBottom:'16px', fontFamily:"'Lora',serif", display:'flex', alignItems:'center', gap:8 }}><Building2 size={18} color='#2563eb'/>Add Department</div>
+                        <div style={{ fontSize:'18px', fontWeight:600, color:'#0f172a', marginBottom:'16px', display:'flex', alignItems:'center', gap:8 }}><Building2 size={18} color='#0d9488'/>Add Department</div>
                         {error && <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'8px', padding:'10px', marginBottom:'12px', display:'flex', alignItems:'center', gap:6 }}><AlertCircle size={13}/>{error}</div>}
                         <label style={lbl}>Department Name *</label>
                         <input style={{ ...inp, marginBottom:'16px' }} placeholder="e.g. Cardiology"
                                value={form.name} onChange={e => setForm({ name:e.target.value })}/>
                         <div style={{ display:'flex', gap:'8px' }}>
-                            <button onClick={handleCreate} disabled={saving} style={{ flex:1, padding:'11px', borderRadius:'10px', border:'none', background:'linear-gradient(135deg,#2563eb,#1d4ed8)', color:'#fff', fontSize:'13px', fontWeight:700, cursor:'pointer' }}>
+                            <button className="btn-teal" onClick={handleCreate} disabled={saving} style={{ flex:1, padding:'11px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>
                                 {saving ? 'Creating...' : 'Create'}
                             </button>
                             <button onClick={() => setModal(false)} style={{ padding:'11px 20px', borderRadius:'10px', border:'1px solid #e2e8f0', background:'#fff', color:'#374151', fontSize:'13px', cursor:'pointer' }}>
@@ -379,7 +380,7 @@ export function AdminMedicines() {
         try {
             if (modal === 'add') await api.post('/medicines', form);
             else await api.put(`/medicines/${modal.id}`, form);
-            setSuccess(modal === 'add' ? 'Medicine added!' : 'Updated!');
+            setSuccess(modal === 'add' ? 'Medicine added.' : 'Updated.');
             setModal(null); fetchMeds();
             setTimeout(() => setSuccess(''), 3000);
         } catch(e) {
@@ -390,7 +391,7 @@ export function AdminMedicines() {
     async function handleRestock() {
         try {
             await api.patch(`/medicines/${restock.id}/restock`, null, { params:{ quantity:restockQty } });
-            setSuccess(`Restocked by ${restockQty}!`);
+            setSuccess(`Restocked by ${restockQty}.`);
             setRestock(null); fetchMeds();
             setTimeout(() => setSuccess(''), 3000);
         } catch(e) { setError(e.response?.data?.message || 'Restock failed'); }
@@ -416,17 +417,17 @@ export function AdminMedicines() {
     };
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
-            <style>{BASE_STYLES + `.mrow:hover{background:#f8faff!important;}`}</style>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
+            <style>{BASE_STYLES + `.mrow:hover{background:#f8fafc!important;}`}</style>
 
             <div style={HERO_STYLE}>
                 <div>
-                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'3px' }}>Management</div>
-                    <div style={{ fontSize:'20px', fontWeight:700, color:'#fff', fontFamily:"'Lora',serif", display:'flex', alignItems:'center', gap:8 }}><Pill size={20}/>Medicines</div>
+                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', fontWeight:500, marginBottom:'3px' }}>Management</div>
+                    <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', display:'flex', alignItems:'center', gap:8 }}><Pill size={20}/>Medicines</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>{meds.length} in inventory</div>
                 </div>
-                <button onClick={() => { setModal('add'); setForm({ name:'', type:'TABLET', price:'', stock:'', dosage:'', manufacturer:'' }); setError(''); }}
-                        style={{ padding:'9px 20px', borderRadius:'10px', border:'none', background:'#fff', color:'#2563eb', fontSize:'12px', fontWeight:700, cursor:'pointer' }}>
+                <button className="btn-teal" onClick={() => { setModal('add'); setForm({ name:'', type:'TABLET', price:'', stock:'', dosage:'', manufacturer:'' }); setError(''); }}
+                        style={{ padding:'9px 20px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer' }}>
                     + Add Medicine
                 </button>
             </div>
@@ -442,7 +443,7 @@ export function AdminMedicines() {
                 <div style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', overflow:'hidden', animation:'fadeUp .3s ease' }}>
                     <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr 1fr 1fr 1fr 1.6fr', padding:'10px 20px', background:'#f8fafc', borderBottom:'2px solid #f1f5f9' }}>
                         {['Medicine','Type','Price','Stock','Status','Actions'].map(h => (
-                            <div key={h} style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.07em' }}>{h}</div>
+                            <div key={h} style={{ fontSize:'11px', fontWeight:600, color:'#64748b' }}>{h}</div>
                         ))}
                     </div>
 
@@ -483,10 +484,10 @@ export function AdminMedicines() {
                 <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, backdropFilter:'blur(4px)' }}>
                     <div style={{ background:'#fff', borderRadius:'20px', padding:'28px', width:'460px', boxShadow:'0 20px 60px rgba(0,0,0,.2)', animation:'modalIn .2s ease' }}>
                         <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'20px' }}>
-                            <div style={{ fontSize:'18px', fontWeight:700, color:'#0f172a', fontFamily:"'Lora',serif" }}>
+                            <div style={{ fontSize:'18px', fontWeight:600, color:'#0f172a' }}>
                                 {modal === 'add' ? 'Add Medicine' : 'Edit Medicine'}
                             </div>
-                            <button onClick={() => setModal(null)} style={{ width:'30px', height:'30px', borderRadius:'8px', border:'none', background:'#f1f5f9', color:'#64748b', fontSize:'16px', cursor:'pointer' }}>×</button>
+                            <button onClick={() => setModal(null)} style={{ width:'30px', height:'30px', borderRadius:'8px', border:'none', background:'#f1f5f9', color:'#64748b', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}><X size={16}/></button>
                         </div>
                         {error && <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'8px', padding:'10px', marginBottom:'12px', display:'flex', alignItems:'center', gap:6 }}><AlertCircle size={13}/>{error}</div>}
                         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px' }}>
@@ -515,8 +516,8 @@ export function AdminMedicines() {
                             </div>
                         </div>
                         <div style={{ display:'flex', gap:'8px', marginTop:'20px' }}>
-                            <button onClick={handleSave} disabled={saving} style={{ flex:1, padding:'12px', borderRadius:'10px', border:'none', background:'linear-gradient(135deg,#2563eb,#1d4ed8)', color:'#fff', fontSize:'13px', fontWeight:700, cursor:'pointer' }}>
-                                {saving ? 'Saving...' : modal==='add' ? '✓ Add' : '✓ Save'}
+                            <button className="btn-teal" onClick={handleSave} disabled={saving} style={{ flex:1, padding:'12px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>
+                                {saving ? 'Saving...' : modal==='add' ? 'Add' : 'Save'}
                             </button>
                             <button onClick={() => setModal(null)} style={{ padding:'12px 20px', borderRadius:'10px', border:'1px solid #e2e8f0', background:'#fff', color:'#374151', fontSize:'13px', cursor:'pointer' }}>Cancel</button>
                         </div>
@@ -528,14 +529,14 @@ export function AdminMedicines() {
             {restock && (
                 <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, backdropFilter:'blur(4px)' }}>
                     <div style={{ background:'#fff', borderRadius:'20px', padding:'28px', width:'340px', textAlign:'center', boxShadow:'0 20px 60px rgba(0,0,0,.2)', animation:'modalIn .2s ease' }}>
-                        <div style={{ fontSize:'36px', marginBottom:'10px' }}>📦</div>
-                        <div style={{ fontSize:'16px', fontWeight:700, color:'#0f172a', marginBottom:'6px' }}>Restock {restock.name}</div>
+                        <div style={{ marginBottom:'10px', display:'flex', justifyContent:'center' }}><Package size={32} color="#0d9488"/></div>
+                        <div style={{ fontSize:'16px', fontWeight:600, color:'#0f172a', marginBottom:'6px' }}>Restock {restock.name}</div>
                         <p style={{ fontSize:'12px', color:'#6b7280', marginBottom:'16px' }}>Current stock: <strong>{restock.stock}</strong></p>
                         <input type="number" min="1" value={restockQty}
                                onChange={e => setRestockQty(Number(e.target.value))}
                                style={{ width:'100%', border:'1px solid #e2e8f0', borderRadius:'9px', padding:'10px', fontSize:'14px', fontWeight:600, textAlign:'center', outline:'none', marginBottom:'16px', boxSizing:'border-box' }}/>
                         <div style={{ display:'flex', gap:'8px' }}>
-                            <button onClick={handleRestock} style={{ flex:1, padding:'11px', borderRadius:'10px', border:'none', background:'#059669', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>✓ Restock</button>
+                            <button className="btn-teal" onClick={handleRestock} style={{ flex:1, padding:'11px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'13px', fontWeight:600, cursor:'pointer' }}>Restock</button>
                             <button onClick={() => setRestock(null)} style={{ flex:1, padding:'11px', borderRadius:'10px', border:'1px solid #e2e8f0', background:'#fff', color:'#374151', fontSize:'13px', cursor:'pointer' }}>Cancel</button>
                         </div>
                     </div>
@@ -563,7 +564,7 @@ export function AdminBills() {
     async function markPaid(id) {
         try {
             await api.patch(`/bills/${id}/mark-paid`);
-            setSuccess('Bill marked as PAID!');
+            setSuccess('Bill marked as PAID.');
             setBills(prev => prev.map(b => b.id === id ? { ...b, status:'PAID' } : b));
             setTimeout(() => setSuccess(''), 3000);
         } catch(e) {
@@ -587,20 +588,20 @@ export function AdminBills() {
     const unpaid   = bills.filter(b => b.status === 'UNPAID').length;
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
-            <style>{BASE_STYLES + `.brow:hover{background:#f8faff!important;}`}</style>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
+            <style>{BASE_STYLES + `.brow:hover{background:#f8fafc!important;}`}</style>
 
             <div style={{ ...HERO_STYLE, justifyContent:'flex-start' }}>
                 <div>
-                    <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'3px' }}>Management</div>
-                    <div style={{ fontSize:'20px', fontWeight:700, color:'#fff', fontFamily:"'Lora',serif" }}>💰 Bills & Payments</div>
+                    <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', fontWeight:500, marginBottom:'3px' }}>Management</div>
+                    <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', display:'flex', alignItems:'center', gap:8 }}><DollarSign size={20}/>Bills & Payments</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>{bills.length} total bills</div>
                 </div>
             </div>
 
             <div style={{ flex:1, overflowY:'auto', padding:'20px 28px' }}>
-                {success && <div style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', color:'#166534', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px' }}>✅ {success}</div>}
-                {error && <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px' }}>⚠️ {error}</div>}
+                {success && <div style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', color:'#166534', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px', display:'flex', alignItems:'center', gap:6 }}><CheckCircle2 size={14}/>{success}</div>}
+                {error && <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px', display:'flex', alignItems:'center', gap:6 }}><AlertTriangle size={14}/>{error}</div>}
 
                 {/* Summary chips */}
                 <div style={{ display:'flex', gap:'10px', marginBottom:'16px' }}>
@@ -610,7 +611,7 @@ export function AdminBills() {
                         { label:'Total Bills',   value:bills.length,                             color:'#2563eb', bg:'#eff6ff' },
                     ].map(s => (
                         <div key={s.label} style={{ background:s.bg, borderRadius:'10px', padding:'8px 16px', display:'flex', alignItems:'center', gap:'8px' }}>
-                            <span style={{ fontSize:'18px', fontWeight:800, color:s.color }}>{s.value}</span>
+                            <span style={{ fontSize:'18px', fontWeight:600, color:s.color }}>{s.value}</span>
                             <span style={{ fontSize:'11px', color:s.color, fontWeight:500, opacity:.8 }}>{s.label}</span>
                         </div>
                     ))}
@@ -623,7 +624,7 @@ export function AdminBills() {
                             padding:'6px 16px', borderRadius:'20px', fontSize:'11px',
                             fontWeight:600, cursor:'pointer',
                             border: filter===f ? 'none' : '1px solid #e2e8f0',
-                            background: filter===f ? '#2563eb' : '#fff',
+                            background: filter===f ? '#0d9488' : '#fff',
                             color: filter===f ? '#fff' : '#6b7280',
                         }}>{f}</button>
                     ))}
@@ -632,7 +633,7 @@ export function AdminBills() {
                 <div style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', overflow:'hidden', animation:'fadeUp .3s ease' }}>
                     <div style={{ display:'grid', gridTemplateColumns:'2fr 2fr 1fr 1fr 1fr 1fr 1.2fr', padding:'10px 20px', background:'#f8fafc', borderBottom:'2px solid #f1f5f9' }}>
                         {['Patient','Doctor','Fee','GST','Total','Status','Actions'].map(h => (
-                            <div key={h} style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.07em' }}>{h}</div>
+                            <div key={h} style={{ fontSize:'11px', fontWeight:600, color:'#64748b' }}>{h}</div>
                         ))}
                     </div>
 
@@ -648,18 +649,18 @@ export function AdminBills() {
                             </div>
                             <div style={{ fontSize:'12px', color:'#374151' }}>₹{b.consultationFee || '—'}</div>
                             <div style={{ fontSize:'12px', color:'#374151' }}>₹{b.gstAmount?.toFixed(0) || '—'}</div>
-                            <div style={{ fontSize:'13px', fontWeight:700, color:'#059669' }}>₹{b.totalAmount?.toFixed(0) || '—'}</div>
-                            <span style={{ display:'inline-flex', alignItems:'center', gap:'4px', background:b.status==='PAID'?'#f0fdf4':'#fef3c7', color:b.status==='PAID'?'#15803d':'#92400e', padding:'3px 9px', borderRadius:'20px', fontSize:'10px', fontWeight:700, width:'fit-content' }}>
+                            <div style={{ fontSize:'13px', fontWeight:600, color:'#059669' }}>₹{b.totalAmount?.toFixed(0) || '—'}</div>
+                            <span style={{ display:'inline-flex', alignItems:'center', gap:'4px', background:b.status==='PAID'?'#f0fdf4':'#fef3c7', color:b.status==='PAID'?'#15803d':'#92400e', padding:'3px 9px', borderRadius:'20px', fontSize:'10px', fontWeight:600, width:'fit-content' }}>
                                 <span style={{ width:'5px', height:'5px', borderRadius:'50%', background:b.status==='PAID'?'#22c55e':'#f59e0b' }}/>
                                 {b.status}
                             </span>
                             <div style={{ display:'flex', gap:'4px' }}>
                                 {b.status === 'UNPAID' ? (
-                                    <button onClick={() => markPaid(b.id)} style={{ padding:'5px 10px', borderRadius:'7px', border:'none', background:'#059669', color:'#fff', fontSize:'11px', fontWeight:600, cursor:'pointer' }}>✓ Paid</button>
+                                    <button onClick={() => markPaid(b.id)} style={{ padding:'5px 10px', borderRadius:'7px', border:'none', background:'#059669', color:'#fff', fontSize:'11px', fontWeight:600, cursor:'pointer' }}>Mark Paid</button>
                                 ) : (
-                                    <span style={{ fontSize:'10px', color:'#94a3b8', fontStyle:'italic' }}>Paid ✓</span>
+                                    <span style={{ fontSize:'10px', color:'#94a3b8', fontStyle:'italic' }}>Paid</span>
                                 )}
-                                <button onClick={() => downloadPdf(b.id)} style={{ padding:'5px 10px', borderRadius:'7px', border:'1px solid #e2e8f0', background:'#fff', color:'#2563eb', fontSize:'11px', fontWeight:600, cursor:'pointer' }}>⬇ PDF</button>
+                                <button onClick={() => downloadPdf(b.id)} style={{ padding:'5px 10px', borderRadius:'7px', border:'1px solid #e2e8f0', background:'#fff', color:'#2563eb', fontSize:'11px', fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', gap:4 }}><Download size={11}/>PDF</button>
                             </div>
                         </div>
                     ))}

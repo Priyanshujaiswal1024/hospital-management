@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
-import { FileText, Search, Download, Loader2, Pill } from 'lucide-react';
+import { Download, Loader2, Pill } from 'lucide-react';
 
 export default function DoctorPrescriptions() {
     const navigate = useNavigate();
@@ -25,19 +25,17 @@ export default function DoctorPrescriptions() {
     const txColors = ['#185FA5','#7e22ce','#c2410c','#15803d','#dc2626'];
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f0f4f8', fontFamily:"'DM Sans','Outfit',sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <style>{`
-                @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-                .prx-row:hover { background:#f0f7ff!important; cursor:pointer; }
+                .prx-row:hover { background:#f8fafc!important; cursor:pointer; }
             `}</style>
 
             {/* Hero */}
-            <div style={{ background:'linear-gradient(135deg,#0f3460,#185FA5)', padding:'20px 28px 24px', position:'relative', overflow:'hidden', flexShrink:0 }}>
-                <div style={{ position:'absolute', top:'-40px', right:'-40px', width:'180px', height:'180px', borderRadius:'50%', background:'rgba(255,255,255,.05)' }}/>
-                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', position:'relative' }}>
+            <div style={{ background:'#0f172a', padding:'20px 28px 24px', flexShrink:0 }}>
+                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
                     <div>
-                        <div style={{ fontSize:'10px', color:'rgba(255,255,255,.5)', fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:'4px' }}>Patient Care</div>
-                        <div style={{ fontSize:'20px', fontWeight:700, color:'#fff', fontFamily:"'Playfair Display',serif", display:'flex', alignItems:'center', gap:8 }}><Pill size={20}/>Prescriptions</div>
+                        <div style={{ fontSize:'11px', color:'rgba(255,255,255,.6)', fontWeight:500, marginBottom:'4px' }}>Patient care</div>
+                        <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', fontFamily:"'DM Sans', 'Inter', sans-serif", display:'flex', alignItems:'center', gap:8 }}><Pill size={20}/>Prescriptions</div>
                         <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'3px' }}>
                             {loading ? 'Loading...' : `${prescriptions.length} prescriptions written`}
                         </div>
@@ -49,14 +47,14 @@ export default function DoctorPrescriptions() {
             <div style={{ flex:1, overflowY:'auto', padding:'20px 28px' }}>
                 <input value={search} onChange={e => setSearch(e.target.value)}
                        placeholder="Search by patient name..."
-                       style={{ width:'100%', maxWidth:'420px', border:'1px solid #e2e8f0', borderRadius:'10px', padding:'10px 14px', fontSize:'12px', background:'#fff', boxSizing:'border-box', marginBottom:'16px', outline:'none', fontFamily:"'DM Sans',sans-serif" }}
+                       style={{ width:'100%', maxWidth:'420px', border:'1px solid #e2e8f0', borderRadius:'10px', padding:'10px 14px', fontSize:'12px', background:'#fff', boxSizing:'border-box', marginBottom:'16px', outline:'none', fontFamily:"'DM Sans', 'Inter', sans-serif" }}
                 />
 
-                <div style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', boxShadow:'0 1px 6px rgba(0,0,0,.04)', overflow:'hidden', animation:'fadeUp .3s ease' }}>
+                <div style={{ background:'#fff', borderRadius:'16px', border:'1px solid #e8edf2', boxShadow:'0 1px 6px rgba(0,0,0,.04)', overflow:'hidden' }}>
                     {/* Header */}
                     <div style={{ display:'grid', gridTemplateColumns:'2.2fr 1.5fr 1.1fr 1.3fr 1fr', padding:'11px 20px', background:'#f8fafc', borderBottom:'2px solid #f1f5f9' }}>
                         {['Patient','Medicines','Count','Date','Download'].map(h => (
-                            <div key={h} style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.07em' }}>{h}</div>
+                            <div key={h} style={{ fontSize:'11px', fontWeight:600, color:'#64748b' }}>{h}</div>
                         ))}
                     </div>
 
@@ -64,8 +62,8 @@ export default function DoctorPrescriptions() {
                         <div style={{ padding:'60px', textAlign:'center', color:'#94a3b8', display:'flex', flexDirection:'column', alignItems:'center', gap:10 }}><Loader2 size={22} color="#94a3b8" style={{ animation:'spin 1s linear infinite' }}/><span style={{ fontSize:13 }}>Loading prescriptions...</span></div>
                     ) : filtered.length === 0 ? (
                         <div style={{ padding:'70px 20px', textAlign:'center' }}>
-                            <Pill size={40} color="#e2e8f0" style={{ marginBottom:12, display:'block', margin:'0 auto 12px' }}/>
-                            <div style={{ fontSize:'15px', fontWeight:700, color:'#374151', marginBottom:'6px' }}>
+                            <Pill size={40} color="#e2e8f0" style={{ display:'block', margin:'0 auto 12px' }}/>
+                            <div style={{ fontSize:'15px', fontWeight:600, color:'#374151', marginBottom:'6px' }}>
                                 {search ? `No results for "${search}"` : 'No prescriptions yet'}
                             </div>
                             <div style={{ fontSize:'12px', color:'#94a3b8' }}>Prescriptions are created from appointment actions</div>
@@ -93,11 +91,11 @@ export default function DoctorPrescriptions() {
                             <div
                                 key={p.id || idx}
                                 className="prx-row"
-                                onClick={() => navigate(`/doctor/prescriptions/${p.id}`)}  // ← FIXED: navigate on row click
+                                onClick={() => navigate(`/doctor/prescriptions/${p.id}`)}
                                 style={{ display:'grid', gridTemplateColumns:'2.2fr 1.5fr 1.1fr 1.3fr 1fr', padding:'13px 20px', borderBottom:'1px solid #f8fafc', alignItems:'center' }}
                             >
                                 <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
-                                    <div style={{ width:'34px', height:'34px', borderRadius:'10px', background:bgColors[idx%bgColors.length], color:txColors[idx%txColors.length], fontSize:'11px', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
+                                    <div style={{ width:'34px', height:'34px', borderRadius:'10px', background:bgColors[idx%bgColors.length], color:txColors[idx%txColors.length], fontSize:'11px', fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{ini}</div>
                                     <div>
                                         <div style={{ fontSize:'12px', fontWeight:600, color:'#0f172a' }}>{p.patientName || 'Unknown'}</div>
                                         <div style={{ fontSize:'10px', color:'#94a3b8' }}>Rx #{p.id} · Appt #{p.appointmentId}</div>
@@ -106,11 +104,11 @@ export default function DoctorPrescriptions() {
                                 <div style={{ fontSize:'11px', color:'#374151', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', paddingRight:'12px' }}>
                                     {medPreview}{medCount > 2 ? ` +${medCount-2} more` : ''}
                                 </div>
-                                <span style={{ background: medCount > 0 ? '#EFF6FF' : '#f3f4f6', color: medCount > 0 ? '#185FA5' : '#6b7280', padding:'3px 10px', borderRadius:'20px', fontSize:'11px', fontWeight:700 }}>
+                                <span style={{ background: medCount > 0 ? '#f0fdf4' : '#f3f4f6', color: medCount > 0 ? '#0d9488' : '#6b7280', padding:'3px 10px', borderRadius:'20px', fontSize:'11px', fontWeight:600 }}>
                                     {medCount} {medCount===1?'med':'meds'}
                                 </span>
                                 <div style={{ fontSize:'11px', color:'#6b7280', fontWeight:500 }}>{dateStr}</div>
-                                <button onClick={downloadPdf} style={{ padding:'6px 13px', borderRadius:'8px', border:'1px solid #e2e8f0', background:'#fff', color:'#185FA5', fontSize:'11px', fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', gap:4 }}><Download size={12}/>PDF</button>
+                                <button onClick={downloadPdf} style={{ padding:'6px 13px', borderRadius:'8px', border:'1px solid #e2e8f0', background:'#fff', color:'#0d9488', fontSize:'11px', fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', gap:4 }}><Download size={12}/>PDF</button>
                             </div>
                         );
                     })}

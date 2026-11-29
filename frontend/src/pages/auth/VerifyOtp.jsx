@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import api from '../../api/axios';
 import { jwtDecode } from 'jwt-decode';
+import { Mail, AlertTriangle, Clock, CheckCircle2, RotateCcw } from 'lucide-react';
 
 export default function VerifyOtp() {
     const [otp,            setOtp]            = useState(Array(6).fill(''));
@@ -145,31 +146,29 @@ export default function VerifyOtp() {
     return (
         <div style={{
             minHeight: '100vh',
-            background: 'linear-gradient(135deg, #0a4f3a 0%, #0d6b50 50%, #1D9E75 100%)',
+            background: '#f8fafc',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             padding: '16px',
-            fontFamily: "'DM Sans', 'Outfit', sans-serif",
+            fontFamily: "'DM Sans', sans-serif",
         }}>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
                 * { box-sizing: border-box; }
 
-                @keyframes otp-in    { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:translateY(0)} }
+                @keyframes otp-in    { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
                 @keyframes otp-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
                 @keyframes spin      { to{transform:rotate(360deg)} }
-                @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.85)} }
-                @keyframes pop       { 0%{transform:scale(1)} 40%{transform:scale(1.15)} 100%{transform:scale(1)} }
-                @keyframes timer-in  { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
 
                 .otp-card {
                     background: #fff;
-                    border-radius: 24px;
+                    border-radius: 16px;
                     width: 100%;
                     max-width: 420px;
-                    box-shadow: 0 24px 64px rgba(0,0,0,.24), 0 4px 16px rgba(0,0,0,.12);
-                    animation: otp-in .4s ease;
+                    border: 1px solid #e2e8f0;
+                    box-shadow: 0 12px 32px rgba(15,23,42,.08);
+                    animation: otp-in .3s ease;
                     overflow: hidden;
                 }
 
@@ -181,29 +180,27 @@ export default function VerifyOtp() {
                     margin: 20px 0 6px;
                 }
                 .otp-box {
-                    width: 52px; height: 60px;
-                    border: 2px solid #e5e7eb;
-                    border-radius: 14px;
-                    font-size: 26px; font-weight: 800;
+                    width: 50px; height: 56px;
+                    border: 1.5px solid #cbd5e1;
+                    border-radius: 10px;
+                    font-size: 24px; font-weight: 700;
                     text-align: center;
                     background: #f8fafc;
                     color: #0f172a;
                     outline: none;
-                    transition: border-color .15s, box-shadow .15s, transform .1s, background .15s;
+                    transition: border-color .15s, background .15s;
                     font-family: 'DM Sans', monospace;
-                    caret-color: #0a4f3a;
+                    caret-color: #0d9488;
                     -webkit-appearance: none;
                 }
                 .otp-box:focus {
-                    border-color: #0a4f3a;
+                    border-color: #0d9488;
                     background: #fff;
-                    box-shadow: 0 0 0 3px rgba(10,79,58,.12);
-                    transform: scale(1.07);
+                    box-shadow: 0 0 0 3px rgba(13,148,136,.12);
                 }
                 .otp-box.filled {
-                    border-color: #0a4f3a;
+                    border-color: #0d9488;
                     background: #f0fdf4;
-                    animation: pop .15s ease;
                 }
                 .otp-box.error-box {
                     border-color: #fca5a5;
@@ -213,30 +210,28 @@ export default function VerifyOtp() {
                 .otp-box.expired {
                     opacity: .45;
                     cursor: not-allowed;
-                    background: #f9fafb;
+                    background: #f1f5f9;
                 }
 
                 /* ── Progress dots ── */
                 .otp-dots { display:flex; justify-content:center; gap:6px; margin-bottom:16px; }
-                .otp-dot  { width:8px; height:8px; border-radius:50%; background:#e5e7eb; transition:background .2s, transform .2s; }
-                .otp-dot.active { background:#0a4f3a; transform:scale(1.25); }
+                .otp-dot  { width:7px; height:7px; border-radius:50%; background:#e2e8f0; transition:background .2s; }
+                .otp-dot.active { background:#0d9488; }
 
                 /* ── Verify button ── */
                 .otp-btn {
-                    width: 100%; padding: 14px;
-                    border-radius: 13px; border: none;
-                    background: #0a4f3a; color: #fff;
-                    font-size: 14px; font-weight: 700;
+                    width: 100%; padding: 12px;
+                    border-radius: 8px; border: none;
+                    background: #0d9488; color: #fff;
+                    font-size: 14px; font-weight: 600;
                     cursor: pointer;
                     font-family: 'DM Sans', sans-serif;
                     display: flex; align-items: center; justify-content: center; gap: 8px;
-                    transition: background .2s, transform .15s, box-shadow .2s;
+                    transition: background .15s;
                     margin-top: 16px;
                 }
                 .otp-btn:hover:not(:disabled) {
-                    background: #0d6b50;
-                    transform: translateY(-1px);
-                    box-shadow: 0 6px 20px rgba(10,79,58,.3);
+                    background: #0f766e;
                 }
                 .otp-btn:disabled { background: #94a3b8; cursor: not-allowed; }
                 .otp-btn.verified { background: #15803d; }
@@ -252,30 +247,28 @@ export default function VerifyOtp() {
 
                 /* ── Timer ── */
                 .timer-box {
-                    text-align: center;
+                    display: flex; align-items: center; justify-content: center; gap: 6px;
                     font-size: 12px;
-                    font-weight: 700;
+                    font-weight: 600;
                     padding: 8px 14px;
-                    border-radius: 10px;
+                    border-radius: 8px;
                     margin-bottom: 16px;
-                    animation: timer-in .3s ease;
                     font-variant-numeric: tabular-nums;
-                    letter-spacing: .02em;
                 }
-                .timer-box.active  { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
-                .timer-box.warning { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+                .timer-box.active  { background: #f0fdf4; color: #0f766e; border: 1px solid #bbf7d0; }
+                .timer-box.warning { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
                 .timer-box.danger  { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
                 .timer-box.expired { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
 
                 /* ── Tips box ── */
                 .otp-tips {
                     margin-top: 16px;
-                    background: #fffbeb;
-                    border: 1px solid #fde68a;
+                    background: #f8fafc;
+                    border: 1px solid #e2e8f0;
                     border-radius: 10px;
-                    padding: 10px 14px;
+                    padding: 12px 14px;
                     font-size: 11px;
-                    color: #92400e;
+                    color: #475569;
                     line-height: 1.7;
                 }
 
@@ -300,29 +293,29 @@ export default function VerifyOtp() {
 
                 {/* ── Header ── */}
                 <div className="otp-header" style={{
-                    background: 'linear-gradient(135deg, #062e22 0%, #0a4f3a 100%)',
+                    background: '#0f172a',
                     padding: '28px 28px 24px',
                     textAlign: 'center',
                 }}>
                     {/* Icon */}
                     <div style={{
-                        width: 60, height: 60,
-                        borderRadius: 18,
-                        background: 'rgba(255,255,255,.12)',
-                        border: '1.5px solid rgba(255,255,255,.2)',
+                        width: 52, height: 52,
+                        borderRadius: 12,
+                        background: 'rgba(255,255,255,.08)',
+                        border: '1px solid rgba(255,255,255,.12)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: 28, margin: '0 auto 14px',
+                        margin: '0 auto 14px', color: '#2dd4bf',
                     }}>
-                        📧
+                        <Mail size={24} />
                     </div>
 
-                    <div style={{ fontSize: 22, fontWeight: 700, color: '#fff', fontFamily: "'Playfair Display', serif", marginBottom: 6 }}>
-                        Verify Your Email
+                    <div style={{ fontSize: 20, fontWeight: 600, color: '#fff', marginBottom: 6 }}>
+                        Verify your email
                     </div>
                     <div style={{ fontSize: 12, color: 'rgba(255,255,255,.6)', lineHeight: 1.6 }}>
                         We sent a 6-digit code to
                     </div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#5DCAA5', marginTop: 3, letterSpacing: '.01em' }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: '#2dd4bf', marginTop: 3 }}>
                         {maskedEmail || email}
                     </div>
                 </div>
@@ -340,30 +333,27 @@ export default function VerifyOtp() {
                     {/* Timer */}
                     {!isExpired ? (
                         <div className={`timer-box ${timeLeft <= 30 ? 'danger' : timeLeft <= 60 ? 'warning' : 'active'}`}>
-                            {timeLeft <= 30
-                                ? `⚠️ Hurry! OTP expires in ${formatTime(timeLeft)}`
-                                : timeLeft <= 60
-                                    ? `⏰ OTP expires in ${formatTime(timeLeft)}`
-                                    : `⏱ OTP expires in ${formatTime(timeLeft)}`
-                            }
+                            <Clock size={13} />
+                            <span>OTP expires in {formatTime(timeLeft)}</span>
                         </div>
                     ) : (
                         <div className="timer-box expired">
-                            ⚠️ OTP expired — tap Resend OTP below
+                            <AlertTriangle size={13} />
+                            <span>OTP expired — tap Resend OTP below</span>
                         </div>
                     )}
 
                     {/* Success message */}
                     {resent && (
-                        <div style={{ background: '#f0fdf4', border: '1px solid #86efac', color: '#15803d', fontSize: 12, borderRadius: 10, padding: '10px 14px', marginBottom: 12, fontWeight: 600, textAlign: 'center' }}>
-                            ✅ New OTP sent! Check your inbox.
+                        <div style={{ background: '#f0fdf4', border: '1px solid #86efac', color: '#15803d', fontSize: 12, borderRadius: 8, padding: '10px 14px', marginBottom: 12, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            <CheckCircle2 size={14} /> New OTP sent. Check your inbox.
                         </div>
                     )}
 
                     {/* Error message */}
                     {error && (
-                        <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', fontSize: 12, borderRadius: 10, padding: '10px 14px', marginBottom: 12, fontWeight: 500, textAlign: 'center', lineHeight: 1.5 }}>
-                            ⚠️ {error}
+                        <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', fontSize: 12, borderRadius: 8, padding: '10px 14px', marginBottom: 12, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, lineHeight: 1.5 }}>
+                            <AlertTriangle size={14} style={{ flexShrink: 0 }} /> {error}
                         </div>
                     )}
 
@@ -409,20 +399,20 @@ export default function VerifyOtp() {
                         {loading
                             ? <><span className="otp-spinner"/> Verifying...</>
                             : isExpired
-                                ? 'OTP Expired'
-                                : `Verify OTP ${filledCount < 6 ? `(${filledCount}/6)` : '→'}`
+                                ? 'OTP expired'
+                                : `Verify OTP ${filledCount < 6 ? `(${filledCount}/6)` : ''}`
                         }
                     </button>
 
                     {/* Resend section */}
                     <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid #f1f5f9', textAlign: 'center' }}>
-                        <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 6 }}>
+                        <div style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>
                             Didn't receive the code?
                         </div>
                         {resendCooldown > 0 ? (
-                            <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 600 }}>
+                            <div style={{ fontSize: 12, color: '#64748b', fontWeight: 500 }}>
                                 Resend available in{' '}
-                                <span style={{ color: '#0a4f3a', fontVariantNumeric: 'tabular-nums' }}>
+                                <span style={{ color: '#0d9488', fontVariantNumeric: 'tabular-nums' }}>
                                     {resendCooldown}s
                                 </span>
                             </div>
@@ -432,13 +422,14 @@ export default function VerifyOtp() {
                                 onClick={handleResend}
                                 style={{
                                     background: 'none', border: 'none',
-                                    color: '#0a4f3a', fontWeight: 700,
+                                    color: '#0d9488', fontWeight: 600,
                                     fontSize: 13, cursor: 'pointer',
                                     fontFamily: "'DM Sans', sans-serif",
+                                    display: 'inline-flex', alignItems: 'center', gap: 5,
                                     textDecoration: 'underline',
                                 }}
                             >
-                                🔁 Resend OTP
+                                <RotateCcw size={13} /> Resend OTP
                             </button>
                         )}
                     </div>
@@ -447,15 +438,15 @@ export default function VerifyOtp() {
                     <div style={{ textAlign: 'center', marginTop: 12 }}>
                         <span
                             onClick={() => navigate('/', { state: { openModal: 'signup' } })}
-                            style={{ fontSize: 12, color: '#0a4f3a', fontWeight: 600, cursor: 'pointer' }}
+                            style={{ fontSize: 12, color: '#0d9488', fontWeight: 600, cursor: 'pointer' }}
                         >
-                            ← Back to signup
+                            Back to sign up
                         </span>
                     </div>
 
                     {/* Tips */}
                     <div className="otp-tips">
-                        💡 <strong>Didn't get the email?</strong><br/>
+                        <strong>Didn't get the email?</strong><br/>
                         • Check your <strong>Spam / Junk</strong> folder<br/>
                         • Make sure <strong>{maskedEmail}</strong> is correct<br/>
                         • Wait a few minutes then tap Resend<br/>

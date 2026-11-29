@@ -15,17 +15,15 @@ import {
     ChevronRight
 } from 'lucide-react';
 
-/* ── Stylized P Logo ── */
+/* ── Logo ── */
 function Logo({ size = 36, radius = 9 }) {
     return (
         <div style={{
             width: size, height: size,
-            background: 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)',
+            background: '#0d9488',
             borderRadius: radius, display: 'flex', alignItems: 'center',
-            justifyContent: 'center', flexShrink: 0, overflow: 'hidden',
-            boxShadow: '0 4px 12px rgba(13, 148, 136, 0.25)',
-            border: '1px solid rgba(255,255,255,0.2)',
-            color: '#ffffff', fontWeight: 800, fontSize: size * 0.52,
+            justifyContent: 'center', flexShrink: 0,
+            color: '#ffffff', fontWeight: 700, fontSize: size * 0.46,
             fontFamily: "'Inter', system-ui, sans-serif"
         }}>
             P
@@ -62,34 +60,34 @@ function SidebarContent({ user, initials, savedAvatar, onLogout, onClose }) {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
 
-            {/* Gradient accent top bar */}
-            <div style={{ height: 3, background: 'linear-gradient(90deg, #0f172a 0%, #0284c7 50%, #38bdf8 100%)', flexShrink: 0 }} />
+            {/* Top accent bar */}
+            <div style={{ height: 2, background: '#0d9488', flexShrink: 0 }} />
 
             {/* Brand */}
             <div style={{ padding: '16px 14px 12px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: 11, flexShrink: 0 }}>
                 <Logo size={36} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', lineHeight: 1.1, letterSpacing: '-0.02em' }}>Priyansh Care</div>
-                    <div style={{ fontSize: 9, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.1em', marginTop: 2, fontWeight: 600 }}>Doctor Portal</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', lineHeight: 1.1 }}>Priyansh Care</div>
+                    <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>Doctor portal</div>
                 </div>
             </div>
 
             {/* User card */}
-            <div style={{ margin: '10px 10px 0', padding: '10px 12px', borderRadius: 10, background: 'linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%)', border: '1px solid #bae6fd', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <div style={{ margin: '10px 10px 0', padding: '10px 12px', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                 {savedAvatar ? (
-                    <img src={savedAvatar} alt="av" style={{ width: 34, height: 34, borderRadius: 9, objectFit: 'cover', border: '2px solid #0284c7', flexShrink: 0 }} />
+                    <img src={savedAvatar} alt="av" style={{ width: 34, height: 34, borderRadius: 9, objectFit: 'cover', border: '1px solid #0d9488', flexShrink: 0 }} />
                 ) : (
-                    <div style={{ width: 34, height: 34, borderRadius: 9, background: 'linear-gradient(135deg, #0f172a, #0284c7)', color: '#fff', fontSize: 13, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 8px rgba(2,132,199,.25)' }}>
+                    <div style={{ width: 34, height: 34, borderRadius: 9, background: '#0d9488', color: '#fff', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         {initials}
                     </div>
                 )}
                 <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {user?.sub || 'Doctor'}
                     </div>
-                    <div style={{ fontSize: 10, color: '#0284c7', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
-                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 0 2px rgba(16,185,129,.2)' }} />
-                        Medical Specialist
+                    <div style={{ fontSize: 10, color: '#64748b', display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#0d9488', display: 'inline-block' }} />
+                        Medical specialist
                     </div>
                 </div>
             </div>
@@ -98,7 +96,7 @@ function SidebarContent({ user, initials, savedAvatar, onLogout, onClose }) {
             <div style={{ padding: '12px 8px', flex: 1, overflowY: 'auto' }}>
                 {navItems.map(group => (
                     <div key={group.section} style={{ marginBottom: 8 }}>
-                        <div style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8', letterSpacing: '.14em', textTransform: 'uppercase', padding: '6px 10px 4px' }}>
+                        <div style={{ fontSize: 11, fontWeight: 600, color: '#64748b', padding: '12px 10px 6px' }}>
                             {group.section}
                         </div>
                         {group.items.map(item => {
@@ -110,14 +108,13 @@ function SidebarContent({ user, initials, savedAvatar, onLogout, onClose }) {
                                     onClick={onClose}
                                     style={({ isActive }) => ({
                                         display: 'flex', alignItems: 'center', gap: 10,
-                                        padding: '8px 10px', borderRadius: 9,
-                                        fontSize: 12.5, fontWeight: isActive ? 700 : 500,
-                                        color: isActive ? '#0284c7' : '#475569',
-                                        background: isActive ? 'linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%)' : 'transparent',
+                                        padding: '8px 10px', borderRadius: 8,
+                                        fontSize: 13, fontWeight: isActive ? 600 : 400,
+                                        color: isActive ? '#0d9488' : '#475569',
+                                        background: isActive ? '#f0fdf4' : 'transparent',
                                         textDecoration: 'none', marginBottom: 2,
-                                        borderLeft: isActive ? '3px solid #0284c7' : '3px solid transparent',
-                                        transition: 'all .15s',
-                                        boxShadow: isActive ? '0 1px 4px rgba(2,132,199,.1)' : 'none',
+                                        borderLeft: isActive ? '2px solid #0d9488' : '2px solid transparent',
+                                        transition: 'background .15s, color .15s',
                                     })}
                                 >
                                     <IconComp size={16} style={{ flexShrink: 0 }} />
@@ -206,14 +203,14 @@ export default function DoctorLayout() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 9, flex: 1 }}>
                             <Logo size={28} />
                             <div>
-                                <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>Priyansh Care</div>
-                                <div style={{ fontSize: 9, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.08em' }}>Doctor Portal</div>
+                                <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', lineHeight: 1 }}>Priyansh Care</div>
+                                <div style={{ fontSize: 10, color: '#64748b' }}>Doctor portal</div>
                             </div>
                         </div>
                         {savedAvatar ? (
-                            <img src={savedAvatar} alt="av" style={{ width: 30, height: 30, borderRadius: 8, objectFit: 'cover', border: '2px solid #0284c7' }} />
+                            <img src={savedAvatar} alt="av" style={{ width: 30, height: 30, borderRadius: 8, objectFit: 'cover', border: '1px solid #0d9488' }} />
                         ) : (
-                            <div style={{ width: 30, height: 30, borderRadius: 8, background: 'linear-gradient(135deg, #0f172a, #0284c7)', color: '#fff', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div style={{ width: 30, height: 30, borderRadius: 8, background: '#0d9488', color: '#fff', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 {initials}
                             </div>
                         )}

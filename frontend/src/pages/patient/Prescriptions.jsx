@@ -34,9 +34,8 @@ export default function Prescriptions() {
     );
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'Inter', system-ui, sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
             <style>{`
-                @keyframes rx-fadein { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
                 .rx-table-wrap { display:block; }
                 .rx-cards-wrap  { display:none; }
                 @media(max-width:768px) {
@@ -51,18 +50,17 @@ export default function Prescriptions() {
                 .rx-row { transition:background .15s; }
                 .rx-row:hover { background:#f0fdf4 !important; }
                 .rx-dl-btn:hover { background:#f0fdf4 !important; border-color:#0d9488 !important; color:#0d9488 !important; }
-                .rx-card-item { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px; box-shadow:0 1px 6px rgba(0,0,0,.04); animation:rx-fadein .3s ease; transition:box-shadow .2s; }
+                .rx-card-item { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px; box-shadow:0 1px 6px rgba(0,0,0,.04); transition:box-shadow .2s; }
                 .rx-card-item:hover { box-shadow:0 4px 16px rgba(13,148,136,.08); }
             `}</style>
 
             {/* ── HERO ── */}
             <div className="rx-hero-pad" style={{
-                background:'linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0f766e 100%)',
-                padding:'20px 28px 22px', flexShrink:0, position:'relative', overflow:'hidden', color:'#fff',
+                background:'#0f172a',
+                padding:'20px 28px 22px', flexShrink:0, color:'#fff',
             }}>
-                <div style={{ position:'absolute', top:-50, right:-40, width:200, height:200, borderRadius:'50%', background:'rgba(255,255,255,.04)', pointerEvents:'none' }}/>
-                <div style={{ fontSize:10, color:'rgba(255,255,255,.5)', fontWeight:700, textTransform:'uppercase', letterSpacing:'.1em', marginBottom:5 }}>Patient Portal</div>
-                <div style={{ fontSize:20, fontWeight:700, color:'#fff', marginBottom:4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontSize:11, color:'rgba(255,255,255,.65)', fontWeight:600, marginBottom:5 }}>Patient Portal</div>
+                <div style={{ fontSize:20, fontWeight:600, color:'#fff', marginBottom:4, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <FileText size={20} color="#2dd4bf" />
                     <span>My Prescriptions</span>
                 </div>
@@ -81,7 +79,7 @@ export default function Prescriptions() {
                         className="rx-search"
                         value={search} onChange={e => setSearch(e.target.value)}
                         placeholder="Search by doctor or medicine..."
-                        style={{ width:'100%', border:'1px solid #cbd5e1', borderRadius:10, padding:'10px 14px 10px 36px', fontSize:12, background:'#fff', outline:'none', fontFamily:"'Inter', system-ui, sans-serif", boxSizing:'border-box', boxShadow:'0 1px 4px rgba(0,0,0,.02)' }}
+                        style={{ width:'100%', border:'1px solid #cbd5e1', borderRadius:10, padding:'10px 14px 10px 36px', fontSize:12, background:'#fff', outline:'none', fontFamily:"'DM Sans', 'Inter', sans-serif", boxSizing:'border-box', boxShadow:'0 1px 4px rgba(0,0,0,.02)' }}
                     />
                 </div>
 
@@ -110,7 +108,7 @@ export default function Prescriptions() {
                         <div className="rx-table-wrap" style={{ background:'#fff', borderRadius:16, border:'1px solid #e2e8f0', boxShadow:'0 1px 6px rgba(0,0,0,.03)', overflow:'hidden' }}>
                             <div style={{ display:'grid', gridTemplateColumns:'2fr 1.4fr 1.2fr 1fr 1fr 0.8fr 0.9fr', padding:'11px 20px', background:'#f8fafc', borderBottom:'2px solid #f1f5f9' }}>
                                 {['Medicine','Doctor','Frequency','Duration','Date','Status','Download'].map(h => (
-                                    <div key={h} style={{ fontSize:10, fontWeight:700, color:'#64748b', textTransform:'uppercase', letterSpacing:'.07em' }}>{h}</div>
+                                    <div key={h} style={{ fontSize:11, fontWeight:600, color:'#64748b' }}>{h}</div>
                                 ))}
                             </div>
 
@@ -190,8 +188,8 @@ export default function Prescriptions() {
                                     <div key={rx.id} className="rx-card-item">
                                         <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', marginBottom:12 }}>
                                             <div>
-                                                <div style={{ fontSize:10, color:'#64748b', fontWeight:700, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:3 }}>Doctor</div>
-                                                <div style={{ fontSize:13, fontWeight:700, color:'#0f172a' }}>{rx.doctorName || '—'}</div>
+                                                <div style={{ fontSize:11, color:'#64748b', fontWeight:600, marginBottom:3 }}>Doctor</div>
+                                                <div style={{ fontSize:13, fontWeight:600, color:'#0f172a' }}>{rx.doctorName || '—'}</div>
                                                 <div style={{ fontSize:10, color:'#64748b', marginTop:2 }}>{dateStr}</div>
                                             </div>
                                             <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', gap:8 }}>
@@ -222,15 +220,15 @@ export default function Prescriptions() {
                                                 {rx.medicines.map((m, i) => (
                                                     <div key={i} style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8, background:'#f8fafc', borderRadius:10, padding:'10px 12px' }}>
                                                         <div>
-                                                            <div style={{ fontSize:9, color:'#64748b', fontWeight:700, textTransform:'uppercase', letterSpacing:'.05em', marginBottom:2 }}>Medicine</div>
-                                                            <div style={{ fontSize:12, fontWeight:700, color:'#0f172a' }}>{m.medicineName || '—'}</div>
+                                                            <div style={{ fontSize:10, color:'#64748b', fontWeight:600, marginBottom:2 }}>Medicine</div>
+                                                            <div style={{ fontSize:12, fontWeight:600, color:'#0f172a' }}>{m.medicineName || '—'}</div>
                                                         </div>
                                                         <div>
-                                                            <div style={{ fontSize:9, color:'#64748b', fontWeight:700, textTransform:'uppercase', letterSpacing:'.05em', marginBottom:2 }}>Frequency</div>
+                                                            <div style={{ fontSize:10, color:'#64748b', fontWeight:600, marginBottom:2 }}>Frequency</div>
                                                             <div style={{ fontSize:11, color:'#334155', fontWeight:500 }}>{m.frequency || '—'}</div>
                                                         </div>
                                                         <div>
-                                                            <div style={{ fontSize:9, color:'#64748b', fontWeight:700, textTransform:'uppercase', letterSpacing:'.05em', marginBottom:2 }}>Duration</div>
+                                                            <div style={{ fontSize:10, color:'#64748b', fontWeight:600, marginBottom:2 }}>Duration</div>
                                                             <div style={{ fontSize:11, color:'#334155', fontWeight:500 }}>{m.durationDays ? `${m.durationDays} days` : '—'}</div>
                                                         </div>
                                                     </div>

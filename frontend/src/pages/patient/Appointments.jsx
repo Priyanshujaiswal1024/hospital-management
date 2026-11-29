@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate }         from 'react-router-dom';
 import api                     from '../../api/axios';
 import Pagination              from '../../components/Pagination';
-import { Clock, CheckCircle2, Check, XCircle, Plus, Calendar } from 'lucide-react';
+import { Clock, CheckCircle2, Check, XCircle, Plus, Calendar, AlertCircle, Bell, FileText } from 'lucide-react';
 
 const statusConfig = {
     BOOKED:    { bg:'#fffbeb', color:'#92400e', border:'#fde68a', label:'Booked',    icon: Clock },
@@ -71,7 +71,7 @@ export default function Appointments() {
         .sort((a,b) => new Date(a.appointmentTime) - new Date(b.appointmentTime))[0];
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
 
             {/* topbar */}
             <div style={{
@@ -80,21 +80,21 @@ export default function Appointments() {
                 position:'sticky', top:0, zIndex:10,
             }}>
                 <div>
-                    <div style={{ fontSize:'15px', fontWeight:700, color:'#111' }}>My Appointments</div>
+                    <div style={{ fontSize:'15px', fontWeight:600, color:'#111' }}>My Appointments</div>
                     <div style={{ fontSize:'11px', color:'#9ca3af', marginTop:'1px' }}>All past & upcoming visits</div>
                 </div>
                 <button
                     onClick={() => navigate('/patient/doctors')}
                     style={{
                         padding:'7px 16px', borderRadius:'8px', border:'none',
-                        background:'#0a4f3a', color:'#fff', fontSize:'12px',
+                        background:'#0d9488', color:'#fff', fontSize:'12px',
                         fontWeight:600, cursor:'pointer',
                         display:'flex', alignItems:'center', gap:'6px',
                     }}
-                    onMouseEnter={e => e.currentTarget.style.background = '#1D9E75'}
-                    onMouseLeave={e => e.currentTarget.style.background = '#0a4f3a'}
+                    onMouseEnter={e => e.currentTarget.style.background = '#0f766e'}
+                    onMouseLeave={e => e.currentTarget.style.background = '#0d9488'}
                 >
-                    📅 + Book New
+                    <Plus size={14} /> Book New
                 </button>
             </div>
 
@@ -104,55 +104,35 @@ export default function Appointments() {
                     <div style={{
                         background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626',
                         fontSize:'12px', borderRadius:'9px', padding:'10px 14px', marginBottom:'14px',
-                    }}>⚠️ {error}</div>
+                        display:'flex', alignItems:'center', gap:'6px',
+                    }}><AlertCircle size={14} /> {error}</div>
                 )}
 
-                {/* ✅ Next appointment banner */}
+                {/* Next appointment banner */}
                 {nextAppt && (
                     <div style={{
-                        background:'linear-gradient(120deg,#0a4f3a,#1D9E75)',
+                        background:'#0f172a',
                         borderRadius:'12px', padding:'16px 20px', color:'#fff',
                         marginBottom:'14px', position:'relative', overflow:'hidden',
                         display:'flex', alignItems:'center', justifyContent:'space-between',
                     }}>
-                        {/* decorative */}
-                        <div style={{
-                            position:'absolute', right:'-20px', top:'-20px',
-                            width:'100px', height:'100px', borderRadius:'50%',
-                            background:'rgba(255,255,255,.07)',
-                        }}/>
-                        <div style={{
-                            position:'absolute', right:'60px', bottom:'-30px',
-                            width:'80px', height:'80px', borderRadius:'50%',
-                            background:'rgba(255,255,255,.05)',
-                        }}/>
-
                         <div style={{ display:'flex', alignItems:'center', gap:'14px' }}>
-                            {/* pulse dot */}
-                            <div style={{ position:'relative', flexShrink:0 }}>
-                                <div style={{
-                                    width:'44px', height:'44px', borderRadius:'12px',
-                                    background:'rgba(255,255,255,.2)',
-                                    display:'flex', alignItems:'center',
-                                    justifyContent:'center', fontSize:'22px',
-                                }}>📅</div>
-                                <div style={{
-                                    position:'absolute', top:'-3px', right:'-3px',
-                                    width:'12px', height:'12px', borderRadius:'50%',
-                                    background:'#4ade80',
-                                    border:'2px solid #0a4f3a',
-                                    animation:'pulse 2s infinite',
-                                }}/>
+                            <div style={{
+                                width:'44px', height:'44px', borderRadius:'12px',
+                                background:'rgba(255,255,255,.15)',
+                                display:'flex', alignItems:'center',
+                                justifyContent:'center', flexShrink:0,
+                            }}>
+                                <Calendar size={20} color="#fff" />
                             </div>
                             <div>
                                 <div style={{
-                                    fontSize:'10px', opacity:.7,
-                                    textTransform:'uppercase', letterSpacing:'.07em',
-                                    marginBottom:'3px',
+                                    fontSize:'11px', opacity:.8,
+                                    marginBottom:'3px', display:'flex', alignItems:'center', gap:'4px',
                                 }}>
-                                    🔔 Next Appointment
+                                    <Bell size={11} /> Next Appointment
                                 </div>
-                                <div style={{ fontSize:'15px', fontWeight:700 }}>
+                                <div style={{ fontSize:'15px', fontWeight:600 }}>
                                     {nextAppt.doctorName}
                                 </div>
                                 <div style={{ fontSize:'11px', opacity:.8, marginTop:'2px' }}>
@@ -166,10 +146,10 @@ export default function Appointments() {
 
                         {/* status badge */}
                         <div style={{
-                            background:'rgba(255,255,255,.2)',
-                            border:'1px solid rgba(255,255,255,.3)',
+                            background:'rgba(255,255,255,.15)',
+                            border:'1px solid rgba(255,255,255,.25)',
                             padding:'6px 14px', borderRadius:'20px',
-                            fontSize:'11px', fontWeight:700, flexShrink:0,
+                            fontSize:'11px', fontWeight:600, flexShrink:0,
                             display:'flex', alignItems:'center', gap:'4px',
                         }}>
                             {(() => {
@@ -181,7 +161,7 @@ export default function Appointments() {
                     </div>
                 )}
 
-                {/* ✅ Colorful stat cards */}
+                {/* Stat cards */}
                 <div style={{
                     display:'grid', gridTemplateColumns:'repeat(4,1fr)',
                     gap:'10px', marginBottom:'14px',
@@ -189,22 +169,22 @@ export default function Appointments() {
                     {[
                         {
                             label:'Total Visits', value: counts.total,
-                            Icon: Calendar, bg:'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)',
+                            Icon: Calendar, bg:'#0f172a',
                             color:'#fff', sub:'All time',
                         },
                         {
                             label:'Upcoming', value: counts.upcoming,
-                            Icon: Clock, bg:'linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%)',
+                            Icon: Clock, bg:'#0284c7',
                             color:'#fff', sub:'Scheduled',
                         },
                         {
                             label:'Completed', value: counts.completed,
-                            Icon: CheckCircle2, bg:'linear-gradient(135deg, #059669 0%, #064e3b 100%)',
+                            Icon: CheckCircle2, bg:'#059669',
                             color:'#fff', sub:'Done',
                         },
                         {
                             label:'Cancelled', value: counts.cancelled,
-                            Icon: XCircle, bg:'linear-gradient(135deg, #dc2626 0%, #7f1d1d 100%)',
+                            Icon: XCircle, bg:'#dc2626',
                             color:'#fff', sub:'Cancelled',
                         },
                     ].map(card => {
@@ -212,20 +192,15 @@ export default function Appointments() {
                         return (
                             <div key={card.label} style={{
                                 background: card.bg, borderRadius:'12px',
-                                padding:'14px 16px', position:'relative', overflow:'hidden',
+                                padding:'14px 16px',
                             }}>
-                                <div style={{
-                                    position:'absolute', right:'-10px', top:'-10px',
-                                    width:'60px', height:'60px', borderRadius:'50%',
-                                    background:'rgba(255,255,255,.1)',
-                                }}/>
                                 <div style={{
                                     marginBottom:'8px', color: '#fff'
                                 }}>
                                     <CardIcon size={22} />
                                 </div>
                                 <div style={{
-                                    fontSize:'26px', fontWeight:800, color:card.color,
+                                    fontSize:'26px', fontWeight:600, color:card.color,
                                     lineHeight:1,
                                 }}>{card.value}</div>
                                 <div style={{
@@ -234,14 +209,14 @@ export default function Appointments() {
                                 }}>{card.label}</div>
                                 <div style={{
                                     fontSize:'10px',
-                                    color:'rgba(255,255,255,.6)', marginTop:'1px',
+                                    color:'rgba(255,255,255,.7)', marginTop:'1px',
                                 }}>{card.sub}</div>
                             </div>
                         );
                     })}
                 </div>
 
-                {/* ✅ Filter tabs */}
+                {/* Filter tabs */}
                 <div style={{
                     display:'flex', gap:'6px', marginBottom:'12px', flexWrap:'wrap',
                 }}>
@@ -260,7 +235,7 @@ export default function Appointments() {
                                 padding:'6px 14px', borderRadius:'16px', fontSize:'11px',
                                 fontWeight:600, cursor:'pointer', transition:'all .12s',
                                 border: filter === f.key ? 'none' : '1px solid #cbd5e1',
-                                background: filter === f.key ? 'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)' : '#fff',
+                                background: filter === f.key ? '#0d9488' : '#fff',
                                 color: filter === f.key ? '#fff' : '#475569',
                             }}
                         >
@@ -269,7 +244,7 @@ export default function Appointments() {
                     ))}
                 </div>
 
-                {/* ✅ Appointments list */}
+                {/* Appointments list */}
                 {loading ? (
                     <div style={{
                         display:'flex', flexDirection:'column', gap:'10px',
@@ -277,7 +252,7 @@ export default function Appointments() {
                         {[...Array(3)].map((_, i) => (
                             <div key={i} style={{
                                 background:'#f8fafc', borderRadius:'12px',
-                                height:'70px', animation:'pulse 1.5s infinite',
+                                height:'70px', border:'1px solid #e2e8f0',
                             }}/>
                         ))}
                     </div>
@@ -300,9 +275,11 @@ export default function Appointments() {
                             onClick={() => navigate('/patient/doctors')}
                             style={{
                                 padding:'8px 18px', borderRadius:'8px', border:'none',
-                                background:'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)', color:'#fff',
+                                background:'#0d9488', color:'#fff',
                                 fontSize:'12px', fontWeight:600, cursor:'pointer',
                             }}
+                            onMouseEnter={e => e.currentTarget.style.background = '#0f766e'}
+                            onMouseLeave={e => e.currentTarget.style.background = '#0d9488'}
                         >
                             Find Doctors →
                         </button>
@@ -330,18 +307,16 @@ export default function Appointments() {
                                     }}
                                          onMouseEnter={e => {
                                              e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,.06)';
-                                             e.currentTarget.style.transform = 'translateY(-1px)';
                                          }}
                                          onMouseLeave={e => {
                                              e.currentTarget.style.boxShadow = isUpcoming ? '0 2px 8px rgba(13,148,136,.06)' : 'none';
-                                             e.currentTarget.style.transform = 'none';
                                          }}
                                     >
                                         {/* avatar */}
                                         <div style={{
                                             width:'44px', height:'44px', borderRadius:'11px',
-                                            background:'linear-gradient(135deg, #0d9488 0%, #0f172a 100%)',
-                                            color:'#fff', fontSize:'14px', fontWeight:700,
+                                            background:'#0d9488',
+                                            color:'#fff', fontSize:'14px', fontWeight:600,
                                             display:'flex', alignItems:'center',
                                             justifyContent:'center', flexShrink:0,
                                         }}>
@@ -355,30 +330,30 @@ export default function Appointments() {
                                                 marginBottom:'3px',
                                             }}>
                                                 <div style={{
-                                                    fontSize:'13px', fontWeight:700, color:'#0f172a',
+                                                    fontSize:'13px', fontWeight:600, color:'#0f172a',
                                                 }}>
                                                     {appt.doctorName}
                                                 </div>
-                                                {/* TODAY badge */}
+                                                {/* Today badge */}
                                                 {isToday && (
                                                     <span style={{
                                                         background:'#fef3c7', color:'#92400e',
-                                                        fontSize:'9px', fontWeight:700,
+                                                        fontSize:'10px', fontWeight:600,
                                                         padding:'2px 7px', borderRadius:'6px',
                                                         border:'1px solid #fde68a',
                                                     }}>
-                                                        TODAY
+                                                        Today
                                                     </span>
                                                 )}
-                                                {/* UPCOMING badge */}
+                                                {/* Upcoming badge */}
                                                 {isUpcoming && !isToday && (
                                                     <span style={{
                                                         background:'#f0fdf4', color:'#0d9488',
-                                                        fontSize:'9px', fontWeight:700,
+                                                        fontSize:'10px', fontWeight:600,
                                                         padding:'2px 7px', borderRadius:'6px',
                                                         border:'1px solid #99f6e4',
                                                     }}>
-                                                        UPCOMING
+                                                        Upcoming
                                                     </span>
                                                 )}
                                             </div>
@@ -395,9 +370,9 @@ export default function Appointments() {
                                                 display:'flex', alignItems:'center', gap:'12px',
                                                 flexWrap:'wrap',
                                             }}>
-                                                <span>📅 {appt.appointmentTime ? new Date(appt.appointmentTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}</span>
-                                                <span>⏰ {appt.appointmentTime ? new Date(appt.appointmentTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'N/A'}</span>
-                                                {appt.reason && <span>📝 {appt.reason}</span>}
+                                                <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><Calendar size={12} /> {appt.appointmentTime ? new Date(appt.appointmentTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}</span>
+                                                <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><Clock size={12} /> {appt.appointmentTime ? new Date(appt.appointmentTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'N/A'}</span>
+                                                {appt.reason && <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><FileText size={12} /> {appt.reason}</span>}
                                             </div>
                                         </div>
 
@@ -457,11 +432,6 @@ export default function Appointments() {
                 )}
             </div>
 
-            <style>{`
-                @keyframes pulse {
-                    0%,100% { opacity:1; } 50% { opacity:.5; }
-                }
-            `}</style>
         </div>
     );
 }

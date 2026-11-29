@@ -41,20 +41,20 @@ export default function Departments() {
     }
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'Inter',system-ui,sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
 
             {/* Header */}
             <div style={{ background:'#fff', borderBottom:'1px solid #e2e8f0', padding:'14px 22px', position:'sticky', top:0, zIndex:10, boxShadow:'0 1px 6px rgba(0,0,0,.04)' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                    <div style={{ width:34, height:34, borderRadius:9, background:'linear-gradient(135deg,#0f172a,#0d9488)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                    <div style={{ width:34, height:34, borderRadius:9, background:'#0f172a', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                         <Building2 size={17} color="#fff"/>
                     </div>
                     <div>
-                        <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', lineHeight:1.1 }}>Departments</div>
+                        <div style={{ fontSize:15, fontWeight:600, color:'#0f172a', lineHeight:1.1 }}>Departments</div>
                         <div style={{ fontSize:11, color:'#64748b', marginTop:1 }}>Browse our medical specialties</div>
                     </div>
                     {!loading && (
-                        <div style={{ marginLeft:'auto', background:'#f0fdf4', border:'1px solid #bbf7d0', color:'#16a34a', fontSize:11, fontWeight:700, padding:'3px 10px', borderRadius:20 }}>
+                        <div style={{ marginLeft:'auto', background:'#f0fdf4', border:'1px solid #bbf7d0', color:'#16a34a', fontSize:11, fontWeight:600, padding:'3px 10px', borderRadius:20 }}>
                             {departments.length} Departments
                         </div>
                     )}
@@ -123,13 +123,13 @@ export default function Departments() {
                                                             <div
                                                                 key={doc.id}
                                                                 style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:11, padding:'14px', cursor:'pointer', transition:'all .15s' }}
-                                                                onMouseEnter={e => { e.currentTarget.style.borderColor = clr.color; e.currentTarget.style.boxShadow = `0 4px 16px ${clr.bg}`; e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                                                                onMouseLeave={e => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.transform = 'none'; }}
+                                                                onMouseEnter={e => { e.currentTarget.style.borderColor = clr.color; e.currentTarget.style.boxShadow = `0 4px 16px ${clr.bg}`; }}
+                                                                onMouseLeave={e => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
                                                             >
                                                                 <div style={{ display:'flex', alignItems:'center', gap:9, marginBottom:10 }}>
-                                                                    <div style={{ width:34, height:34, borderRadius:9, background:clr.bg, color:clr.color, fontSize:12, fontWeight:800, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, border:`1px solid ${clr.border}` }}>{initials}</div>
+                                                                    <div style={{ width:34, height:34, borderRadius:9, background:clr.bg, color:clr.color, fontSize:12, fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, border:`1px solid ${clr.border}` }}>{initials}</div>
                                                                     <div>
-                                                                        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', lineHeight:1.2 }}>{doc.name}</div>
+                                                                        <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', lineHeight:1.2 }}>{doc.name}</div>
                                                                         <div style={{ fontSize:10, color:clr.color, fontWeight:600 }}>{doc.specialization}</div>
                                                                     </div>
                                                                 </div>
@@ -140,12 +140,14 @@ export default function Departments() {
                                                                     </div>
                                                                     <div style={{ background:'#f0fdf4', borderRadius:7, padding:'5px 8px', display:'flex', alignItems:'center', gap:4 }}>
                                                                         <CreditCard size={10} color="#16a34a"/>
-                                                                        <span style={{ fontSize:10, color:'#166534', fontWeight:700 }}>₹{doc.consultationFee}</span>
+                                                                        <span style={{ fontSize:10, color:'#166534', fontWeight:600 }}>₹{doc.consultationFee}</span>
                                                                     </div>
                                                                 </div>
                                                                 <button
                                                                     onClick={() => navigate(`/patient/doctors/${doc.id}/book`)}
-                                                                    style={{ width:'100%', padding:'7px', borderRadius:8, border:'none', background:`linear-gradient(135deg,${clr.color},${clr.color}cc)`, color:'#fff', fontSize:11, fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:5 }}
+                                                                    style={{ width:'100%', padding:'7px', borderRadius:8, border:'none', background:'#0d9488', color:'#fff', fontSize:11, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:5 }}
+                                                                    onMouseEnter={e => e.currentTarget.style.background = '#0f766e'}
+                                                                    onMouseLeave={e => e.currentTarget.style.background = '#0d9488'}
                                                                 >
                                                                     <Calendar size={12}/>
                                                                     Book Appointment

@@ -25,20 +25,20 @@ export default function Bills() {
     const totalPaid    = bills.filter(b => b.status === 'PAID').reduce((s, b) => s + (b.totalAmount || 0), 0);
     const totalPending = bills.filter(b => b.status !== 'PAID').reduce((s, b) => s + (b.totalAmount || 0), 0);
 
-    const th = { textAlign:'left', fontSize:'10px', fontWeight:700, color:'#94a3b8', padding:'8px 12px', borderBottom:'1.5px solid #f1f5f9', textTransform:'uppercase', letterSpacing:'.06em' };
+    const th = { textAlign:'left', fontSize:'11px', fontWeight:600, color:'#64748b', padding:'8px 12px', borderBottom:'1.5px solid #f1f5f9' };
     const td = { padding:'11px 12px', borderBottom:'1px solid #f8fafc', fontSize:'12px', color:'#374151', verticalAlign:'middle' };
 
     return (
-        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'Inter',system-ui,sans-serif" }}>
+        <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
 
             {/* Header */}
             <div style={{ background:'#fff', borderBottom:'1px solid #e2e8f0', padding:'14px 22px', position:'sticky', top:0, zIndex:10, boxShadow:'0 1px 6px rgba(0,0,0,.04)' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                    <div style={{ width:34, height:34, borderRadius:9, background:'linear-gradient(135deg,#0f172a,#0d9488)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                    <div style={{ width:34, height:34, borderRadius:9, background:'#0f172a', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                         <Receipt size={17} color="#fff"/>
                     </div>
                     <div>
-                        <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', lineHeight:1.1 }}>My Bills</div>
+                        <div style={{ fontSize:15, fontWeight:600, color:'#0f172a', lineHeight:1.1 }}>My Bills</div>
                         <div style={{ fontSize:11, color:'#64748b', marginTop:1 }}>Payment history & pending dues</div>
                     </div>
                 </div>
@@ -49,19 +49,19 @@ export default function Bills() {
                 {/* Stat cards */}
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:10, marginBottom:16 }}>
                     {[
-                        { label:'Total Billed', value:`₹${totalBilled.toLocaleString('en-IN')}`, color:'#0f172a', bg:'linear-gradient(135deg,#f8fafc,#f1f5f9)', border:'#e2e8f0', icon:CreditCard, iconColor:'#475569' },
-                        { label:'Pending',      value:`₹${totalPending.toLocaleString('en-IN')}`, color:'#92400e', bg:'linear-gradient(135deg,#fffbeb,#fef3c7)', border:'#fde68a', icon:Clock, iconColor:'#d97706' },
-                        { label:'Paid',         value:`₹${totalPaid.toLocaleString('en-IN')}`,    color:'#166534', bg:'linear-gradient(135deg,#f0fdf4,#dcfce7)', border:'#bbf7d0', icon:CheckCircle2, iconColor:'#16a34a' },
+                        { label:'Total Billed', value:`₹${totalBilled.toLocaleString('en-IN')}`, color:'#0f172a', bg:'#f8fafc', border:'#e2e8f0', icon:CreditCard, iconColor:'#475569' },
+                        { label:'Pending',      value:`₹${totalPending.toLocaleString('en-IN')}`, color:'#92400e', bg:'#fffbeb', border:'#fde68a', icon:Clock, iconColor:'#d97706' },
+                        { label:'Paid',         value:`₹${totalPaid.toLocaleString('en-IN')}`,    color:'#166534', bg:'#f0fdf4', border:'#bbf7d0', icon:CheckCircle2, iconColor:'#16a34a' },
                     ].map(c => {
                         const IconC = c.icon;
                         return (
                             <div key={c.label} style={{ background:c.bg, border:`1px solid ${c.border}`, borderRadius:12, padding:'14px 16px', display:'flex', alignItems:'center', gap:12 }}>
-                                <div style={{ width:38, height:38, borderRadius:10, background:'rgba(255,255,255,.7)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                                <div style={{ width:38, height:38, borderRadius:10, background:'#fff', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, border:`1px solid ${c.border}` }}>
                                     <IconC size={18} color={c.iconColor}/>
                                 </div>
                                 <div>
-                                    <div style={{ fontSize:18, fontWeight:800, color:c.color, lineHeight:1 }}>{c.value}</div>
-                                    <div style={{ fontSize:10, color:'#94a3b8', marginTop:3, fontWeight:600 }}>{c.label}</div>
+                                    <div style={{ fontSize:18, fontWeight:600, color:c.color, lineHeight:1 }}>{c.value}</div>
+                                    <div style={{ fontSize:11, color:'#64748b', marginTop:3, fontWeight:500 }}>{c.label}</div>
                                 </div>
                             </div>
                         );
