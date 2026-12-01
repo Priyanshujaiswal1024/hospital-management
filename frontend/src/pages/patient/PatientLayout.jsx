@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import api from '../../api/axios';
+import CommandSearch from '../../components/CommandSearch';
 import { 
     User, 
     Calendar, 
@@ -88,6 +89,11 @@ function SidebarContent({ user, initials, savedAvatar, getBadge, onLogout, onClo
                         Verified patient
                     </div>
                 </div>
+            </div>
+
+            {/* Quick jump */}
+            <div style={{ padding: '10px 10px 0', flexShrink: 0 }}>
+                <CommandSearch items={navItems.flatMap(g => g.items)} placeholder="Jump to patient page..." />
             </div>
 
             {/* Nav */}

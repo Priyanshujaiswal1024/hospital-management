@@ -33,4 +33,5 @@ public class MedicalRecordResponseDto {
     private Long prescriptionId;
 
     private LocalDateTime visitDate;
+    private java.time.LocalDate followUpDate;
 }

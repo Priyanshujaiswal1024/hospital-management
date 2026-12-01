@@ -58,6 +58,43 @@ export default function MedicalRecords() {
                         <div style={{ fontSize:12 }}>Your records will appear here after consultations</div>
                     </div>
                 ) : (
+                    <>
+                    {/* Vitals Trend Summary (when 2+ records have vitals) */}
+                    {(() => {
+                        const withWeight = [...records].reverse().filter(r => r.weight != null);
+                        const withSpo2   = [...records].reverse().filter(r => r.spo2 != null);
+                        const withTemp   = [...records].reverse().filter(r => r.temperature != null);
+                        const metrics = [
+                            withWeight.length >= 2 ? { label: 'Weight', unit: 'kg', pts: withWeight.map(r => r.weight), color: '#0d9488' } : null,
+                            withSpo2.length >= 2   ? { label: 'SpO₂',   unit: '%',  pts: withSpo2.map(r => r.spo2),     color: '#0284c7' } : null,
+                            withTemp.length >= 2   ? { label: 'Temp',   unit: '°F', pts: withTemp.map(r => r.temperature), color: '#b45309' } : null,
+                        ].filter(Boolean);
+                        if (metrics.length === 0) return null;
+                        return (
+                            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', gap:12, marginBottom:16 }}>
+                                {metrics.map(m => {
+                                    const min = Math.min(...m.pts), max = Math.max(...m.pts);
+                                    const W = 120, H = 32;
+                                    const path = m.pts.map((v, i) => {
+                                        const x = (i / (m.pts.length - 1)) * W;
+                                        const y = H - 4 - ((v - min) / (max - min || 1)) * (H - 8);
+                                        return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+                                    }).join(' ');
+                                    return (
+                                        <div key={m.label} style={{ background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, padding:'12px 14px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:10 }}>
+                                            <div>
+                                                <div style={{ fontSize:11, color:'#64748b', fontWeight:500 }}>{m.label} trend</div>
+                                                <div style={{ fontSize:18, fontWeight:600, color:'#0f172a', fontVariantNumeric:'tabular-nums' }}>{m.pts[m.pts.length - 1]} {m.unit}</div>
+                                            </div>
+                                            <svg width={W} height={H} style={{ flexShrink:0 }}>
+                                                <path d={path} fill="none" stroke={m.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                            </svg>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        );
+                    })()}
                     <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
                         {records.map((rec, idx) => {
                             const isOpen = expanded === rec.id;
@@ -163,6 +200,7 @@ export default function MedicalRecords() {
                             );
                         })}
                     </div>
+                    </>
                 )}
             </div>
             <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>

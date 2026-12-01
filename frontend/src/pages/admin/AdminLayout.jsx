@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, useNavigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import api from '../../api/axios';
+import CommandSearch from '../../components/CommandSearch';
 import {
     LayoutDashboard,
     Stethoscope,
@@ -203,6 +204,11 @@ export default function AdminLayout() {
                             System admin
                         </div>
                     </div>
+                </div>
+
+                {/* Quick jump */}
+                <div style={{ padding: '10px 10px 0', flexShrink: 0 }}>
+                    <CommandSearch items={navItems.flatMap(g => g.items)} placeholder="Jump to admin page..." />
                 </div>
 
                 {/* Nav */}

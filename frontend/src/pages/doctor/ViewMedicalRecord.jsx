@@ -162,6 +162,7 @@ export default function ViewMedicalRecord() {
                             <InfoRow label="Symptoms"         value={record.symptoms} />
                             <InfoRow label="Treatment plan"   value={record.treatmentPlan} />
                             <InfoRow label="Tests recommended" value={record.testsRecommended} />
+                            <InfoRow label="Follow-up date"    value={record.followUpDate ? new Date(record.followUpDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : null} />
                             <InfoRow label="Doctor notes"     value={record.notes} />
                         </div>
 

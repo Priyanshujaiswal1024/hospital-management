@@ -9,7 +9,7 @@ export default function CreateMedicalRecord() {
     const [form, setForm] = useState({
         diagnosis: '', notes: '', symptoms: '',
         treatmentPlan: '', testsRecommended: '', prescriptionId: '',
-        bloodPressure: '', heartRate: '', temperature: '', spo2: '', weight: '',
+        bloodPressure: '', heartRate: '', temperature: '', spo2: '', weight: '', followUpDate: '',
     });
     const [loading,  setLoading]  = useState(false);
     const [success,  setSuccess]  = useState(false);
@@ -58,6 +58,7 @@ export default function CreateMedicalRecord() {
                 temperature:      form.temperature ? Number(form.temperature) : null,
                 spo2:             form.spo2 ? Number(form.spo2) : null,
                 weight:           form.weight ? Number(form.weight) : null,
+                followUpDate:     form.followUpDate || null,
             });
             setSuccess(true);
         } catch (err) {
@@ -178,6 +179,11 @@ export default function CreateMedicalRecord() {
                             <div>
                                 <label style={lbl}>Tests recommended</label>
                                 <input style={inp} placeholder="e.g. CBC, Lipid profile..." value={form.testsRecommended} onChange={set('testsRecommended')} />
+                            </div>
+
+                            <div>
+                                <label style={lbl}>Follow-up date (optional)</label>
+                                <input type="date" min={new Date().toISOString().slice(0, 10)} style={inp} value={form.followUpDate} onChange={set('followUpDate')} />
                             </div>
 
                             <div>
