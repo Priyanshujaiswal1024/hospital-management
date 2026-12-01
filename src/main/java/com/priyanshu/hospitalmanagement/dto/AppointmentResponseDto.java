@@ -20,6 +20,10 @@ public class AppointmentResponseDto {
     private String patientName;   // ← add this
     private String patientAllergies;
     private String patientChronicConditions;
+    private String consultationType;
+    private String meetingLink;
+    private Integer rating;
+    private String feedback;
     private String status;
     private Long medicalRecordId;
     private Long prescriptionId;    // ✅ null if not written

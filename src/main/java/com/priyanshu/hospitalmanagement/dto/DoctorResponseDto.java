@@ -17,4 +17,6 @@ public class DoctorResponseDto {
     private String bio;
     private String profileImageUrl;
     private Set<String> departments;    // just names, not full entities
+    private Double averageRating;
+    private Long reviewCount;
 }

@@ -170,6 +170,11 @@ export default function FindDoctors() {
                                             <div style={{ flex:1, minWidth:0 }}>
                                                 <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{doc.name}</div>
                                                 <div style={{ fontSize:11, color:'#0d9488', fontWeight:600, marginTop:1 }}>{doc.specialization}</div>
+                                                {doc.averageRating != null && (
+                                                    <div style={{ fontSize:10, color:'#b45309', fontWeight:600, marginTop:2 }}>
+                                                        {doc.averageRating}/5 ({doc.reviewCount} review{doc.reviewCount !== 1 ? 's' : ''})
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
 

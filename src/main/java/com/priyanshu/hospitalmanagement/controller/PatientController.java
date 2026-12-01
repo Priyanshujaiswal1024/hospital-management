@@ -125,6 +125,16 @@ public class PatientController {
                 appointmentService.rescheduleAppointment(id, getPrincipal().getId(), newTime));
     }
 
+    @PostMapping("/appointments/{id}/rate")
+    public ResponseEntity<AppointmentResponseDto> rateAppointment(
+            @PathVariable Long id,
+            @RequestBody java.util.Map<String, Object> body) {
+        Integer rating = body.get("rating") != null ? ((Number) body.get("rating")).intValue() : null;
+        String feedback = body.get("feedback") != null ? String.valueOf(body.get("feedback")) : null;
+        return ResponseEntity.ok(
+                appointmentService.rateAppointment(id, getPrincipal().getId(), rating, feedback));
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // PRESCRIPTIONS
     // ─────────────────────────────────────────────────────────────────────────

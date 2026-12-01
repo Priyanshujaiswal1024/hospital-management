@@ -207,6 +207,27 @@ export default function SetAvailability() {
                                     </>
                                 ) : <><Plus size={15} /> Add Availability</>}
                             </button>
+
+                            <button
+                                type="button"
+                                disabled={loading || !form.date}
+                                onClick={async () => {
+                                    setError(''); setSuccess('');
+                                    try {
+                                        await api.delete('/doctors/availability', { params: { date: form.date } });
+                                        setSuccess(`Blocked ${form.date} (availability removed)`);
+                                    } catch (err) {
+                                        setError(err.response?.data?.message || 'Failed to block date');
+                                    }
+                                }}
+                                style={{
+                                    width:'100%', padding:'9px', borderRadius:'10px', marginTop:'8px',
+                                    border:'1px solid #fecaca', background:'#fef2f2',
+                                    color:'#dc2626', fontSize:'12px', fontWeight:600, cursor:'pointer',
+                                }}
+                            >
+                                Block Date / Mark Leave
+                            </button>
                         </form>
                     </div>
 

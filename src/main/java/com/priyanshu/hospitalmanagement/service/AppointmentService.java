@@ -395,15 +395,21 @@ public class AppointmentService {
             throw new RuntimeException("This slot is already booked for the doctor");
         }
 
+        String consultType = "ONLINE".equalsIgnoreCase(dto.getConsultationType()) ? "ONLINE" : "IN_PERSON";
         Appointment appointment = Appointment.builder()
                 .appointmentTime(dto.getAppointmentTime())
                 .reason(dto.getReason())
+                .consultationType(consultType)
                 .patient(patient)
                 .doctor(doctor)
                 .status(AppointmentStatus.BOOKED)
                 .build();
 
         Appointment saved = appointmentRepository.save(appointment);
+        if ("ONLINE".equals(consultType)) {
+            saved.setMeetingLink("https://meet.jit.si/priyansh-care-" + saved.getId() + "-" + java.util.UUID.randomUUID().toString().substring(0, 6));
+            saved = appointmentRepository.save(saved);
+        }
         log.info("Appointment created: id={} patient={} doctor={}",
                 saved.getId(), patient.getName(), doctor.getName());
 
@@ -548,6 +554,31 @@ public class AppointmentService {
     }
 
     // =========================================================================
+    //  RATE COMPLETED APPOINTMENT (PATIENT)
+    // =========================================================================
+    @Transactional
+    @PreAuthorize("hasRole('PATIENT')")
+    public AppointmentResponseDto rateAppointment(Long appointmentId, Long userId, Integer rating, String feedback) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+
+        if (!appointment.getPatient().getId().equals(userId)) {
+            throw new RuntimeException("You can only rate your own appointments");
+        }
+        if (appointment.getStatus() != AppointmentStatus.COMPLETED) {
+            throw new RuntimeException("Only completed appointments can be rated");
+        }
+        if (rating == null || rating < 1 || rating > 5) {
+            throw new RuntimeException("Rating must be between 1 and 5");
+        }
+
+        appointment.setRating(rating);
+        appointment.setFeedback(feedback);
+        Appointment saved = appointmentRepository.save(appointment);
+        return mapToResponseDto(saved);
+    }
+
+    // =========================================================================
     //  UPCOMING APPOINTMENTS — DOCTOR VIEW
     // =========================================================================
     @Transactional(readOnly = true)
@@ -679,6 +710,10 @@ public class AppointmentService {
                 .patientName(a.getPatient().getName())
                 .patientAllergies(a.getPatient().getAllergies())
                 .patientChronicConditions(a.getPatient().getChronicConditions())
+                .consultationType(a.getConsultationType() != null ? a.getConsultationType() : "IN_PERSON")
+                .meetingLink(a.getMeetingLink())
+                .rating(a.getRating())
+                .feedback(a.getFeedback())
                 .status(a.getStatus().name())
                 .prescriptionId(prescriptionId)
                 .medicalRecordId(medicalRecordId)
