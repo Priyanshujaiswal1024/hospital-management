@@ -99,10 +99,44 @@ export default function MedicalRecords() {
                                     {/* Expanded details */}
                                     {isOpen && (
                                         <div style={{ borderTop:'1px solid #e0f2fe', padding:'16px 18px', background:'#f0f9ff' }}>
+                                            {(rec.bloodPressure || rec.heartRate || rec.temperature || rec.spo2 || rec.weight) && (
+                                                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(110px, 1fr))', gap:10, marginBottom:14 }}>
+                                                    {rec.bloodPressure && (
+                                                        <div style={{ background:'#fff', border:'1px solid #e0f2fe', borderRadius:9, padding:'8px 10px' }}>
+                                                            <div style={{ fontSize:10, color:'#64748b' }}>Blood pressure</div>
+                                                            <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', fontVariantNumeric:'tabular-nums' }}>{rec.bloodPressure} mmHg</div>
+                                                        </div>
+                                                    )}
+                                                    {rec.heartRate != null && (
+                                                        <div style={{ background:'#fff', border:'1px solid #e0f2fe', borderRadius:9, padding:'8px 10px' }}>
+                                                            <div style={{ fontSize:10, color:'#64748b' }}>Pulse</div>
+                                                            <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', fontVariantNumeric:'tabular-nums' }}>{rec.heartRate} bpm</div>
+                                                        </div>
+                                                    )}
+                                                    {rec.temperature != null && (
+                                                        <div style={{ background:'#fff', border:'1px solid #e0f2fe', borderRadius:9, padding:'8px 10px' }}>
+                                                            <div style={{ fontSize:10, color:'#64748b' }}>Temperature</div>
+                                                            <div style={{ fontSize:13, fontWeight:600, color: rec.temperature >= 100.4 ? '#dc2626' : '#0f172a', fontVariantNumeric:'tabular-nums' }}>{rec.temperature} °F</div>
+                                                        </div>
+                                                    )}
+                                                    {rec.spo2 != null && (
+                                                        <div style={{ background:'#fff', border:'1px solid #e0f2fe', borderRadius:9, padding:'8px 10px' }}>
+                                                            <div style={{ fontSize:10, color:'#64748b' }}>SpO₂</div>
+                                                            <div style={{ fontSize:13, fontWeight:600, color: rec.spo2 < 94 ? '#dc2626' : '#0f172a', fontVariantNumeric:'tabular-nums' }}>{rec.spo2}%</div>
+                                                        </div>
+                                                    )}
+                                                    {rec.weight != null && (
+                                                        <div style={{ background:'#fff', border:'1px solid #e0f2fe', borderRadius:9, padding:'8px 10px' }}>
+                                                            <div style={{ fontSize:10, color:'#64748b' }}>Weight</div>
+                                                            <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', fontVariantNumeric:'tabular-nums' }}>{rec.weight} kg</div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
                                                 {[
                                                     { label:'Diagnosis',         value:rec.diagnosis },
-                                                    { label:'Treatment',         value:rec.treatment },
+                                                    { label:'Treatment Plan',    value:rec.treatmentPlan || rec.treatment },
                                                     { label:'Symptoms',          value:rec.symptoms },
                                                     { label:'Medicines',         value:rec.medicines },
                                                     { label:'Tests Recommended', value:rec.testsRecommended },
