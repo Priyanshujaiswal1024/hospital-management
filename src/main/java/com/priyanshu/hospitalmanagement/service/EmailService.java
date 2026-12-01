@@ -259,5 +259,66 @@ public class EmailService {
         );
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // 12. APPOINTMENT CONFIRMED + TELECONSULTATION DETAILS
+    // ─────────────────────────────────────────────────────────────────────────
+    public void sendAppointmentConfirmed(String toEmail, String patientName,
+                                          String doctorName, LocalDateTime appointmentTime,
+                                          String consultationType, String meetingLink,
+                                          String meetingPassword) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setTo(toEmail);
+            helper.setSubject("Appointment Confirmed — Priyansh Care Hospital");
+            String timeStr = appointmentTime.format(DATE_FMT);
+            StringBuilder html = new StringBuilder();
+            html.append("<div style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;'>")
+                .append("<h2 style='color:#0f172a;margin:0 0 12px;'>Appointment Confirmed</h2>")
+                .append("<p style='color:#475569;font-size:14px;'>Hello <strong>").append(patientName).append("</strong>,</p>")
+                .append("<p style='color:#475569;font-size:14px;'>Your appointment with <strong>").append(doctorName)
+                .append("</strong> on <strong>").append(timeStr).append("</strong> is now confirmed.</p>");
+            if ("ONLINE".equalsIgnoreCase(consultationType) && meetingLink != null) {
+                html.append("<div style='background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px;margin:16px 0;'>")
+                    .append("<div style='font-weight:600;color:#0d9488;margin-bottom:6px;'>Online Video Consultation</div>")
+                    .append("<div style='font-size:13px;color:#0f172a;margin-bottom:4px;'>Meeting URL: <a href='").append(meetingLink).append("'>").append(meetingLink).append("</a></div>")
+                    .append("<div style='font-size:13px;color:#0f172a;margin-bottom:4px;'>Passcode: <strong>").append(meetingPassword != null ? meetingPassword : "—").append("</strong></div>")
+                    .append("<div style='font-size:12px;color:#64748b;'>The Join Video button will activate 15 minutes before your scheduled time.</div>")
+                    .append("</div>");
+            }
+            html.append("<p style='color:#64748b;font-size:12px;margin-top:20px;'>Priyansh Care Hospital</p></div>");
+            helper.setText(html.toString(), true);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            log.warn("Failed to send confirmation email to {}: {}", toEmail, e.getMessage());
+        }
+    }
+
+    public void sendOnlineMeetingDetails(String toEmail, String recipientName,
+                                         String otherPartyName, LocalDateTime appointmentTime,
+                                         String meetingLink, String meetingPassword) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setTo(toEmail);
+            helper.setSubject("Online Consultation Link & Passcode — Priyansh Care Hospital");
+            String timeStr = appointmentTime.format(DATE_FMT);
+            String html = "<div style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;'>"
+                    + "<h2 style='color:#0f172a;margin:0 0 12px;'>Online Consultation Scheduled</h2>"
+                    + "<p style='color:#475569;font-size:14px;'>Hello <strong>" + recipientName + "</strong>,</p>"
+                    + "<p style='color:#475569;font-size:14px;'>An online video consultation with <strong>" + otherPartyName + "</strong> is scheduled for <strong>" + timeStr + "</strong>.</p>"
+                    + "<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin:16px 0;'>"
+                    + "<div style='font-size:13px;color:#0f172a;margin-bottom:4px;'>Meeting URL: <a href='" + meetingLink + "'>" + meetingLink + "</a></div>"
+                    + "<div style='font-size:13px;color:#0f172a;margin-bottom:4px;'>Passcode: <strong>" + meetingPassword + "</strong></div>"
+                    + "<div style='font-size:12px;color:#64748b;'>Note: The video link becomes active in the portal 15 minutes before the appointment time.</div>"
+                    + "</div>"
+                    + "<p style='color:#64748b;font-size:12px;'>Priyansh Care Hospital</p></div>";
+            helper.setText(html, true);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            log.warn("Failed to send meeting details email to {}: {}", toEmail, e.getMessage());
+        }
+    }
+
     // ← single closing brace — class ends here
 }

@@ -83,6 +83,19 @@ public class DoctorController {
                 )
         );
     }
+    // ✅ Doctor confirms appointment (same-day only) & sends confirmation email
+    @PatchMapping("/appointments/{appointmentId}/confirm")
+    public ResponseEntity<AppointmentResponseDto> confirmAppointment(
+            @PathVariable Long appointmentId) {
+        UserPrincipal userPrincipal =
+                (UserPrincipal) SecurityContextHolder
+                        .getContext()
+                        .getAuthentication()
+                        .getPrincipal();
+        return ResponseEntity.ok(
+                appointmentService.confirmAppointment(appointmentId, userPrincipal.getId()));
+    }
+
     // ✅ Doctor manually mark appointment as completed
     @PatchMapping("/appointments/{appointmentId}/complete")
     public ResponseEntity<AppointmentResponseDto> markCompleted(

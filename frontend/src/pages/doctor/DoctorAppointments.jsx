@@ -110,8 +110,42 @@ export default function DoctorAppointments() {
             );
         }
 
+        const isToday = appt.appointmentTime
+            ? new Date(appt.appointmentTime).toDateString() === new Date().toDateString()
+            : false;
+
+        async function handleConfirm(id) {
+            setError(''); setSuccess('');
+            try {
+                const { data } = await api.patch(`/doctors/appointments/${id}/confirm`);
+                setAppointments(prev => prev.map(a => a.id === id ? { ...a, status: data.status } : a));
+                setSuccess('Appointment confirmed and email sent to patient.');
+                setTimeout(() => setSuccess(''), 3500);
+            } catch (err) {
+                setError(err.response?.data?.message || 'Failed to confirm appointment.');
+            }
+        }
+
         return (
-            <div style={{ display:'flex', gap:'5px', flexWrap:'wrap' }}>
+            <div style={{ display:'flex', gap:'5px', flexWrap:'wrap', alignItems:'center' }}>
+
+                {appt.status === 'BOOKED' && (
+                    isToday ? (
+                        <button
+                            onClick={() => handleConfirm(appt.id)}
+                            style={{
+                                padding:'5px 10px', borderRadius:'7px', border:'none',
+                                background:'#0d9488', color:'#fff',
+                                fontSize:'11px', fontWeight:600, cursor:'pointer',
+                            }}>
+                            Confirm
+                        </button>
+                    ) : (
+                        <span style={{ fontSize:'10px', color:'#64748b', background:'#f8fafc', border:'1px solid #e2e8f0', padding:'4px 7px', borderRadius:'6px' }}>
+                            Confirm on visit day
+                        </span>
+                    )
+                )}
 
                 {isActive && (
                     <button
@@ -290,9 +324,26 @@ export default function DoctorAppointments() {
                                                             {appt.medicalRecordId && (
                                                                 <span style={{ marginLeft:'3px', background:'#f0fdf4', color:'#15803d', padding:'1px 5px', borderRadius:'4px', fontSize:'9px', fontWeight:600, display:'inline-flex', alignItems:'center', gap:2 }}><ClipboardList size={8}/>MR</span>
                                                             )}
-                                                            {appt.consultationType === 'ONLINE' && appt.meetingLink && (
-                                                                <a href={appt.meetingLink} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ marginLeft:'5px', background:'#eff6ff', color:'#0284c7', padding:'1px 6px', borderRadius:'4px', fontSize:'9px', fontWeight:600, textDecoration:'none' }}>Join Video</a>
-                                                            )}
+                                                            {appt.consultationType === 'ONLINE' && (() => {
+                                                                const diffMins = (new Date(appt.appointmentTime) - new Date()) / 60000;
+                                                                const videoOpen = diffMins <= 15 && diffMins >= -60;
+                                                                return (
+                                                                    <span style={{ marginLeft:'5px', display:'inline-flex', alignItems:'center', gap:4 }}>
+                                                                        {appt.meetingLink && videoOpen ? (
+                                                                            <a href={appt.meetingLink} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ background:'#0284c7', color:'#fff', padding:'1px 6px', borderRadius:'4px', fontSize:'9px', fontWeight:600, textDecoration:'none' }}>Join Video</a>
+                                                                        ) : (
+                                                                            <span style={{ background:'#f8fafc', color:'#64748b', border:'1px solid #e2e8f0', padding:'1px 6px', borderRadius:'4px', fontSize:'9px', fontWeight:500 }}>
+                                                                                {diffMins > 15 ? 'Video opens 15m before' : 'Video closed'}
+                                                                            </span>
+                                                                        )}
+                                                                        {appt.meetingPassword && (
+                                                                            <span style={{ fontSize:'9px', fontFamily:'monospace', color:'#0f172a', background:'#f1f5f9', padding:'1px 5px', borderRadius:'4px' }}>
+                                                                                Pass: {appt.meetingPassword}
+                                                                            </span>
+                                                                        )}
+                                                                    </span>
+                                                                );
+                                                            })()}
                                                         </div>
                                                     </div>
                                                 </div>

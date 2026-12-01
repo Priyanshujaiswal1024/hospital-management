@@ -29,6 +29,8 @@ public class Appointment {
 
     private String meetingLink;
 
+    private String meetingPassword;
+
     private Integer rating;
 
     @Column(length = 500)

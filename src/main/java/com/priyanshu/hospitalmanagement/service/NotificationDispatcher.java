@@ -75,6 +75,23 @@ public class NotificationDispatcher {
         }
     }
 
+    public void sendAppointmentConfirmed(String toEmail, String patientName,
+                                         String doctorName, LocalDateTime appointmentTime,
+                                         String consultationType, String meetingLink,
+                                         String meetingPassword) {
+        safeDirectEmail("appointment-confirmed [patient]", toEmail, () ->
+                emailService.sendAppointmentConfirmed(toEmail, patientName, doctorName,
+                        appointmentTime, consultationType, meetingLink, meetingPassword));
+    }
+
+    public void sendOnlineMeetingDetails(String toEmail, String recipientName,
+                                         String otherPartyName, LocalDateTime appointmentTime,
+                                         String meetingLink, String meetingPassword) {
+        safeDirectEmail("online-meeting-details", toEmail, () ->
+                emailService.sendOnlineMeetingDetails(toEmail, recipientName, otherPartyName,
+                        appointmentTime, meetingLink, meetingPassword));
+    }
+
     /**
      * Notifies the DOCTOR that a new appointment has been assigned to them.
      */

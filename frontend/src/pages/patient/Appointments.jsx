@@ -428,7 +428,9 @@ export default function Appointments() {
                                                 <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><Calendar size={12} /> {appt.appointmentTime ? new Date(appt.appointmentTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}</span>
                                                 <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><Clock size={12} /> {appt.appointmentTime ? new Date(appt.appointmentTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'N/A'}</span>
                                                 {appt.consultationType === 'ONLINE' && (
-                                                    <span style={{ background:'#eff6ff', color:'#0284c7', border:'1px solid #bae6fd', borderRadius:'5px', padding:'1px 6px', fontSize:'10px', fontWeight:600 }}>Online Video</span>
+                                                    <span style={{ background:'#eff6ff', color:'#0284c7', border:'1px solid #bae6fd', borderRadius:'5px', padding:'1px 6px', fontSize:'10px', fontWeight:600 }}>
+                                                        Online Video{appt.meetingPassword ? ` · Passcode: ${appt.meetingPassword}` : ''}
+                                                    </span>
                                                 )}
                                                 {appt.reason && <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><FileText size={12} /> {appt.reason}</span>}
                                             </div>
@@ -447,21 +449,30 @@ export default function Appointments() {
                                         </div>
 
                                         {/* reschedule, video & cancel buttons */}
-                                        {isUpcoming && (
-                                            <div style={{ display:'flex', gap:'6px', flexShrink:0 }}>
+                                        {isUpcoming && (() => {
+                                            const diffMins = (new Date(appt.appointmentTime) - new Date()) / 60000;
+                                            const videoOpen = diffMins <= 15 && diffMins >= -60;
+                                            return (
+                                            <div style={{ display:'flex', gap:'6px', flexShrink:0, alignItems:'center' }}>
                                                 {appt.consultationType === 'ONLINE' && appt.meetingLink && (
-                                                    <a
-                                                        href={appt.meetingLink}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        style={{
-                                                            padding:'5px 11px', borderRadius:'7px',
-                                                            border:'none', background:'#0284c7', color:'#fff',
-                                                            fontSize:'11px', fontWeight:600, textDecoration:'none',
-                                                        }}
-                                                    >
-                                                        Join Video
-                                                    </a>
+                                                    videoOpen ? (
+                                                        <a
+                                                            href={appt.meetingLink}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            style={{
+                                                                padding:'5px 11px', borderRadius:'7px',
+                                                                border:'none', background:'#0284c7', color:'#fff',
+                                                                fontSize:'11px', fontWeight:600, textDecoration:'none',
+                                                            }}
+                                                        >
+                                                            Join Video
+                                                        </a>
+                                                    ) : (
+                                                        <span style={{ padding:'4px 8px', borderRadius:'6px', background:'#f8fafc', border:'1px solid #e2e8f0', color:'#64748b', fontSize:'10px', fontWeight:500 }}>
+                                                            {diffMins > 15 ? 'Video opens 15m before' : 'Video closed'}
+                                                        </span>
+                                                    )
                                                 )}
                                                 {appt.doctorId && (
                                                     <button
@@ -503,7 +514,8 @@ export default function Appointments() {
                                                     {cancelling === appt.id ? '...' : 'Cancel'}
                                                 </button>
                                             </div>
-                                        )}
+                                            );
+                                        })()}
                                         {appt.status === 'COMPLETED' && (
                                             appt.rating ? (
                                                 <span style={{ fontSize:'11px', fontWeight:600, color:'#b45309', background:'#fefce8', border:'1px solid #fde68a', padding:'4px 9px', borderRadius:'7px', flexShrink:0 }}>
