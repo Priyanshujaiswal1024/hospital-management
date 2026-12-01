@@ -329,8 +329,6 @@ export default function PatientProfile() {
         : null;
 
     const isInsuranceActive = insurance?.validUntil ? new Date(insurance.validUntil) >= new Date() : false;
-    const daysUntilExpiry = insurance?.validUntil
-        ? Math.ceil((new Date(insurance.validUntil) - new Date()) / 86400000) : null;
 
     const setField = (key, val) => setForm(f => ({ ...f, [key]: val }));
 
@@ -371,7 +369,7 @@ export default function PatientProfile() {
             {/* ══════════════════════════════════════════════════════
                 COMPACT HERO HEADER
             ══════════════════════════════════════════════════════ */}
-            <div className="profile-header-gradient" style={{ padding: '24px 28px', color: '#ffffff', position: 'relative', overflow: 'hidden' }}>
+            <div className="profile-header-gradient" style={{ padding: '24px 28px', color: '#ffffff', position: 'relative', flexShrink: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
                     
                     {/* User Info Block */}
