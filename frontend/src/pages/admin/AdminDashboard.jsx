@@ -151,6 +151,7 @@ export default function AdminDashboard() {
     const [doctors,  setDoctors]  = useState([]);
     const [appts,    setAppts]    = useState([]);
     const [lowStock, setLowStock] = useState([]);
+    const [bills,    setBills]    = useState([]);
     const [loading,  setLoading]  = useState(true);
     const [time,     setTime]     = useState(new Date());
 
@@ -165,11 +166,13 @@ export default function AdminDashboard() {
             api.get('/admin/doctors',      { params:{ page:0, size:5 } }),
             api.get('/admin/appointments', { params:{ page:0, size:200 } }),
             api.get('/medicines/low-stock'),
-        ]).then(([s, d, a, ls]) => {
+            api.get('/admin/bills').catch(() => ({ data: [] })),
+        ]).then(([s, d, a, ls, b]) => {
             setStats(s.data);
             setDoctors(d.data || []);
             setAppts(a.data?.content || a.data || []);
             setLowStock(ls.data || []);
+            setBills(b.data || []);
         }).catch(() => {}).finally(() => setLoading(false));
     }, []);
 
@@ -388,6 +391,50 @@ export default function AdminDashboard() {
                         </div>
                     </div>
                 </div>
+
+                {/* Revenue by Doctor & Collection Summary */}
+                {bills.length > 0 && (() => {
+                    const revMap = {};
+                    let paidSum = 0, unpaidSum = 0;
+                    bills.forEach(b => {
+                        const amt = Number(b.totalAmount || 0);
+                        if (b.paymentStatus === 'PAID') paidSum += amt;
+                        else unpaidSum += amt;
+                        const name = b.doctorName || 'Unassigned';
+                        revMap[name] = (revMap[name] || 0) + amt;
+                    });
+                    const ranked = Object.entries(revMap)
+                        .map(([name, total]) => ({ name, total }))
+                        .sort((a, b) => b.total - a.total)
+                        .slice(0, 5);
+                    const maxRev = Math.max(...ranked.map(r => r.total), 1);
+                    const collRate = Math.round((paidSum / Math.max(paidSum + unpaidSum, 1)) * 100);
+                    return (
+                        <div className="ad-section" style={{ background:'#fff', borderRadius:14, padding:'18px 20px', border:'1px solid #e2e8f0' }}>
+                            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14, flexWrap:'wrap', gap:8 }}>
+                                <div>
+                                    <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>Revenue by Doctor</div>
+                                    <div style={{ fontSize:11, color:'#64748b' }}>Top billed clinicians · {collRate}% collection rate</div>
+                                </div>
+                                <div style={{ display:'flex', gap:10, fontSize:11, fontVariantNumeric:'tabular-nums' }}>
+                                    <span style={{ color:'#0d9488', fontWeight:600 }}>Paid: ₹{paidSum.toLocaleString('en-IN')}</span>
+                                    <span style={{ color:'#b45309', fontWeight:600 }}>Pending: ₹{unpaidSum.toLocaleString('en-IN')}</span>
+                                </div>
+                            </div>
+                            <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+                                {ranked.map((r, i) => (
+                                    <div key={r.name} style={{ display:'grid', gridTemplateColumns:'160px 1fr 90px', alignItems:'center', gap:12 }}>
+                                        <span style={{ fontSize:12, fontWeight:500, color:'#0f172a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.name}</span>
+                                        <div style={{ height:7, borderRadius:99, background:'#f1f5f9', overflow:'hidden' }}>
+                                            <div style={{ height:'100%', width:`${(r.total / maxRev) * 100}%`, background: i === 0 ? '#0d9488' : '#94a3b8', borderRadius:99 }} />
+                                        </div>
+                                        <span style={{ fontSize:12, fontWeight:600, color:'#0f172a', textAlign:'right', fontVariantNumeric:'tabular-nums' }}>₹{r.total.toLocaleString('en-IN')}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                })()}
 
                 {/* Bottom: Doctors | Today | Low Stock */}
                 <div className="ad-bot-grid ad-section">
