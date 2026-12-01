@@ -65,6 +65,11 @@ public class MedicalRecordService {
         record.setSymptoms(requestDto.getSymptoms());
         record.setTreatmentPlan(requestDto.getTreatmentPlan());
         record.setTestsRecommended(requestDto.getTestsRecommended());
+        record.setBloodPressure(requestDto.getBloodPressure());
+        record.setHeartRate(requestDto.getHeartRate());
+        record.setTemperature(requestDto.getTemperature());
+        record.setSpo2(requestDto.getSpo2());
+        record.setWeight(requestDto.getWeight());
         record.setVisitDate(LocalDateTime.now());
 
         if (requestDto.getPrescriptionId() != null) {
@@ -318,6 +323,14 @@ public class MedicalRecordService {
                 .id(r.getId())
                 .diagnosis(r.getDiagnosis())
                 .notes(r.getNotes())
+                .symptoms(r.getSymptoms())
+                .treatmentPlan(r.getTreatmentPlan())
+                .testsRecommended(r.getTestsRecommended())
+                .bloodPressure(r.getBloodPressure())
+                .heartRate(r.getHeartRate())
+                .temperature(r.getTemperature())
+                .spo2(r.getSpo2())
+                .weight(r.getWeight())
                 .patientId(r.getPatient().getId())
                 .patientName(r.getPatient().getName())
                 .doctorId(r.getDoctor().getId())

@@ -116,6 +116,45 @@ export default function ViewMedicalRecord() {
                             )}
                         </div>
 
+                        {/* Recorded Vitals */}
+                        {(record.bloodPressure || record.heartRate || record.temperature || record.spo2 || record.weight) && (
+                            <div style={cardStyle}>
+                                <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a', marginBottom: '12px' }}>Recorded Vitals</div>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px' }}>
+                                    {record.bloodPressure && (
+                                        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '10px 12px' }}>
+                                            <div style={{ fontSize: '11px', color: '#64748b' }}>Blood pressure</div>
+                                            <div style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{record.bloodPressure} mmHg</div>
+                                        </div>
+                                    )}
+                                    {record.heartRate != null && (
+                                        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '10px 12px' }}>
+                                            <div style={{ fontSize: '11px', color: '#64748b' }}>Heart rate</div>
+                                            <div style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{record.heartRate} bpm</div>
+                                        </div>
+                                    )}
+                                    {record.temperature != null && (
+                                        <div style={{ background: record.temperature >= 100.4 ? '#fef2f2' : '#f8fafc', border: `1px solid ${record.temperature >= 100.4 ? '#fecaca' : '#e2e8f0'}`, borderRadius: '10px', padding: '10px 12px' }}>
+                                            <div style={{ fontSize: '11px', color: record.temperature >= 100.4 ? '#dc2626' : '#64748b' }}>Temperature</div>
+                                            <div style={{ fontSize: '14px', fontWeight: 600, color: record.temperature >= 100.4 ? '#dc2626' : '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{record.temperature} °F</div>
+                                        </div>
+                                    )}
+                                    {record.spo2 != null && (
+                                        <div style={{ background: record.spo2 < 94 ? '#fef2f2' : '#f8fafc', border: `1px solid ${record.spo2 < 94 ? '#fecaca' : '#e2e8f0'}`, borderRadius: '10px', padding: '10px 12px' }}>
+                                            <div style={{ fontSize: '11px', color: record.spo2 < 94 ? '#dc2626' : '#64748b' }}>SpO₂</div>
+                                            <div style={{ fontSize: '14px', fontWeight: 600, color: record.spo2 < 94 ? '#dc2626' : '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{record.spo2}%</div>
+                                        </div>
+                                    )}
+                                    {record.weight != null && (
+                                        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '10px 12px' }}>
+                                            <div style={{ fontSize: '11px', color: '#64748b' }}>Weight</div>
+                                            <div style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{record.weight} kg</div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
                         {/* Clinical Details */}
                         <div style={cardStyle}>
                             <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a', marginBottom: '18px' }}>Clinical Details</div>

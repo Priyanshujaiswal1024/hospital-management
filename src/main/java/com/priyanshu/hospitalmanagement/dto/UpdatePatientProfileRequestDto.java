@@ -30,6 +30,8 @@ public class UpdatePatientProfileRequestDto {
     // Health
     private Double height;
     private Double weight;
+    private String allergies;
+    private String chronicConditions;
 
     // ❌ insuranceId hata diya — alag endpoint hai: POST /patient/insurance
 }

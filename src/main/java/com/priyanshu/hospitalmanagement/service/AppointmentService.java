@@ -642,6 +642,8 @@ public class AppointmentService {
                 .reason(a.getReason())
                 .doctorName(a.getDoctor().getName())
                 .patientName(a.getPatient().getName())
+                .patientAllergies(a.getPatient().getAllergies())
+                .patientChronicConditions(a.getPatient().getChronicConditions())
                 .status(a.getStatus().name())
                 .prescriptionId(prescriptionId)
                 .medicalRecordId(medicalRecordId)

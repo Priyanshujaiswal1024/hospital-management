@@ -12,6 +12,15 @@ public class MedicalRecordResponseDto {
 
     private String diagnosis;
     private String notes;
+    private String symptoms;
+    private String treatmentPlan;
+    private String testsRecommended;
+
+    private String bloodPressure;
+    private Integer heartRate;
+    private Double temperature;
+    private Integer spo2;
+    private Double weight;
 
     private Long appointmentId;
 
