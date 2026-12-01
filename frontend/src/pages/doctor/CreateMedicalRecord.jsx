@@ -8,14 +8,16 @@ export default function CreateMedicalRecord() {
     const navigate = useNavigate();
     const [form, setForm] = useState({
         diagnosis: '', notes: '', symptoms: '',
-        treatmentPlan: '', testsRecommended: '', prescriptionId: ''
+        treatmentPlan: '', testsRecommended: '', prescriptionId: '',
+        bloodPressure: '', heartRate: '', temperature: '', spo2: '', weight: '',
     });
     const [loading,  setLoading]  = useState(false);
     const [success,  setSuccess]  = useState(false);
     const [error,    setError]    = useState('');
     const [rxAutoFilled, setRxAutoFilled] = useState(false);
+    const [apptInfo, setApptInfo] = useState(null);
 
-    // ── AUTO-FETCH prescription ID for this appointment ──
+    // ── AUTO-FETCH prescription ID & appointment safety info ──
     useEffect(() => {
         api.get('/doctors/prescriptions')
             .then(r => {
@@ -26,6 +28,12 @@ export default function CreateMedicalRecord() {
                     setForm(f => ({ ...f, prescriptionId: match.id }));
                     setRxAutoFilled(true);
                 }
+            })
+            .catch(() => {});
+        api.get('/doctors/appointments')
+            .then(r => {
+                const match = (r.data || []).find(a => String(a.id) === String(appointmentId));
+                if (match) setApptInfo(match);
             })
             .catch(() => {});
     }, [appointmentId]);
@@ -45,6 +53,11 @@ export default function CreateMedicalRecord() {
                 symptoms:         form.symptoms,
                 treatmentPlan:    form.treatmentPlan,
                 testsRecommended: form.testsRecommended,
+                bloodPressure:    form.bloodPressure || null,
+                heartRate:        form.heartRate ? Number(form.heartRate) : null,
+                temperature:      form.temperature ? Number(form.temperature) : null,
+                spo2:             form.spo2 ? Number(form.spo2) : null,
+                weight:           form.weight ? Number(form.weight) : null,
             });
             setSuccess(true);
         } catch (err) {
@@ -104,11 +117,48 @@ export default function CreateMedicalRecord() {
                         </div>
                     )}
 
+                    {(apptInfo?.patientAllergies || apptInfo?.patientChronicConditions) && (
+                        <div style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:'10px', padding:'11px 14px', marginBottom:'14px', display:'flex', alignItems:'flex-start', gap:'10px', flexWrap:'wrap' }}>
+                            <AlertCircle size={16} color="#dc2626" style={{ flexShrink:0, marginTop:1 }} />
+                            <div style={{ fontSize:'12px', color:'#7f1d1d', display:'flex', gap:'14px', flexWrap:'wrap' }}>
+                                {apptInfo.patientAllergies && <span><strong>Allergies:</strong> {apptInfo.patientAllergies}</span>}
+                                {apptInfo.patientChronicConditions && <span><strong>Chronic conditions:</strong> {apptInfo.patientChronicConditions}</span>}
+                            </div>
+                        </div>
+                    )}
+
                     <div style={{ background:'#fff', border:'1px solid #e8edf2', borderRadius:'12px', padding:'20px' }}>
                         <div style={{ fontSize:'12px', fontWeight:600, color:'#64748b', marginBottom:'16px' }}>
-                            Medical record details
+                            SOAP clinical notes &amp; vitals
                         </div>
                         <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
+
+                            {/* Objective Vitals */}
+                            <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:'10px', padding:'12px 14px' }}>
+                                <div style={{ fontSize:'11px', fontWeight:600, color:'#475569', marginBottom:'10px' }}>Objective vitals (optional)</div>
+                                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(105px, 1fr))', gap:'8px' }}>
+                                    <div>
+                                        <label style={{ fontSize:'10px', color:'#64748b', display:'block', marginBottom:3 }}>BP (mmHg)</label>
+                                        <input style={{ ...inp, padding:'7px 9px', background:'#fff' }} placeholder="120/80" value={form.bloodPressure} onChange={set('bloodPressure')} />
+                                    </div>
+                                    <div>
+                                        <label style={{ fontSize:'10px', color: (form.heartRate && (Number(form.heartRate) > 100 || Number(form.heartRate) < 50)) ? '#dc2626' : '#64748b', display:'block', marginBottom:3 }}>Pulse (bpm)</label>
+                                        <input type="number" style={{ ...inp, padding:'7px 9px', background:'#fff' }} placeholder="72" value={form.heartRate} onChange={set('heartRate')} />
+                                    </div>
+                                    <div>
+                                        <label style={{ fontSize:'10px', color: (form.temperature && Number(form.temperature) >= 100.4) ? '#dc2626' : '#64748b', display:'block', marginBottom:3 }}>Temp (°F)</label>
+                                        <input type="number" step="0.1" style={{ ...inp, padding:'7px 9px', background:'#fff' }} placeholder="98.6" value={form.temperature} onChange={set('temperature')} />
+                                    </div>
+                                    <div>
+                                        <label style={{ fontSize:'10px', color: (form.spo2 && Number(form.spo2) < 94) ? '#dc2626' : '#64748b', display:'block', marginBottom:3 }}>SpO₂ (%)</label>
+                                        <input type="number" style={{ ...inp, padding:'7px 9px', background:'#fff' }} placeholder="98" value={form.spo2} onChange={set('spo2')} />
+                                    </div>
+                                    <div>
+                                        <label style={{ fontSize:'10px', color:'#64748b', display:'block', marginBottom:3 }}>Weight (kg)</label>
+                                        <input type="number" step="0.1" style={{ ...inp, padding:'7px 9px', background:'#fff' }} placeholder="68" value={form.weight} onChange={set('weight')} />
+                                    </div>
+                                </div>
+                            </div>
 
                             <div>
                                 <label style={lbl}>Diagnosis *</label>

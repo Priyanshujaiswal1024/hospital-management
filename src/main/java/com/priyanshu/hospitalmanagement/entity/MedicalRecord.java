@@ -28,6 +28,13 @@ public class MedicalRecord {
     private String testsRecommended;
     private String treatmentPlan;
 
+    // Vitals (Objective)
+    private String bloodPressure;
+    private Integer heartRate;
+    private Double temperature;
+    private Integer spo2;
+    private Double weight;
+
     private LocalDateTime visitDate;
 
     // ✅ Auto-filled

@@ -69,6 +69,12 @@ public class Patient {
 
     private Double weight;              // in kg
 
+    @Column(length = 500)
+    private String allergies;
+
+    @Column(length = 500)
+    private String chronicConditions;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

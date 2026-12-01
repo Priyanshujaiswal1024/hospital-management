@@ -18,5 +18,12 @@ public class CreateMedicalRecordRequestDto {
     private String testsRecommended; // optional
     private String notes;            // ✅ main
 
+    // Vitals (Objective)
+    private String bloodPressure;
+    private Integer heartRate;
+    private Double temperature;
+    private Integer spo2;
+    private Double weight;
+
     private LocalDate followUpDate;  // optional
 }

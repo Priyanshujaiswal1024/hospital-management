@@ -181,6 +181,7 @@ export default function PatientProfile() {
     const [showAvatarMenu, setShowAvatarMenu] = useState(false);
     const [insurance, setInsurance] = useState(null);
     const [insuranceLoading, setInsuranceLoading] = useState(true);
+    const [showEmergencyCard, setShowEmergencyCard] = useState(false);
 
     const fileInputRef = useRef();
     const avatarMenuRef = useRef();
@@ -217,6 +218,8 @@ export default function PatientProfile() {
                 emergencyContactPhone: data.emergencyContactPhone || '',
                 height: data.height || '',
                 weight: data.weight || '',
+                allergies: data.allergies || '',
+                chronicConditions: data.chronicConditions || '',
             });
             setAvatar(localStorage.getItem(`avatar_${data.email}`) || null);
         } catch {
@@ -295,6 +298,8 @@ export default function PatientProfile() {
                 emergencyContactPhone: form.emergencyContactPhone,
                 height: form.height ? parseFloat(form.height) : null,
                 weight: form.weight ? parseFloat(form.weight) : null,
+                allergies: form.allergies,
+                chronicConditions: form.chronicConditions,
             });
             setProfile(data);
             setEditing(false);
@@ -488,25 +493,44 @@ export default function PatientProfile() {
                         </div>
 
                         {!editing ? (
-                            <button
-                                onClick={() => setEditing(true)}
-                                style={{
-                                    padding: '8px 16px',
-                                    borderRadius: '10px',
-                                    background: '#ffffff',
-                                    border: 'none',
-                                    color: '#0f766e',
-                                    fontSize: '12px',
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                    boxShadow: '0 4px 12px rgba(0,0,0,0.12)'
-                                }}
-                            >
-                                <Edit3 size={14} /> Edit Profile
-                            </button>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                <button
+                                    onClick={() => setShowEmergencyCard(true)}
+                                    style={{
+                                        padding: '8px 14px',
+                                        borderRadius: '10px',
+                                        background: 'rgba(255,255,255,0.12)',
+                                        border: '1px solid rgba(255,255,255,0.2)',
+                                        color: '#ffffff',
+                                        fontSize: '12px',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px'
+                                    }}
+                                >
+                                    <AlertCircle size={14} color="#fca5a5" /> Emergency Card
+                                </button>
+                                <button
+                                    onClick={() => setEditing(true)}
+                                    style={{
+                                        padding: '8px 16px',
+                                        borderRadius: '10px',
+                                        background: '#ffffff',
+                                        border: 'none',
+                                        color: '#0f766e',
+                                        fontSize: '12px',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px'
+                                    }}
+                                >
+                                    <Edit3 size={14} /> Edit Profile
+                                </button>
+                            </div>
                         ) : (
                             <div style={{ display: 'flex', gap: '8px' }}>
                                 <button
@@ -711,6 +735,53 @@ export default function PatientProfile() {
                                         </div>
                                     </div>
                                 )}
+
+                                <div className="grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', paddingTop: '6px', borderTop: '1px solid #f1f5f9' }}>
+                                    <div>
+                                        <label style={LBL_STYLE}>Drug & Food Allergies</label>
+                                        {editing ? (
+                                            <input
+                                                type="text"
+                                                style={INP_STYLE}
+                                                placeholder="e.g. Penicillin, Sulfa, Peanuts"
+                                                value={form.allergies || ''}
+                                                onChange={e => setField('allergies', e.target.value)}
+                                            />
+                                        ) : (
+                                            <div style={VAL_STYLE}>
+                                                {profile.allergies ? (
+                                                    <span style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '3px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, display: 'inline-block' }}>
+                                                        {profile.allergies}
+                                                    </span>
+                                                ) : (
+                                                    <span style={{ color: '#94a3b8', fontWeight: 400 }}>None reported</span>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <label style={LBL_STYLE}>Chronic Conditions</label>
+                                        {editing ? (
+                                            <input
+                                                type="text"
+                                                style={INP_STYLE}
+                                                placeholder="e.g. Diabetes, Hypertension, Asthma"
+                                                value={form.chronicConditions || ''}
+                                                onChange={e => setField('chronicConditions', e.target.value)}
+                                            />
+                                        ) : (
+                                            <div style={VAL_STYLE}>
+                                                {profile.chronicConditions ? (
+                                                    <span style={{ background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', padding: '3px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, display: 'inline-block' }}>
+                                                        {profile.chronicConditions}
+                                                    </span>
+                                                ) : (
+                                                    <span style={{ color: '#94a3b8', fontWeight: 400 }}>None reported</span>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -790,6 +861,70 @@ export default function PatientProfile() {
 
                 </div>
             </div>
+
+            {/* Emergency Health Card Modal */}
+            {showEmergencyCard && (
+                <div
+                    onClick={e => { if (e.target === e.currentTarget) setShowEmergencyCard(false); }}
+                    style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}
+                >
+                    <div style={{ background: '#ffffff', borderRadius: '16px', width: '100%', maxWidth: '440px', overflow: 'hidden', border: '1px solid #e2e8f0', boxShadow: '0 20px 50px rgba(15,23,42,0.2)' }}>
+                        <div style={{ background: '#0f172a', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#ffffff' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Heart size={16} color="#ef4444" />
+                                <span style={{ fontSize: '14px', fontWeight: 600 }}>Emergency Health Card</span>
+                            </div>
+                            <button onClick={() => setShowEmergencyCard(false)} style={{ background: 'rgba(255,255,255,0.12)', border: 'none', borderRadius: '6px', width: '26px', height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff', cursor: 'pointer' }}>
+                                <X size={14} />
+                            </button>
+                        </div>
+                        <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid #f1f5f9' }}>
+                                <div>
+                                    <div style={{ fontSize: '11px', color: '#64748b' }}>Patient Name</div>
+                                    <div style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a' }}>{profile.name}</div>
+                                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{profile.gender || '—'} · {profile.phone}</div>
+                                </div>
+                                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '8px 14px', textAlign: 'center' }}>
+                                    <div style={{ fontSize: '10px', color: '#dc2626', fontWeight: 600 }}>Blood Group</div>
+                                    <div style={{ fontSize: '16px', fontWeight: 700, color: '#dc2626' }}>
+                                        {profile.bloodGroup ? profile.bloodGroup.replace('_POSITIVE', '+').replace('_NEGATIVE', '−') : '—'}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '12px' }}>
+                                <div style={{ fontSize: '11px', fontWeight: 600, color: '#dc2626', marginBottom: '4px' }}>Drug & Food Allergies</div>
+                                <div style={{ fontSize: '13px', fontWeight: 600, color: '#7f1d1d' }}>{profile.allergies || 'None reported'}</div>
+                            </div>
+
+                            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '10px', padding: '12px' }}>
+                                <div style={{ fontSize: '11px', fontWeight: 600, color: '#b45309', marginBottom: '4px' }}>Chronic Conditions</div>
+                                <div style={{ fontSize: '13px', fontWeight: 600, color: '#78350f' }}>{profile.chronicConditions || 'None reported'}</div>
+                            </div>
+
+                            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div>
+                                    <div style={{ fontSize: '11px', color: '#64748b' }}>Emergency Contact</div>
+                                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>{profile.emergencyContactName || 'Not set'}</div>
+                                </div>
+                                <div style={{ fontSize: '13px', fontWeight: 600, color: '#0d9488', fontFamily: 'monospace' }}>
+                                    {profile.emergencyContactPhone || '—'}
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
+                                <button onClick={() => window.print()} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: 'none', background: '#0d9488', color: '#ffffff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
+                                    Print / Save PDF
+                                </button>
+                                <button onClick={() => setShowEmergencyCard(false)} style={{ padding: '10px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#334155', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

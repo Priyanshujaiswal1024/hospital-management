@@ -269,16 +269,67 @@ export default function DoctorDashboard() {
                         <div style={{ marginTop:'20px', paddingTop:'16px', borderTop:'1px dashed #f1f5f9', display:'grid', gridTemplateColumns:'1fr 1fr 1fr', textAlign:'center' }}>
                             {[
                                 { val: appointments.length, label:'Total',        color:'#0f172a' },
-                                { val: `${appointments.length ? Math.round((completed.length/appointments.length)*100) : 0}%`, label:'Success Rate', color:'#34d399' },
-                                { val: upcoming.length,     label:'Upcoming',     color:'#185FA5' },
+                                { val: `${appointments.length ? Math.round((completed.length/appointments.length)*100) : 0}%`, label:'Completion', color:'#0d9488' },
+                                { val: doctor?.consultationFee ? `₹${(completed.length * doctor.consultationFee).toLocaleString('en-IN')}` : upcoming.length, label: doctor?.consultationFee ? 'Est. fees' : 'Upcoming', color:'#0f172a' },
                             ].map(s => (
                                 <div key={s.label}>
-                                    <div style={{ fontSize:'22px', fontWeight:800, color:s.color }}>{s.val}</div>
-                                    <div style={{ fontSize:'10px', color:'#94a3b8', marginTop:'2px' }}>{s.label}</div>
+                                    <div style={{ fontSize:'20px', fontWeight:700, color:s.color, fontVariantNumeric:'tabular-nums' }}>{s.val}</div>
+                                    <div style={{ fontSize:'11px', color:'#64748b', marginTop:'2px' }}>{s.label}</div>
                                 </div>
                             ))}
                         </div>
                     </div>
+                </div>
+
+                {/* Today's OPD Queue */}
+                <div style={{ background:'#fff', borderRadius:'14px', border:'1px solid #e2e8f0', overflow:'hidden' }}>
+                    <div style={{ padding:'14px 20px', borderBottom:'1px solid #f1f5f9', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                            <span style={{ width:7, height:7, borderRadius:'50%', background:'#0d9488' }} />
+                            <span style={{ fontSize:'14px', fontWeight:600, color:'#0f172a' }}>Today's OPD Queue</span>
+                        </div>
+                        <span style={{ fontSize:'11px', fontWeight:600, color:'#64748b', fontVariantNumeric:'tabular-nums' }}>
+                            {today.filter(a => ['BOOKED','CONFIRMED'].includes(a.status)).length} waiting · {today.filter(a => a.status === 'COMPLETED').length} completed
+                        </span>
+                    </div>
+                    {today.length === 0 ? (
+                        <div style={{ padding:'24px', textAlign:'center', fontSize:'12px', color:'#64748b' }}>
+                            No appointments scheduled for today
+                        </div>
+                    ) : (
+                        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(260px, 1fr))', gap:'10px', padding:'14px 20px' }}>
+                            {today.map((appt, i) => {
+                                const sc = statusStyle[appt.status] || statusStyle.BOOKED;
+                                return (
+                                    <div key={appt.id} style={{ border:'1px solid #e2e8f0', borderRadius:'10px', padding:'12px 14px', background:'#f8fafc', display:'flex', flexDirection:'column', gap:'8px' }}>
+                                        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                                            <span style={{ fontSize:'11px', fontWeight:600, color:'#64748b', fontFamily:'monospace' }}>Token #{i + 1} · {new Date(appt.appointmentTime).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
+                                            <span style={{ background:sc.bg, color:sc.color, padding:'2px 8px', borderRadius:'6px', fontSize:'10px', fontWeight:600 }}>{appt.status}</span>
+                                        </div>
+                                        <div style={{ fontSize:'13px', fontWeight:600, color:'#0f172a' }}>{appt.patientName || 'Patient'}</div>
+                                        {appt.patientAllergies && (
+                                            <div style={{ fontSize:'10px', color:'#dc2626', background:'#fef2f2', border:'1px solid #fecaca', borderRadius:'6px', padding:'3px 7px' }}>
+                                                Allergy: {appt.patientAllergies}
+                                            </div>
+                                        )}
+                                        <div style={{ fontSize:'11px', color:'#64748b', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{appt.reason || 'General consultation'}</div>
+                                        {['BOOKED','CONFIRMED'].includes(appt.status) && (
+                                            <div style={{ display:'flex', gap:'6px', marginTop:'2px' }}>
+                                                <button onClick={() => navigate(`/doctor/appointments/${appt.id}/prescription`)}
+                                                        style={{ flex:1, padding:'6px 8px', borderRadius:'7px', border:'none', background:'#0d9488', color:'#fff', fontSize:'11px', fontWeight:600, cursor:'pointer' }}>
+                                                    Write Rx
+                                                </button>
+                                                <button onClick={() => navigate(`/doctor/appointments/${appt.id}/record`)}
+                                                        style={{ flex:1, padding:'6px 8px', borderRadius:'7px', border:'1px solid #cbd5e1', background:'#fff', color:'#0f172a', fontSize:'11px', fontWeight:500, cursor:'pointer' }}>
+                                                    Add Record
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
 
                 {/* Recent Appointments Table */}

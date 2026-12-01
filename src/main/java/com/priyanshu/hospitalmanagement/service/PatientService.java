@@ -397,6 +397,8 @@ public class PatientService {
         if (dto.getEmergencyContactPhone() != null)   patient.setEmergencyContactPhone(dto.getEmergencyContactPhone());
         if (dto.getHeight() != null)                  patient.setHeight(dto.getHeight());
         if (dto.getWeight() != null)                  patient.setWeight(dto.getWeight());
+        if (dto.getAllergies() != null)               patient.setAllergies(dto.getAllergies());
+        if (dto.getChronicConditions() != null)       patient.setChronicConditions(dto.getChronicConditions());
 
         return mapToDto(patientRepository.save(patient));
     }
@@ -460,6 +462,8 @@ public class PatientService {
         dto.setBloodGroup(p.getBloodGroup());
         dto.setHeight(p.getHeight());
         dto.setWeight(p.getWeight());
+        dto.setAllergies(p.getAllergies());
+        dto.setChronicConditions(p.getChronicConditions());
         dto.setCreatedAt(p.getCreatedAt());
         dto.setEmail(p.getUser().getUsername());
         dto.setPhone(p.getUser().getPhone());

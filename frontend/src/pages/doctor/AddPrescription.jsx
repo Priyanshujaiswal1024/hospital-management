@@ -12,6 +12,43 @@ export default function AddPrescription() {
     const [loading,     setLoading]     = useState(false);
     const [success,     setSuccess]     = useState(false);
     const [error,       setError]       = useState('');
+    const [apptInfo,    setApptInfo]    = useState(null);
+
+    useEffect(() => {
+        api.get('/doctors/appointments')
+            .then(r => {
+                const match = (r.data || []).find(a => String(a.id) === String(appointmentId));
+                if (match) setApptInfo(match);
+            })
+            .catch(() => {});
+    }, [appointmentId]);
+
+    const clinicalTemplates = [
+        { name: 'Viral Fever',         query: 'Paracetamol', frequency: 'Three times daily', durationDays: 5, instructions: 'After meals', quantity: 15 },
+        { name: 'Upper Resp. Infect.', query: 'Azithromycin', frequency: 'Once daily', durationDays: 5, instructions: 'After meals', quantity: 5 },
+        { name: 'Gastritis / Acidity', query: 'Pantoprazole', frequency: 'Once daily', durationDays: 14, instructions: 'Before breakfast', quantity: 14 },
+        { name: 'Hypertension',        query: 'Amlodipine', frequency: 'Once daily', durationDays: 30, instructions: 'Morning after food', quantity: 30 },
+    ];
+
+    async function applyTemplate(tpl) {
+        try {
+            const { data } = await api.get('/medicines/search', { params: { name: tpl.query } });
+            if (data && data.length > 0) {
+                const med = data[0];
+                if (!selected.find(m => m.medicineId === med.id)) {
+                    setSelected(prev => [...prev, {
+                        medicineId: med.id, medicineName: med.name, type: med.type, stock: med.stock,
+                        frequency: tpl.frequency, durationDays: tpl.durationDays,
+                        instructions: tpl.instructions, quantity: tpl.quantity,
+                    }]);
+                }
+            } else {
+                setSearchQuery(tpl.query);
+            }
+        } catch {
+            setSearchQuery(tpl.query);
+        }
+    }
 
     useEffect(() => {
         if (!searchQuery.trim()) { setSearchRes([]); return; }
@@ -27,7 +64,7 @@ export default function AddPrescription() {
     function addMedicine(med) {
         if (selected.find(m => m.medicineId === med.id)) return;
         setSelected(prev => [...prev, {
-            medicineId: med.id, medicineName: med.name, type: med.type,
+            medicineId: med.id, medicineName: med.name, type: med.type, stock: med.stock,
             frequency: 'Twice daily', durationDays: 7,
             instructions: 'After meals', quantity: 14,
         }]);
@@ -137,9 +174,39 @@ export default function AddPrescription() {
                     <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', fontSize:'12px', borderRadius:'10px', padding:'10px 14px', marginBottom:'14px', display:'flex', alignItems:'center', gap:'8px' }}><AlertCircle size={14}/>{error}</div>
                 )}
 
+                {/* Patient Allergy & Chronic Condition Safety Banner */}
+                {(apptInfo?.patientAllergies || apptInfo?.patientChronicConditions) && (
+                    <div style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:'10px', padding:'11px 14px', marginBottom:'14px', display:'flex', alignItems:'flex-start', gap:'10px', flexWrap:'wrap' }}>
+                        <AlertCircle size={16} color="#dc2626" style={{ flexShrink:0, marginTop:1 }} />
+                        <div style={{ fontSize:'12px', color:'#7f1d1d', display:'flex', gap:'16px', flexWrap:'wrap' }}>
+                            {apptInfo.patientAllergies && (
+                                <span><strong>Allergies:</strong> {apptInfo.patientAllergies}</span>
+                            )}
+                            {apptInfo.patientChronicConditions && (
+                                <span><strong>Chronic conditions:</strong> {apptInfo.patientChronicConditions}</span>
+                            )}
+                        </div>
+                    </div>
+                )}
+
                 {/* Info banner — remind doctor diagnosis goes in medical record */}
                 <div style={{ background:'#fffbeb', border:'1px solid #fde68a', borderRadius:'10px', padding:'10px 14px', marginBottom:'14px', fontSize:'11px', color:'#92400e', display:'flex', alignItems:'center', gap:'8px' }}>
                     <Info size={14}/> <span>Only add <strong>medicines</strong> here. Diagnosis &amp; notes go in the <strong>Medical Record</strong>.</span>
+                </div>
+
+                {/* Quick Clinical Templates */}
+                <div style={{ display:'flex', alignItems:'center', gap:'8px', flexWrap:'wrap', marginBottom:'14px' }}>
+                    <span style={{ fontSize:'11px', fontWeight:600, color:'#64748b' }}>Quick templates:</span>
+                    {clinicalTemplates.map(tpl => (
+                        <button
+                            key={tpl.name}
+                            type="button"
+                            onClick={() => applyTemplate(tpl)}
+                            style={{ padding:'4px 10px', borderRadius:'7px', border:'1px solid #cbd5e1', background:'#fff', color:'#0f172a', fontSize:'11px', fontWeight:500, cursor:'pointer' }}
+                        >
+                            + {tpl.name}
+                        </button>
+                    ))}
                 </div>
 
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'16px', height:'calc(100% - 80px)' }}>
@@ -195,13 +262,61 @@ export default function AddPrescription() {
                                     <div key={med.medicineId} style={{ background:'#f8fafc', borderRadius:'12px', padding:'13px', border:'1px solid #f1f5f9' }}>
                                         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'10px' }}>
                                             <div>
-                                                <div style={{ fontSize:'13px', fontWeight:600, color:'#0f172a' }}>{med.medicineName}</div>
+                                                <div style={{ fontSize:'13px', fontWeight:600, color:'#0f172a', display:'flex', alignItems:'center', gap:6 }}>
+                                                    {med.medicineName}
+                                                    {med.stock != null && med.stock <= 10 && (
+                                                        <span style={{ background:'#fef2f2', color:'#dc2626', padding:'1px 6px', borderRadius:'5px', fontSize:'10px', fontWeight:600 }}>
+                                                            Low stock ({med.stock})
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <div style={{ fontSize:'10px', color:'#94a3b8', marginTop:'1px' }}>{med.type}</div>
                                             </div>
                                             <button className="remove-btn" onClick={() => removeMedicine(med.medicineId)}
                                                     style={{ background:'#fef2f2', border:'none', borderRadius:'7px', padding:'4px 10px', color:'#dc2626', fontSize:'11px', fontWeight:600, cursor:'pointer', transition:'background .12s' }}>
                                                 Remove
                                             </button>
+                                        </div>
+                                        {/* Quick Dosage & Duration Macros */}
+                                        <div style={{ display:'flex', gap:'5px', flexWrap:'wrap', marginBottom:'8px' }}>
+                                            {[
+                                                { label:'1-0-1', freq:'Twice daily', mult:2 },
+                                                { label:'1-0-0', freq:'Once daily', mult:1 },
+                                                { label:'1-1-1', freq:'Three times daily', mult:3 },
+                                                { label:'SOS',   freq:'As needed', mult:1 },
+                                            ].map(macro => (
+                                                <button
+                                                    key={macro.label}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        updateMed(med.medicineId, 'frequency', macro.freq);
+                                                        updateMed(med.medicineId, 'quantity', Math.max(1, Number(med.durationDays || 5) * macro.mult));
+                                                    }}
+                                                    style={{
+                                                        padding:'2px 7px', borderRadius:'5px', fontSize:'10px', fontWeight:600, cursor:'pointer',
+                                                        border: med.frequency === macro.freq ? '1px solid #0d9488' : '1px solid #cbd5e1',
+                                                        background: med.frequency === macro.freq ? '#f0fdf4' : '#fff',
+                                                        color: med.frequency === macro.freq ? '#0d9488' : '#475569',
+                                                    }}
+                                                >
+                                                    {macro.label}
+                                                </button>
+                                            ))}
+                                            {[3, 5, 7, 15].map(d => (
+                                                <button
+                                                    key={d}
+                                                    type="button"
+                                                    onClick={() => updateMed(med.medicineId, 'durationDays', d)}
+                                                    style={{
+                                                        padding:'2px 7px', borderRadius:'5px', fontSize:'10px', fontWeight:600, cursor:'pointer',
+                                                        border: Number(med.durationDays) === d ? '1px solid #0d9488' : '1px solid #cbd5e1',
+                                                        background: Number(med.durationDays) === d ? '#f0fdf4' : '#fff',
+                                                        color: Number(med.durationDays) === d ? '#0d9488' : '#475569',
+                                                    }}
+                                                >
+                                                    {d}d
+                                                </button>
+                                            ))}
                                         </div>
                                         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px' }}>
                                             <div>

@@ -30,6 +30,8 @@ public class PatientResponseDto {
     private BloodGroupType bloodGroup;
     private Double height;
     private Double weight;
+    private String allergies;
+    private String chronicConditions;
 
     private LocalDateTime createdAt;    // ← was missing — caused setCreatedAt() error
 }
