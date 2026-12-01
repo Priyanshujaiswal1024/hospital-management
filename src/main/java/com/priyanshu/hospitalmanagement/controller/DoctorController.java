@@ -51,6 +51,18 @@ public class DoctorController {
 
         return ResponseEntity.ok("Doctor availability added successfully");
     }
+
+    @DeleteMapping("/availability")
+    public ResponseEntity<String> removeDoctorAvailability(
+            @RequestParam java.time.LocalDate date) {
+        UserPrincipal userPrincipal =
+                (UserPrincipal) SecurityContextHolder
+                        .getContext()
+                        .getAuthentication()
+                        .getPrincipal();
+        doctorService.removeDoctorAvailability(userPrincipal.getId(), date);
+        return ResponseEntity.ok("Doctor availability removed for " + date);
+    }
     /*
  -----------------------------------------
  Get Upcoming Appointments — DOCTOR

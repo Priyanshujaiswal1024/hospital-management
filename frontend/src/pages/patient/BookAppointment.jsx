@@ -12,6 +12,7 @@ export default function BookAppointment() {
     const [slots, setSlots]             = useState([]);
     const [selectedSlot, setSelectedSlot] = useState(null);
     const [reason, setReason]           = useState('');
+    const [consultationType, setConsultationType] = useState('IN_PERSON');
     const [loading, setLoading]         = useState(false);
     const [slotsLoading, setSlotsLoading] = useState(false);
     const [success, setSuccess]         = useState(false);
@@ -45,6 +46,7 @@ export default function BookAppointment() {
                 doctorId: Number(doctorId),
                 appointmentTime,
                 reason,
+                consultationType,
             });
             setSuccess(true);
         } catch (err) {
@@ -247,6 +249,34 @@ export default function BookAppointment() {
                                 </div>
                             </div>
                         )}
+
+                        {/* visit mode */}
+                        <div style={{
+                            background:'#fff', border:'1px solid #f0f0f0',
+                            borderRadius:'10px', padding:'14px',
+                        }}>
+                            <div style={{ fontSize:'11px', fontWeight:600, color:'#64748b', marginBottom:'8px' }}>Visit Mode</div>
+                            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px' }}>
+                                {[
+                                    { key:'IN_PERSON', label:'In-Person Clinic' },
+                                    { key:'ONLINE',    label:'Online Video' },
+                                ].map(m => (
+                                    <button
+                                        key={m.key}
+                                        type="button"
+                                        onClick={() => setConsultationType(m.key)}
+                                        style={{
+                                            padding:'8px 10px', borderRadius:'8px', fontSize:'12px', fontWeight:600, cursor:'pointer',
+                                            border: consultationType === m.key ? '1.5px solid #0d9488' : '1px solid #e2e8f0',
+                                            background: consultationType === m.key ? '#f0fdf4' : '#fff',
+                                            color: consultationType === m.key ? '#0d9488' : '#475569',
+                                        }}
+                                    >
+                                        {m.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
 
                         {/* reason */}
                         <div style={{

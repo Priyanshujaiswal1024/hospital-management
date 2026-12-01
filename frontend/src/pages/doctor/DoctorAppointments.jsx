@@ -290,6 +290,9 @@ export default function DoctorAppointments() {
                                                             {appt.medicalRecordId && (
                                                                 <span style={{ marginLeft:'3px', background:'#f0fdf4', color:'#15803d', padding:'1px 5px', borderRadius:'4px', fontSize:'9px', fontWeight:600, display:'inline-flex', alignItems:'center', gap:2 }}><ClipboardList size={8}/>MR</span>
                                                             )}
+                                                            {appt.consultationType === 'ONLINE' && appt.meetingLink && (
+                                                                <a href={appt.meetingLink} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ marginLeft:'5px', background:'#eff6ff', color:'#0284c7', padding:'1px 6px', borderRadius:'4px', fontSize:'9px', fontWeight:600, textDecoration:'none' }}>Join Video</a>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>

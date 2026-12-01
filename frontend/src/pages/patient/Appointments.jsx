@@ -26,6 +26,29 @@ export default function Appointments() {
     const [reschedSlot, setReschedSlot]   = useState(null);
     const [slotsLoading, setSlotsLoading] = useState(false);
     const [reschedSaving, setReschedSaving] = useState(false);
+    const [rateAppt, setRateAppt]         = useState(null);
+    const [rateValue, setRateValue]       = useState(5);
+    const [rateFeedback, setRateFeedback] = useState('');
+    const [rateSaving, setRateSaving]     = useState(false);
+
+    async function handleRateSubmit() {
+        if (!rateAppt) return;
+        setRateSaving(true);
+        setError('');
+        try {
+            const { data } = await api.post(`/patient/appointments/${rateAppt.id}/rate`, {
+                rating: rateValue,
+                feedback: rateFeedback,
+            });
+            setAppointments(prev => prev.map(a => a.id === rateAppt.id ? { ...a, rating: data.rating, feedback: data.feedback } : a));
+            setRateAppt(null);
+            setRateFeedback('');
+        } catch (err) {
+            setError(err.response?.data?.message || 'Failed to submit rating');
+        } finally {
+            setRateSaving(false);
+        }
+    }
 
     useEffect(() => {
         if (!reschedAppt?.doctorId || !reschedDate) return;
@@ -404,6 +427,9 @@ export default function Appointments() {
                                             }}>
                                                 <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><Calendar size={12} /> {appt.appointmentTime ? new Date(appt.appointmentTime).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}</span>
                                                 <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><Clock size={12} /> {appt.appointmentTime ? new Date(appt.appointmentTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'N/A'}</span>
+                                                {appt.consultationType === 'ONLINE' && (
+                                                    <span style={{ background:'#eff6ff', color:'#0284c7', border:'1px solid #bae6fd', borderRadius:'5px', padding:'1px 6px', fontSize:'10px', fontWeight:600 }}>Online Video</span>
+                                                )}
                                                 {appt.reason && <span style={{ display:'inline-flex', alignItems:'center', gap:'4px' }}><FileText size={12} /> {appt.reason}</span>}
                                             </div>
                                         </div>
@@ -420,9 +446,23 @@ export default function Appointments() {
                                             <span>{sc.label}</span>
                                         </div>
 
-                                        {/* reschedule & cancel buttons */}
+                                        {/* reschedule, video & cancel buttons */}
                                         {isUpcoming && (
                                             <div style={{ display:'flex', gap:'6px', flexShrink:0 }}>
+                                                {appt.consultationType === 'ONLINE' && appt.meetingLink && (
+                                                    <a
+                                                        href={appt.meetingLink}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        style={{
+                                                            padding:'5px 11px', borderRadius:'7px',
+                                                            border:'none', background:'#0284c7', color:'#fff',
+                                                            fontSize:'11px', fontWeight:600, textDecoration:'none',
+                                                        }}
+                                                    >
+                                                        Join Video
+                                                    </a>
+                                                )}
                                                 {appt.doctorId && (
                                                     <button
                                                         onClick={() => {
@@ -463,6 +503,20 @@ export default function Appointments() {
                                                     {cancelling === appt.id ? '...' : 'Cancel'}
                                                 </button>
                                             </div>
+                                        )}
+                                        {appt.status === 'COMPLETED' && (
+                                            appt.rating ? (
+                                                <span style={{ fontSize:'11px', fontWeight:600, color:'#b45309', background:'#fefce8', border:'1px solid #fde68a', padding:'4px 9px', borderRadius:'7px', flexShrink:0 }}>
+                                                    Rated {appt.rating}/5
+                                                </span>
+                                            ) : (
+                                                <button
+                                                    onClick={() => { setRateAppt(appt); setRateValue(5); setRateFeedback(''); }}
+                                                    style={{ padding:'5px 11px', borderRadius:'7px', border:'1px solid #cbd5e1', background:'#fff', color:'#0f172a', fontSize:'11px', fontWeight:600, cursor:'pointer', flexShrink:0 }}
+                                                >
+                                                    Rate Visit
+                                                </button>
+                                            )
                                         )}
                                     </div>
                                 );
@@ -544,6 +598,68 @@ export default function Appointments() {
                                 </button>
                                 <button
                                     onClick={() => setReschedAppt(null)}
+                                    style={{ padding:'10px 16px', borderRadius:'8px', border:'1px solid #cbd5e1', background:'#fff', color:'#334155', fontSize:'12px', fontWeight:500, cursor:'pointer' }}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Rate Visit Modal */}
+            {rateAppt && (
+                <div
+                    onClick={e => { if (e.target === e.currentTarget) setRateAppt(null); }}
+                    style={{ position:'fixed', inset:0, background:'rgba(15,23,42,0.55)', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:'16px' }}
+                >
+                    <div style={{ background:'#fff', borderRadius:'14px', width:'100%', maxWidth:'400px', overflow:'hidden', border:'1px solid #e2e8f0' }}>
+                        <div style={{ background:'#0f172a', padding:'16px 20px', color:'#fff' }}>
+                            <div style={{ fontSize:'15px', fontWeight:600 }}>Rate Consultation</div>
+                            <div style={{ fontSize:'11px', color:'rgba(255,255,255,0.65)', marginTop:'2px' }}>{rateAppt.doctorName}</div>
+                        </div>
+                        <div style={{ padding:'18px 20px', display:'flex', flexDirection:'column', gap:'14px' }}>
+                            <div>
+                                <label style={{ fontSize:'12px', fontWeight:500, color:'#475569', display:'block', marginBottom:'8px' }}>Rating (1 to 5)</label>
+                                <div style={{ display:'flex', gap:'8px' }}>
+                                    {[1, 2, 3, 4, 5].map(n => (
+                                        <button
+                                            key={n}
+                                            type="button"
+                                            onClick={() => setRateValue(n)}
+                                            style={{
+                                                flex:1, padding:'8px', borderRadius:'8px', fontSize:'13px', fontWeight:600, cursor:'pointer',
+                                                border: rateValue === n ? '1.5px solid #0d9488' : '1px solid #cbd5e1',
+                                                background: rateValue === n ? '#f0fdf4' : '#fff',
+                                                color: rateValue === n ? '#0d9488' : '#0f172a',
+                                            }}
+                                        >
+                                            {n}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div>
+                                <label style={{ fontSize:'12px', fontWeight:500, color:'#475569', display:'block', marginBottom:'6px' }}>Feedback (optional)</label>
+                                <textarea
+                                    rows={3}
+                                    value={rateFeedback}
+                                    onChange={e => setRateFeedback(e.target.value)}
+                                    placeholder="Share your visit experience..."
+                                    style={{ width:'100%', border:'1px solid #cbd5e1', borderRadius:'8px', padding:'9px 12px', fontSize:'12px', outline:'none', resize:'none', boxSizing:'border-box' }}
+                                />
+                            </div>
+                            <div style={{ display:'flex', gap:'8px' }}>
+                                <button
+                                    onClick={handleRateSubmit}
+                                    disabled={rateSaving}
+                                    style={{ flex:1, padding:'10px', borderRadius:'8px', border:'none', background: rateSaving ? '#94a3b8' : '#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor: rateSaving ? 'not-allowed' : 'pointer' }}
+                                >
+                                    {rateSaving ? 'Submitting...' : 'Submit Rating'}
+                                </button>
+                                <button
+                                    onClick={() => setRateAppt(null)}
                                     style={{ padding:'10px 16px', borderRadius:'8px', border:'1px solid #cbd5e1', background:'#fff', color:'#334155', fontSize:'12px', fontWeight:500, cursor:'pointer' }}
                                 >
                                     Cancel

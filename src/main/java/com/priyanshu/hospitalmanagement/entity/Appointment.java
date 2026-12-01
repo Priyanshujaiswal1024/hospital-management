@@ -25,6 +25,15 @@ public class Appointment {
     @Column(length = 500)
     private String reason;
 
+    private String consultationType; // IN_PERSON or ONLINE
+
+    private String meetingLink;
+
+    private Integer rating;
+
+    @Column(length = 500)
+    private String feedback;
+
     @ManyToOne
     @ToString.Exclude
     @JoinColumn(name = "patient_id", nullable = false)

@@ -324,6 +324,13 @@ public class DoctorService {
         log.info("Availability saved for doctor {} on {}", doctorId, dto.getDate());
     }
 
+    @Transactional
+    public void removeDoctorAvailability(Long doctorId, java.time.LocalDate date) {
+        doctorAvailabilityRepository.findByDoctorIdAndDate(doctorId, date)
+                .ifPresent(doctorAvailabilityRepository::delete);
+        log.info("Availability removed for doctor {} on {}", doctorId, date);
+    }
+
     // =========================================================================
     //  GET BY ID / UPDATE
     // =========================================================================
@@ -359,6 +366,16 @@ public class DoctorService {
         dto.setProfileImageUrl(d.getProfileImageUrl());
         dto.setDepartments(d.getDepartments().stream()
                 .map(Department::getName).collect(Collectors.toSet()));
+        if (d.getAppointments() != null) {
+            var rated = d.getAppointments().stream()
+                    .filter(a -> a.getRating() != null)
+                    .toList();
+            dto.setReviewCount((long) rated.size());
+            if (!rated.isEmpty()) {
+                double avg = rated.stream().mapToInt(Appointment::getRating).average().orElse(0.0);
+                dto.setAverageRating(Math.round(avg * 10.0) / 10.0);
+            }
+        }
         return dto;
     }
 }
