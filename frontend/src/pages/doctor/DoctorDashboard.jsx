@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import api from '../../api/axios';
-import { Calendar, Clock, CheckCircle2, XCircle, Hourglass, FileText, ClipboardList, Pill, Stethoscope } from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, XCircle, Hourglass, FileText, ClipboardList, Pill, Stethoscope, Loader2 } from 'lucide-react';
 
 function WeeklyChart({ data, color = '#0d9488' }) {
     const ref = useRef();
@@ -294,7 +294,7 @@ export default function DoctorDashboard() {
                     </div>
                     <div style={{ display:'grid', gridTemplateColumns:'2fr 2fr 1.5fr 1fr 1fr', padding:'9px 24px', background:'#f8fafc', borderBottom:'1px solid #f1f5f9' }}>
                         {['Patient','Reason','Date & Time','Status','Action'].map(h => (
-                            <div key={h} style={{ fontSize:'10px', fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.06em' }}>{h}</div>
+                            <div key={h} style={{ fontSize:'11px', fontWeight:600, color:'#64748b' }}>{h}</div>
                         ))}
                     </div>
                     {loading ? (
@@ -341,8 +341,8 @@ export default function DoctorDashboard() {
                                 <div>
                                     {(appt.status === 'BOOKED' || appt.status === 'CONFIRMED') && (
                                         <button onClick={e => { e.stopPropagation(); navigate(`/doctor/appointments/${appt.id}/prescription`); }}
-                                                style={{ padding:'5px 11px', borderRadius:'7px', border:'none', background:'#EFF6FF', color:'#185FA5', fontSize:'10px', fontWeight:600, cursor:'pointer' }}>
-                                            💊 Prescribe
+                                                style={{ padding:'5px 11px', borderRadius:'7px', border:'none', background:'#f0fdf4', color:'#0d9488', fontSize:'11px', fontWeight:600, cursor:'pointer', display:'inline-flex', alignItems:'center', gap:4 }}>
+                                            <Pill size={12} /> Prescribe
                                         </button>
                                     )}
                                 </div>
