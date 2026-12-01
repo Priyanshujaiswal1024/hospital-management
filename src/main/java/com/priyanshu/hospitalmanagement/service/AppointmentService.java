@@ -407,8 +407,16 @@ public class AppointmentService {
 
         Appointment saved = appointmentRepository.save(appointment);
         if ("ONLINE".equals(consultType)) {
+            String passcode = java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
             saved.setMeetingLink("https://meet.jit.si/priyansh-care-" + saved.getId() + "-" + java.util.UUID.randomUUID().toString().substring(0, 6));
+            saved.setMeetingPassword(passcode);
             saved = appointmentRepository.save(saved);
+            notificationDispatcher.sendOnlineMeetingDetails(
+                    patient.getUser().getUsername(), patient.getName(), doctor.getName(),
+                    saved.getAppointmentTime(), saved.getMeetingLink(), saved.getMeetingPassword());
+            notificationDispatcher.sendOnlineMeetingDetails(
+                    doctor.getEmail(), doctor.getName(), patient.getName(),
+                    saved.getAppointmentTime(), saved.getMeetingLink(), saved.getMeetingPassword());
         }
         log.info("Appointment created: id={} patient={} doctor={}",
                 saved.getId(), patient.getName(), doctor.getName());
@@ -596,6 +604,41 @@ public class AppointmentService {
     }
 
     // =========================================================================
+    //  CONFIRM APPOINTMENT (DOCTOR — SAME-DAY ONLY)
+    // =========================================================================
+    @Transactional
+    public AppointmentResponseDto confirmAppointment(Long appointmentId, Long doctorId) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+
+        if (!appointment.getDoctor().getId().equals(doctorId)) {
+            throw new RuntimeException("You can only confirm your own appointments");
+        }
+        if (appointment.getStatus() != AppointmentStatus.BOOKED) {
+            throw new RuntimeException("Only BOOKED appointments can be confirmed");
+        }
+        LocalDate apptDate = appointment.getAppointmentTime().toLocalDate();
+        if (!apptDate.equals(LocalDate.now())) {
+            throw new RuntimeException("Appointments can only be confirmed on the day of the appointment (" + apptDate + ")");
+        }
+
+        appointment.setStatus(AppointmentStatus.CONFIRMED);
+        Appointment saved = appointmentRepository.save(appointment);
+
+        notificationDispatcher.sendAppointmentConfirmed(
+                saved.getPatient().getUser().getUsername(),
+                saved.getPatient().getName(),
+                saved.getDoctor().getName(),
+                saved.getAppointmentTime(),
+                saved.getConsultationType(),
+                saved.getMeetingLink(),
+                saved.getMeetingPassword()
+        );
+
+        return mapToResponseDto(saved);
+    }
+
+    // =========================================================================
     //  MARK APPOINTMENT COMPLETED
     // =========================================================================
     @Transactional
@@ -712,6 +755,7 @@ public class AppointmentService {
                 .patientChronicConditions(a.getPatient().getChronicConditions())
                 .consultationType(a.getConsultationType() != null ? a.getConsultationType() : "IN_PERSON")
                 .meetingLink(a.getMeetingLink())
+                .meetingPassword(a.getMeetingPassword())
                 .rating(a.getRating())
                 .feedback(a.getFeedback())
                 .status(a.getStatus().name())

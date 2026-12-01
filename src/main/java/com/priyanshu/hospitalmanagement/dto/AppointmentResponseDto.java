@@ -22,6 +22,7 @@ public class AppointmentResponseDto {
     private String patientChronicConditions;
     private String consultationType;
     private String meetingLink;
+    private String meetingPassword;
     private Integer rating;
     private String feedback;
     private String status;
