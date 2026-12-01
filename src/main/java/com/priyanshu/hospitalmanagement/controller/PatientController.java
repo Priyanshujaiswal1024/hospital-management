@@ -116,6 +116,15 @@ public class PatientController {
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/appointments/{id}/reschedule")
+    public ResponseEntity<AppointmentResponseDto> rescheduleAppointment(
+            @PathVariable Long id,
+            @RequestBody java.util.Map<String, String> body) {
+        java.time.LocalDateTime newTime = java.time.LocalDateTime.parse(body.get("appointmentTime"));
+        return ResponseEntity.ok(
+                appointmentService.rescheduleAppointment(id, getPrincipal().getId(), newTime));
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // PRESCRIPTIONS
     // ─────────────────────────────────────────────────────────────────────────

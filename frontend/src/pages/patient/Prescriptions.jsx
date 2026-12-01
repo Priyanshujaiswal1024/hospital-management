@@ -140,7 +140,19 @@ export default function Prescriptions() {
 
                                         <div>
                                             {freqs.length > 0
-                                                ? freqs.map((f,i) => <div key={i} style={{ fontSize:11, color:'#64748b', marginBottom:i<freqs.length-1?3:0 }}>{f}</div>)
+                                                ? freqs.map((f,i) => {
+                                                    const sched = f === 'Twice daily' ? 'Morning · Night'
+                                                        : f === 'Three times daily' ? 'Morning · Afternoon · Night'
+                                                        : f === 'Once daily' ? 'Once a day'
+                                                        : f === 'At bedtime' ? 'Night'
+                                                        : null;
+                                                    return (
+                                                        <div key={i} style={{ marginBottom:i<freqs.length-1?4:0 }}>
+                                                            <div style={{ fontSize:11, color:'#334155', fontWeight:500 }}>{f}</div>
+                                                            {sched && <div style={{ fontSize:10, color:'#0d9488' }}>{sched}</div>}
+                                                        </div>
+                                                    );
+                                                })
                                                 : <span style={{ color:'#cbd5e1', fontSize:11 }}>—</span>}
                                         </div>
 

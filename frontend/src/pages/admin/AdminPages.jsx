@@ -426,10 +426,22 @@ export function AdminMedicines() {
                     <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', display:'flex', alignItems:'center', gap:8 }}><Pill size={20}/>Medicines</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>{meds.length} in inventory</div>
                 </div>
-                <button className="btn-teal" onClick={() => { setModal('add'); setForm({ name:'', type:'TABLET', price:'', stock:'', dosage:'', manufacturer:'' }); setError(''); }}
-                        style={{ padding:'9px 20px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer' }}>
-                    + Add Medicine
-                </button>
+                <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
+                    <button onClick={() => {
+                        const rows = meds.map(m => [m.id, `"${(m.name || '').replace(/"/g, '""')}"`, m.type, m.price, m.stock, m.dosage || '', m.manufacturer || ''].join(','));
+                        const csv = ['ID,Name,Type,Price,Stock,Dosage,Manufacturer', ...rows].join('\n');
+                        const blob = new Blob([csv], { type: 'text/csv' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a'); a.href = url; a.download = 'medicines-inventory.csv'; a.click();
+                        URL.revokeObjectURL(url);
+                    }} style={{ padding:'9px 14px', borderRadius:'10px', border:'1px solid rgba(255,255,255,.2)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:'12px', fontWeight:500, cursor:'pointer', display:'inline-flex', alignItems:'center', gap:6 }}>
+                        <Download size={14}/> Export CSV
+                    </button>
+                    <button className="btn-teal" onClick={() => { setModal('add'); setForm({ name:'', type:'TABLET', price:'', stock:'', dosage:'', manufacturer:'' }); setError(''); }}
+                            style={{ padding:'9px 20px', borderRadius:'10px', border:'none', background:'#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor:'pointer' }}>
+                        + Add Medicine
+                    </button>
+                </div>
             </div>
 
             <div style={{ flex:1, overflowY:'auto', padding:'20px 28px' }}>
@@ -597,6 +609,16 @@ export function AdminBills() {
                     <div style={{ fontSize:'20px', fontWeight:600, color:'#fff', display:'flex', alignItems:'center', gap:8 }}><DollarSign size={20}/>Bills & Payments</div>
                     <div style={{ fontSize:'11px', color:'rgba(255,255,255,.55)', marginTop:'2px' }}>{bills.length} total bills</div>
                 </div>
+                <button onClick={() => {
+                    const rows = bills.map(b => [b.id, `"${(b.patientName || '').replace(/"/g, '""')}"`, `"${(b.doctorName || '').replace(/"/g, '""')}"`, b.consultationFee || 0, b.gstAmount || 0, b.totalAmount || 0, b.paymentStatus || ''].join(','));
+                    const csv = ['Bill ID,Patient,Doctor,Fee,GST,Total,Status', ...rows].join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a'); a.href = url; a.download = 'hospital-bills.csv'; a.click();
+                    URL.revokeObjectURL(url);
+                }} style={{ padding:'9px 14px', borderRadius:'10px', border:'1px solid rgba(255,255,255,.2)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:'12px', fontWeight:500, cursor:'pointer', display:'inline-flex', alignItems:'center', gap:6 }}>
+                    <Download size={14}/> Export CSV
+                </button>
             </div>
 
             <div style={{ flex:1, overflowY:'auto', padding:'20px 28px' }}>

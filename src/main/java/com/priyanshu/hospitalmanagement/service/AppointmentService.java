@@ -514,6 +514,40 @@ public class AppointmentService {
     }
 
     // =========================================================================
+    //  RESCHEDULE APPOINTMENT (PATIENT)
+    // =========================================================================
+    @Transactional
+    @PreAuthorize("hasRole('PATIENT')")
+    public AppointmentResponseDto rescheduleAppointment(Long appointmentId, Long userId, LocalDateTime newTime) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+
+        if (!appointment.getPatient().getId().equals(userId)) {
+            throw new RuntimeException("You can only reschedule your own appointments");
+        }
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED || appointment.getStatus() == AppointmentStatus.COMPLETED) {
+            throw new RuntimeException("Cannot reschedule a " + appointment.getStatus().name().toLowerCase() + " appointment");
+        }
+
+        Doctor doctor = appointment.getDoctor();
+        doctorAvailabilityRepository
+                .findByDoctorIdAndDate(doctor.getId(), newTime.toLocalDate())
+                .orElseThrow(() -> new RuntimeException("Doctor is not available on this date"));
+
+        appointmentRepository.findByDoctorAndAppointmentTime(doctor, newTime)
+                .ifPresent(existing -> {
+                    if (!existing.getId().equals(appointmentId)) {
+                        throw new RuntimeException("This slot is already booked for the doctor");
+                    }
+                });
+
+        appointment.setAppointmentTime(newTime);
+        Appointment saved = appointmentRepository.save(appointment);
+        log.info("Appointment {} rescheduled to {}", appointmentId, newTime);
+        return mapToResponseDto(saved);
+    }
+
+    // =========================================================================
     //  UPCOMING APPOINTMENTS — DOCTOR VIEW
     // =========================================================================
     @Transactional(readOnly = true)
@@ -638,6 +672,7 @@ public class AppointmentService {
 
         return AppointmentResponseDto.builder()
                 .id(a.getId())
+                .doctorId(a.getDoctor().getId())
                 .appointmentTime(a.getAppointmentTime())
                 .reason(a.getReason())
                 .doctorName(a.getDoctor().getName())

@@ -20,6 +20,38 @@ export default function Appointments() {
     const [error, setError]               = useState('');
     const [currentPage, setCurrentPage]   = useState(1);
     const [pageSize, setPageSize]         = useState(10);
+    const [reschedAppt, setReschedAppt]   = useState(null);
+    const [reschedDate, setReschedDate]   = useState(() => new Date().toISOString().slice(0, 10));
+    const [reschedSlots, setReschedSlots] = useState([]);
+    const [reschedSlot, setReschedSlot]   = useState(null);
+    const [slotsLoading, setSlotsLoading] = useState(false);
+    const [reschedSaving, setReschedSaving] = useState(false);
+
+    useEffect(() => {
+        if (!reschedAppt?.doctorId || !reschedDate) return;
+        setSlotsLoading(true);
+        setReschedSlot(null);
+        api.get(`/public/doctors/${reschedAppt.doctorId}/slots`, { params: { date: reschedDate } })
+            .then(({ data }) => setReschedSlots(data || []))
+            .catch(() => setReschedSlots([]))
+            .finally(() => setSlotsLoading(false));
+    }, [reschedAppt, reschedDate]);
+
+    async function handleReschedule() {
+        if (!reschedAppt || !reschedSlot) return;
+        setReschedSaving(true);
+        setError('');
+        try {
+            const appointmentTime = `${reschedDate}T${reschedSlot.startTime}`;
+            const { data } = await api.patch(`/patient/appointments/${reschedAppt.id}/reschedule`, { appointmentTime });
+            setAppointments(prev => prev.map(a => a.id === reschedAppt.id ? { ...a, appointmentTime: data.appointmentTime } : a));
+            setReschedAppt(null);
+        } catch (err) {
+            setError(err.response?.data?.message || 'Failed to reschedule appointment');
+        } finally {
+            setReschedSaving(false);
+        }
+    }
 
     useEffect(() => { fetchAppointments(); }, []);
 
@@ -388,30 +420,49 @@ export default function Appointments() {
                                             <span>{sc.label}</span>
                                         </div>
 
-                                        {/* cancel button */}
+                                        {/* reschedule & cancel buttons */}
                                         {isUpcoming && (
-                                            <button
-                                                onClick={() => handleCancel(appt.id)}
-                                                disabled={cancelling === appt.id}
-                                                style={{
-                                                    padding:'5px 12px', borderRadius:'7px',
-                                                    border:'1px solid #fecaca',
-                                                    background:'#fef2f2', color:'#dc2626',
-                                                    fontSize:'11px', fontWeight:600,
-                                                    cursor:'pointer', flexShrink:0,
-                                                    transition:'all .12s',
-                                                }}
-                                                onMouseEnter={e => {
-                                                    e.currentTarget.style.background = '#dc2626';
-                                                    e.currentTarget.style.color = '#fff';
-                                                }}
-                                                onMouseLeave={e => {
-                                                    e.currentTarget.style.background = '#fef2f2';
-                                                    e.currentTarget.style.color = '#dc2626';
-                                                }}
-                                            >
-                                                {cancelling === appt.id ? '...' : 'Cancel'}
-                                            </button>
+                                            <div style={{ display:'flex', gap:'6px', flexShrink:0 }}>
+                                                {appt.doctorId && (
+                                                    <button
+                                                        onClick={() => {
+                                                            setReschedAppt(appt);
+                                                            setReschedDate(new Date(appt.appointmentTime).toISOString().slice(0, 10));
+                                                        }}
+                                                        style={{
+                                                            padding:'5px 11px', borderRadius:'7px',
+                                                            border:'1px solid #cbd5e1',
+                                                            background:'#fff', color:'#0f172a',
+                                                            fontSize:'11px', fontWeight:600,
+                                                            cursor:'pointer',
+                                                        }}
+                                                    >
+                                                        Reschedule
+                                                    </button>
+                                                )}
+                                                <button
+                                                    onClick={() => handleCancel(appt.id)}
+                                                    disabled={cancelling === appt.id}
+                                                    style={{
+                                                        padding:'5px 12px', borderRadius:'7px',
+                                                        border:'1px solid #fecaca',
+                                                        background:'#fef2f2', color:'#dc2626',
+                                                        fontSize:'11px', fontWeight:600,
+                                                        cursor:'pointer',
+                                                        transition:'all .12s',
+                                                    }}
+                                                    onMouseEnter={e => {
+                                                        e.currentTarget.style.background = '#dc2626';
+                                                        e.currentTarget.style.color = '#fff';
+                                                    }}
+                                                    onMouseLeave={e => {
+                                                        e.currentTarget.style.background = '#fef2f2';
+                                                        e.currentTarget.style.color = '#dc2626';
+                                                    }}
+                                                >
+                                                    {cancelling === appt.id ? '...' : 'Cancel'}
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
                                 );
@@ -432,6 +483,76 @@ export default function Appointments() {
                 )}
             </div>
 
+            {/* Reschedule Modal */}
+            {reschedAppt && (
+                <div
+                    onClick={e => { if (e.target === e.currentTarget) setReschedAppt(null); }}
+                    style={{ position:'fixed', inset:0, background:'rgba(15,23,42,0.55)', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:'16px' }}
+                >
+                    <div style={{ background:'#fff', borderRadius:'14px', width:'100%', maxWidth:'420px', overflow:'hidden', border:'1px solid #e2e8f0' }}>
+                        <div style={{ background:'#0f172a', padding:'16px 20px', color:'#fff' }}>
+                            <div style={{ fontSize:'15px', fontWeight:600 }}>Reschedule Appointment</div>
+                            <div style={{ fontSize:'11px', color:'rgba(255,255,255,0.65)', marginTop:'2px' }}>{reschedAppt.doctorName}</div>
+                        </div>
+                        <div style={{ padding:'18px 20px', display:'flex', flexDirection:'column', gap:'14px' }}>
+                            <div>
+                                <label style={{ fontSize:'12px', fontWeight:500, color:'#475569', display:'block', marginBottom:'6px' }}>Select new date</label>
+                                <input
+                                    type="date"
+                                    min={new Date().toISOString().slice(0, 10)}
+                                    value={reschedDate}
+                                    onChange={e => setReschedDate(e.target.value)}
+                                    style={{ width:'100%', border:'1px solid #cbd5e1', borderRadius:'8px', padding:'9px 12px', fontSize:'13px', outline:'none', boxSizing:'border-box' }}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ fontSize:'12px', fontWeight:500, color:'#475569', display:'block', marginBottom:'6px' }}>Available slots</label>
+                                {slotsLoading ? (
+                                    <div style={{ fontSize:'12px', color:'#64748b', padding:'10px 0' }}>Loading slots...</div>
+                                ) : reschedSlots.length === 0 ? (
+                                    <div style={{ fontSize:'12px', color:'#64748b', background:'#f8fafc', padding:'10px 12px', borderRadius:'8px' }}>No available slots on this date</div>
+                                ) : (
+                                    <div style={{ display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:'6px', maxHeight:'160px', overflowY:'auto' }}>
+                                        {reschedSlots.map((sl, idx) => {
+                                            const active = reschedSlot?.startTime === sl.startTime;
+                                            return (
+                                                <button
+                                                    key={idx}
+                                                    type="button"
+                                                    onClick={() => setReschedSlot(sl)}
+                                                    style={{
+                                                        padding:'7px 6px', borderRadius:'7px', fontSize:'11px', fontWeight:600, cursor:'pointer',
+                                                        border: active ? '1.5px solid #0d9488' : '1px solid #cbd5e1',
+                                                        background: active ? '#f0fdf4' : '#fff',
+                                                        color: active ? '#0d9488' : '#0f172a',
+                                                    }}
+                                                >
+                                                    {sl.startTime?.slice(0, 5)}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                            <div style={{ display:'flex', gap:'8px', marginTop:'4px' }}>
+                                <button
+                                    onClick={handleReschedule}
+                                    disabled={!reschedSlot || reschedSaving}
+                                    style={{ flex:1, padding:'10px', borderRadius:'8px', border:'none', background: (!reschedSlot || reschedSaving) ? '#94a3b8' : '#0d9488', color:'#fff', fontSize:'12px', fontWeight:600, cursor: (!reschedSlot || reschedSaving) ? 'not-allowed' : 'pointer' }}
+                                >
+                                    {reschedSaving ? 'Saving...' : 'Confirm Reschedule'}
+                                </button>
+                                <button
+                                    onClick={() => setReschedAppt(null)}
+                                    style={{ padding:'10px 16px', borderRadius:'8px', border:'1px solid #cbd5e1', background:'#fff', color:'#334155', fontSize:'12px', fontWeight:500, cursor:'pointer' }}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

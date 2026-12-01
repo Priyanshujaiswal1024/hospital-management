@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @Builder
 public class AppointmentResponseDto {
     private Long id;
+    private Long doctorId;
     private LocalDateTime appointmentTime;
     private String reason;
     private String doctorName;    // ← add this
