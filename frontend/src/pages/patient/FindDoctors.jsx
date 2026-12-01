@@ -14,6 +14,8 @@ export default function FindDoctors() {
     const [page, setPage]                 = useState(0);
     const [totalPages, setTotalPages]     = useState(1);
     const [totalDoctors, setTotalDoctors] = useState(0);
+    const [sortBy, setSortBy]             = useState('default');
+    const [maxFee, setMaxFee]             = useState('all');
 
     useEffect(() => {
         api.get('/public/departments')
@@ -41,6 +43,15 @@ export default function FindDoctors() {
     }
 
     const specializations = [...new Set(departments.map(d => d.name))];
+
+    const displayedDoctors = doctors
+        .filter(d => maxFee === 'all' || (d.consultationFee || 0) <= Number(maxFee))
+        .sort((a, b) => {
+            if (sortBy === 'fee-asc')  return (a.consultationFee || 0) - (b.consultationFee || 0);
+            if (sortBy === 'fee-desc') return (b.consultationFee || 0) - (a.consultationFee || 0);
+            if (sortBy === 'exp-desc') return (b.experienceYears || 0) - (a.experienceYears || 0);
+            return 0;
+        });
 
     return (
         <div style={{ display:'flex', flexDirection:'column', height:'100%', background:'#f8fafc', fontFamily:"'DM Sans', 'Inter', sans-serif" }}>
@@ -80,10 +91,33 @@ export default function FindDoctors() {
                             onBlur={e => e.target.style.borderColor = '#e2e8f0'}
                         />
                     </div>
-                    <div style={{ fontSize:11, color:'#94a3b8' }}>
-                        {loading ? 'Searching...' : (
-                            <>Showing <b style={{ color:'#374151' }}>{totalDoctors}</b> doctor{totalDoctors !== 1 ? 's' : ''}{spec ? <> in <b style={{ color:'#0d9488' }}>{spec}</b></> : ''}{search ? <> matching "<b style={{ color:'#0d9488' }}>{search}</b>"</> : ''}</>
-                        )}
+                    <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:10 }}>
+                        <div style={{ fontSize:11, color:'#94a3b8' }}>
+                            {loading ? 'Searching...' : (
+                                <>Showing <b style={{ color:'#374151' }}>{displayedDoctors.length}</b> doctor{displayedDoctors.length !== 1 ? 's' : ''}{spec ? <> in <b style={{ color:'#0d9488' }}>{spec}</b></> : ''}{search ? <> matching "<b style={{ color:'#0d9488' }}>{search}</b>"</> : ''}</>
+                            )}
+                        </div>
+                        <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+                            <select
+                                value={maxFee}
+                                onChange={e => setMaxFee(e.target.value)}
+                                style={{ border:'1px solid #cbd5e1', borderRadius:7, padding:'4px 8px', fontSize:11, color:'#334155', background:'#fff', outline:'none' }}
+                            >
+                                <option value="all">All fees</option>
+                                <option value="500">Under ₹500</option>
+                                <option value="1000">Under ₹1,000</option>
+                            </select>
+                            <select
+                                value={sortBy}
+                                onChange={e => setSortBy(e.target.value)}
+                                style={{ border:'1px solid #cbd5e1', borderRadius:7, padding:'4px 8px', fontSize:11, color:'#334155', background:'#fff', outline:'none' }}
+                            >
+                                <option value="default">Sort: Default</option>
+                                <option value="fee-asc">Fee: Low to High</option>
+                                <option value="fee-desc">Fee: High to Low</option>
+                                <option value="exp-desc">Most Experienced</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -111,16 +145,16 @@ export default function FindDoctors() {
                             <div key={i} style={{ background:'#f1f5f9', borderRadius:12, height:200, border:'1px solid #e2e8f0' }} />
                         ))}
                     </div>
-                ) : doctors.length === 0 ? (
+                ) : displayedDoctors.length === 0 ? (
                     <div style={{ textAlign:'center', padding:'60px', color:'#94a3b8' }}>
                         <Stethoscope size={44} color="#e2e8f0" style={{ marginBottom:14, display:'block', margin:'0 auto 14px' }}/>
                         <div style={{ fontWeight:600, color:'#374151', marginBottom:4, fontSize:14 }}>No doctors found</div>
-                        <div style={{ fontSize:12 }}>Try a different name or specialization</div>
+                        <div style={{ fontSize:12 }}>Try a different name, fee filter, or specialization</div>
                     </div>
                 ) : (
                     <>
                         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))', gap:12, marginBottom:16 }}>
-                            {doctors.map(doc => {
+                            {displayedDoctors.map(doc => {
                                 const initials = doc.name?.split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
                                 return (
                                     <div key={doc.id}
