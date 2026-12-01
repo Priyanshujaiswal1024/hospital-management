@@ -36,6 +36,7 @@ public class MedicalRecord {
     private Double weight;
 
     private LocalDateTime visitDate;
+    private java.time.LocalDate followUpDate;
 
     // ✅ Auto-filled
     @ManyToOne

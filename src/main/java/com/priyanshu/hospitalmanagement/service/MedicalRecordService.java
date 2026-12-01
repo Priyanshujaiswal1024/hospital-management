@@ -70,6 +70,7 @@ public class MedicalRecordService {
         record.setTemperature(requestDto.getTemperature());
         record.setSpo2(requestDto.getSpo2());
         record.setWeight(requestDto.getWeight());
+        record.setFollowUpDate(requestDto.getFollowUpDate());
         record.setVisitDate(LocalDateTime.now());
 
         if (requestDto.getPrescriptionId() != null) {
@@ -338,6 +339,7 @@ public class MedicalRecordService {
                 .appointmentId(r.getAppointment().getId())
                 .prescriptionId(r.getPrescription() != null ? r.getPrescription().getId() : null)
                 .visitDate(r.getVisitDate())
+                .followUpDate(r.getFollowUpDate())
                 .build();
     }
 
